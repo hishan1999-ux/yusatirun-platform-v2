@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التحكم بالسلسلة — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 24px clamp(12px, 2.5vw, 24px) 92px; }
+    .ctrl-series-shell {
+      width: 100%; max-width: 1040px; margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid var(--sc, #16a34a);
+      border-radius: 28px;
+      padding: clamp(14px, 2.4vw, 26px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .ctrl-top-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .series-pill-back {
+      display: inline-block; padding: 8px 18px;
+      border: 2px solid #0f172a; border-radius: 999px;
+      background: #ffffff; color: #0f172a; text-decoration: none;
+      font-weight: 900; font-size: 13px;
+    }
+    .ctrl-series-name {
+      margin: 0; font-size: clamp(20px, 2.5vw, 26px); font-weight: 900; color: var(--st, #0f172a);
+    }
+    .videos-upload-row {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .video-slot-card {
+      border: 2px solid #0f172a; border-radius: 20px;
+      padding: 14px; background: var(--sb, #ffffff);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .video-slot-title { font-size: 15px; font-weight: 900; text-align: center; }
+    .video-slot-status { font-size: 12px; font-weight: 800; color: #334155; }
+    .books-sub-heading {
+      text-align: center; font-size: 18px; font-weight: 900;
+      margin: 12px 0 14px; color: var(--st, #0f172a);
+    }
+    .books-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+    .book-tile-link {
+      border: 2px solid #0f172a; border-radius: 18px;
+      padding: 16px 12px; background: #ffffff; color: #0f172a;
+      text-decoration: none; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .book-tile-link:hover { transform: translateY(-2px); background: var(--sb, #f8fafc); }
+    .book-tile-title { font-size: 16px; font-weight: 900; }
+    .book-tile-sub { font-size: 12px; font-weight: 700; color: #475569; }
+    .add-book-btn {
+      padding: 8px 16px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #0f172a; color: #ffffff; font-family: inherit;
+      font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    @media (max-width: 720px) { .videos-upload-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="ctrl-series-shell" id="ctrlSeriesShell">
+    <div class="ctrl-top-row">
+      <a class="series-pill-back" href="owner_series.html">رجوع إلى السلاسل</a>
+      <button class="add-book-btn" id="addBookBtn" type="button" style="display:none;">+ إضافة كتاب</button>
+      <h1 class="ctrl-series-name" id="ctrlSeriesName">السلسلة</h1>
+    </div>
+
+    <section class="videos-upload-row">
+      <div class="video-slot-card">
+        <div class="video-slot-title">الفيديو الإعلاني للسلسلة</div>
+        <input type="file" id="seriesPromoVideoInput" accept="video/*,image/*" />
+        <div class="video-slot-status" id="seriesPromoVideoStatus">لم يتم اختيار ملف بعد</div>
+      </div>
+
+      <div class="video-slot-card">
+        <div class="video-slot-title">فيديو السلسلة</div>
+        <input type="file" id="seriesMainVideoInput" accept="video/*,image/*" />
+        <div class="video-slot-status" id="seriesMainVideoStatus">لم يتم اختيار ملف بعد</div>
+      </div>
+    </section>
+
+    <div class="books-sub-heading" id="seriesBannerLabel">سلسلة</div>
+    <div class="books-grid" id="ctrlBooksGrid"></div>
+  </div>
+
+  <a class="yus-back-bottom-left" href="owner_series.html" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const seriesData = {
+        tamhidi: { name: "التمهيدي", count: 2,  dynamic: false, c: "#f97316", b: "#fff7ed", t: "#9a3412" },
+        naskh:   { name: "النسخ",    count: 6,  dynamic: false, c: "#16a34a", b: "#f0fdf4", t: "#166534" },
+        qiraa:   { name: "القراءة",  count: 9,  dynamic: false, c: "#ef4444", b: "#fef2f2", t: "#991b1b" },
+        tabir:   { name: "التعبير",  count: 9,  dynamic: false, c: "#eab308", b: "#fefce8", t: "#854d0e" },
+        qawaid:  { name: "القواعد",  count: 9,  dynamic: false, c: "#1e40af", b: "#eff6ff", t: "#1e3a8a" },
+        balagha: { name: "البلاغة",  count: 3,  dynamic: false, c: "#d97706", b: "#fffbeb", t: "#92400e" },
+        imla:    { name: "الإملاء",  count: 8,  dynamic: false, c: "#0ea5e9", b: "#f0f9ff", t: "#0369a1" },
+        adilla:  { name: "الأدلة",   count: 0,  dynamic: true,  c: "#64748b", b: "#f1f5f9", t: "#334155" }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const sKey = (params.get("series") || "naskh").toLowerCase();
+      const info = seriesData[sKey] || seriesData.naskh;
+
+      const shell = document.getElementById("ctrlSeriesShell");
+      shell.style.setProperty("--sc", info.c);
+      shell.style.setProperty("--sb", info.b);
+      shell.style.setProperty("--st", info.t);
+
+      document.title = `التحكم بالسلسلة — ${info.name}`;
+      document.getElementById("ctrlSeriesName").textContent = info.name;
+      document.getElementById("seriesBannerLabel").textContent = `سلسلة ${info.name}`;
+
+      function saveMediaToDB(slotKey, file, statusEl) {
+        if (!file) return;
+        statusEl.textContent = "تم اختيار الملف: " + file.name;
+        if (!window.indexedDB) return;
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) {
+            db.createObjectStore("home_ui_slots", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = (ev) => {
+          const db = ev.target.result;
+          const tx = db.transaction("home_ui_slots", "readwrite");
+          tx.objectStore("home_ui_slots").put({
+            key: slotKey,
+            blob: file,
+            fileName: file.name,
+            fileType: file.type,
+            updatedAt: Date.now()
+          });
+          tx.oncomplete = () => {
+            statusEl.textContent = "تم حفظ الملف للسلسلة: " + file.name;
+          };
+        };
+      }
+
+      document.getElementById("seriesPromoVideoInput").addEventListener("change", (e) => {
+        saveMediaToDB(`series_${sKey}_promo_ad`, e.target.files && e.target.files[0], document.getElementById("seriesPromoVideoStatus"));
+      });
+      document.getElementById("seriesMainVideoInput").addEventListener("change", (e) => {
+        saveMediaToDB(`series_${sKey}_main_media`, e.target.files && e.target.files[0], document.getElementById("seriesMainVideoStatus"));
+      });
+
+      const customCountKey = `yusatirun_custom_books_count_${sKey}`;
+      function getCount() {
+        if (!info.dynamic) return info.count;
+        try {
+          const v = parseInt(localStorage.getItem(customCountKey) || "0", 10);
+          return isNaN(v) || v < 0 ? 0 : v;
+        } catch (e) { return 0; }
+      }
+      function setCount(n) {
+        try { localStorage.setItem(customCountKey, String(n)); } catch (e) {}
+        renderBooks();
+      }
+
+      const addBtn = document.getElementById("addBookBtn");
+      if (info.dynamic) {
+        addBtn.style.display = "inline-block";
+        addBtn.onclick = () => setCount(getCount() + 1);
+      }
+
+      function renderBooks() {
+        const total = getCount();
+        const grid = document.getElementById("ctrlBooksGrid");
+        grid.innerHTML = "";
+        if (total === 0) {
+          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; font-weight:800; color:#475569;">لا توجد كتب بعد — اضغط «+ إضافة كتاب» لإضافة كتاب ١، ٢، ٣، ٤...</div>`;
+          return;
+        }
+        for (let b = 1; b <= total; b++) {
+          const a = document.createElement("a");
+          a.className = "book-tile-link";
+          a.href = `owner_book_lessons_upload.html?series=${encodeURIComponent(sKey)}&book=${b}`;
+          a.innerHTML = `<div class="book-tile-title">الكتاب ${b} — ${info.name}</div><div class="book-tile-sub">الانتقال إلى دروس الكتاب</div>`;
+          grid.appendChild(a);
+        }
+      }
+      renderBooks();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script src="js/yusatirun_schools_store.js"></script>
+  <script src="js/yusatirun_role_router.js?v=20261227a"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a;
+      direction: rtl;
+    }
+    body {
+      padding: clamp(10px, 2.2vw, 24px) clamp(8px, 2vw, 16px) 44px;
+    }
+
+    /* الإطار الخارجي المعتمد */
+    .main-shell {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      border-radius: clamp(18px, 2.5vw, 32px);
+      padding: clamp(12px, 2.2vw, 22px);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    /* زر تسجيل الدخول العلوي */
+    .login-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .login-btn {
+      display: inline-block;
+      padding: 6px 32px;
+      border: 2px solid #1e293b;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: clamp(14px, 1.8vw, 18px);
+      font-weight: 800;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+    .login-btn:hover {
+      background: #f1f5f9;
+    }
+
+    /* الصف العلوي: لوغو الناشر يميناً + مخطوطة يسطرون والبرومو وسطاً + لوغو المجموعة يساراً */
+    .top-header-grid {
+      display: grid;
+      grid-template-columns: minmax(78px, 125px) minmax(0, 1fr) minmax(78px, 125px);
+      align-items: start;
+      gap: clamp(8px, 1.8vw, 16px);
+      margin-bottom: 14px;
+    }
+    .corner-logo {
+      border: 1.5px solid #94a3b8;
+      border-radius: 16px;
+      padding: 6px;
+      min-height: clamp(74px, 11vw, 105px);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .corner-logo img, .corner-logo video {
+      max-width: 100%;
+      max-height: clamp(64px, 9.5vw, 92px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .center-masthead {
+      border: 1.5px solid #94a3b8;
+      border-radius: 18px;
+      padding: clamp(8px, 1.5vw, 14px) clamp(10px, 2vw, 18px) 10px;
+      background: #ffffff;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .masthead-media {
+      min-height: clamp(68px, 12vw, 115px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .masthead-media img, .masthead-media video {
+      max-width: 100%;
+      max-height: clamp(68px, 12vw, 115px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .promo-tagline {
+      margin-top: 6px;
+      font-size: clamp(12px, 1.65vw, 16px);
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.4;
+    }
+
+    /* التوزيع المعتمد بـ 3 أعمدة طولية متدرجة */
+    .staggered-columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(10px, 1.8vw, 18px);
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .col-track {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.8vw, 16px);
+      min-width: 0;
+    }
+    /* العمود الأوسط يبدأ أعلى قليلاً من البطاقات الجانبية وتحت شخصيتي سطور وسطورة */
+    .col-side {
+      padding-top: 4px;
+    }
+    .col-center {
+      padding-top: 0;
+    }
+
+    .character-stage {
+      min-height: clamp(115px, 18vw, 175px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .character-stage img, .character-stage video {
+      max-width: 100%;
+      max-height: clamp(115px, 18vw, 175px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* البطاقات الملونة للسلاسل السبع */
+    .series-box {
+      background: #ffffff;
+      border-width: 2.5px;
+      border-style: solid;
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: clamp(150px, 24vw, 245px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .series-box.tamhidi { border-color: #f59e0b; } /* ذهبي برتقالي */
+    .series-box.naskh   { border-color: #16a34a; } /* أخضر */
+    .series-box.imla    { border-color: #38bdf8; } /* أزرق سماوي */
+    .series-box.qiraa   { border-color: #ef4444; } /* أحمر */
+    .series-box.tabir   { border-color: #eab308; } /* ذهبي */
+    .series-box.qawaid  { border-color: #0284c7; } /* أزرق */
+    .series-box.balagha { border-color: #eab308; } /* ذهبي */
+
+    .series-box video, .series-box img {
+      width: 100%;
+      height: 100%;
+      min-height: clamp(150px, 24vw, 245px);
+      object-fit: cover;
+      display: block;
+    }
+
+    .placeholder-card {
+      padding: 14px 10px;
+      text-align: center;
+      color: #475569;
+    }
+    .placeholder-card .ph-title {
+      font-size: clamp(14px, 1.7vw, 17px);
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .placeholder-card .ph-sub {
+      font-size: clamp(11px, 1.3vw, 13px);
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    /* شريط الرسالة الإعلانية السفلي */
+    .bottom-promo-bar {
+      border: 2.5px solid #1e293b;
+      border-radius: 12px;
+      padding: clamp(10px, 1.8vw, 16px);
+      text-align: center;
+      font-size: clamp(16px, 2.2vw, 24px);
+      font-weight: 800;
+      color: #0f172a;
+      background: #ffffff;
+      width: 92%;
+      margin: 0 auto;
+    }
+    .bottom-promo-bar img, .bottom-promo-bar video {
+      max-width: 100%;
+      max-height: 220px;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+
+    /* تجاوب الآيباد والتابلت */
+    @media (max-width: 900px) {
+      .staggered-columns {
+        gap: 10px;
+      }
+      .series-box, .series-box video, .series-box img {
+        min-height: 175px;
+      }
+    }
+
+    /* تجاوب الجوالات (آيفون / جلاكسي) مع الحفاظ على نفس روح التوزيع والوضوح */
+    @media (max-width: 600px) {
+      .main-shell {
+        padding: 10px 8px 16px;
+        border-width: 2px;
+        border-radius: 18px;
+      }
+      .top-header-grid {
+        grid-template-columns: 64px minmax(0, 1fr) 64px;
+        gap: 6px;
+      }
+      .corner-logo {
+        min-height: 58px;
+        padding: 4px;
+        border-radius: 10px;
+      }
+      .corner-logo img, .corner-logo video {
+        max-height: 50px;
+      }
+      .staggered-columns {
+        gap: 7px;
+      }
+      .col-track {
+        gap: 8px;
+      }
+      .character-stage, .character-stage img, .character-stage video {
+        min-height: 95px;
+        max-height: 95px;
+      }
+      .series-box, .series-box video, .series-box img {
+        min-height: 125px;
+        border-radius: 12px;
+        border-width: 2px;
+      }
+      .bottom-promo-bar {
+        width: 100%;
+        font-size: 16px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/css/yusatirun_video_clean.css" />
+</head>
+<body>
+  <div class="main-shell">
+    <!-- زر تسجيل الدخول -->
+    <div class="login-row">
+      <a class="login-btn" href="pages/login.html">تسجيل الدخول</a>
+    </div>
+
+    <!-- الهيدر العلوي: لوغو الناشر يمين + مخطوطة يسطرون والبرومو وسط + لوغو المجموعة يسار -->
+    <header class="top-header-grid">
+      <div class="corner-logo" id="slot-publisher-logo"></div>
+
+      <div class="center-masthead">
+        <div class="masthead-media" id="slot-group-ad">
+          <strong style="font-size:20px;">مجموعة يسطرون التعليمية</strong>
+        </div>
+        <div class="promo-tagline" id="slot-tagline">السلسلة الأشمل والأجمل لتقوية اللغة العربية</div>
+      </div>
+
+      <div class="corner-logo" id="slot-group-logo"></div>
+    </header>
+
+    <!-- شبكة الـ 3 أعمدة المتدرجة المطابقة لتوزيعك المعتمد -->
+    <main class="staggered-columns">
+      <!-- العمود الأيمن: سطور -> النسخ -> التعبير -->
+      <div class="col-track col-side">
+        <div class="character-stage" id="slot-sattour"></div>
+        <div class="series-box naskh" id="box-naskh">
+          <div class="placeholder-card"><div class="ph-title">سلسلة النسخ</div></div>
+        </div>
+        <div class="series-box tabir" id="box-tabir">
+          <div class="placeholder-card"><div class="ph-title">سلسلة التعبير</div></div>
+        </div>
+      </div>
+
+      <!-- العمود الأوسط: التمهيدي -> الإملاء -> القواعد -->
+      <div class="col-track col-center">
+        <div class="series-box tamhidi" id="box-tamhidi">
+          <div class="placeholder-card"><div class="ph-title">مرحلة ما قبل المدرسة (٤-٥) سنوات</div></div>
+        </div>
+        <div class="series-box imla" id="box-imla">
+          <div class="placeholder-card"><div class="ph-title">سلسلة الإملاء</div></div>
+        </div>
+        <div class="series-box qawaid" id="box-qawaid">
+          <div class="placeholder-card"><div class="ph-title">سلسلة القواعد</div></div>
+        </div>
+      </div>
+
+      <!-- العمود الأيسر: سطورة -> القراءة -> البلاغة -->
+      <div class="col-track col-side">
+        <div class="character-stage" id="slot-sattoura"></div>
+        <div class="series-box qiraa" id="box-qiraa">
+          <div class="placeholder-card"><div class="ph-title">سلسلة القراءة</div></div>
+        </div>
+        <div class="series-box balagha" id="box-balagha">
+          <div class="placeholder-card">
+            <div class="ph-title">سلسلة البلاغة</div>
+            <div class="ph-sub">الإطار ذهبي<br>فيديو أو صورة</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- الرسالة الإعلانية في الأسفل -->
+    <footer class="bottom-promo-bar" id="slot-promo">الرسالة الإعلانية</footer>
+  </div>
+
+  <div id="yusActiveUserBar" style="display:none;max-width:1060px;margin:0 auto 10px;padding:10px 16px;border:2px solid #1e293b;border-radius:14px;background:#f8fafc;color:#0f172a;font-weight:900;font-size:16px;align-items:center;justify-content:space-between;gap:10px;">
+    <span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="yusActiveUserName"></span>
+      <span id="yusActiveUserRole" style="font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#e2e8f0;color:#334155;display:none;"></span>
+    </span>
+    <button type="button" id="yusLogoutBtn" data-no-second-hub="1" style="padding:6px 14px;border-radius:10px;border:1.5px solid #0f172a;background:#fff;font-weight:800;cursor:pointer;font-family:inherit;">خروج</button>
+  </div>
+  <script>
+    (function(){
+      function readSess(){
+        try { return JSON.parse(localStorage.getItem("yusatirun_active_session")||sessionStorage.getItem("yusatirun_active_session")||"null"); } catch(e){ return null; }
+      }
+      var s = readSess();
+      var name = (s && (s.name || s.principalName || s.teacherName || s.studentName)) || localStorage.getItem("yusatirun_display_name") || sessionStorage.getItem("yusatirun_display_name") || "";
+      if (name) {
+        var bar = document.getElementById("yusActiveUserBar");
+        var nm = document.getElementById("yusActiveUserName");
+        var rl = document.getElementById("yusActiveUserRole");
+        if (bar && nm) {
+          nm.textContent = name;
+          if (rl && s && s.roleLabel) { rl.textContent = s.roleLabel; rl.style.display = "inline-block"; }
+          bar.style.display = "flex";
+        }
+      }
+      var out = document.getElementById("yusLogoutBtn");
+      if (out) {
+        out.addEventListener("click", function(ev){
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          try { localStorage.removeItem("yusatirun_active_session"); sessionStorage.removeItem("yusatirun_active_session"); localStorage.removeItem("yusatirun_display_name"); sessionStorage.removeItem("yusatirun_display_name"); localStorage.removeItem("yusatirun_strict_role_v2"); sessionStorage.removeItem("yusatirun_strict_role_v2"); } catch(e){}
+          location.href = "pages/second_hub.html";
+        }, true);
+      }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      function buildMedia(rec) {
+        if (!rec) return null;
+        if (rec.blob) {
+          const url = URL.createObjectURL(rec.blob);
+          const mime = (rec.fileType || rec.blob.type || "").toLowerCase();
+          const name = (rec.fileName || "").toLowerCase();
+          const isVid = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".mov") || name.endsWith(".webm");
+          if (isVid) {
+            const v = document.createElement("video");
+            v.src = url;
+            v.muted = true;
+            v.autoplay = true;
+            v.loop = true;
+            v.playsInline = true;
+            v.play().catch(() => {});
+            return v;
+          }
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = rec.fileName || "";
+          return img;
+        }
+        const txt = rec.text || rec.value || rec.title;
+        if (txt) {
+          const div = document.createElement("div");
+          div.textContent = txt;
+          return div;
+        }
+        return null;
+      }
+
+      function fillBox(el, rec) {
+        if (!el || !rec) return;
+        const node = buildMedia(rec);
+        if (!node) return;
+        el.innerHTML = "";
+        el.appendChild(node);
+      }
+
+      function initFromIndexedDB() {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open("YusatirunPlatformV2DB", 4);
+        req.onsuccess = function (ev) {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) return;
+          const tx = db.transaction("home_ui_slots", "readonly");
+          const getAll = tx.objectStore("home_ui_slots").getAll();
+          getAll.onsuccess = function () {
+            const list = getAll.result || [];
+            const map = {};
+            list.forEach(item => {
+              if (item && item.key) map[item.key] = item;
+            });
+
+            // شعار الناشر يميناً ولوغو المجموعة يساراً
+            const pubRec = map["logo"] || map["publisher_logo"];
+            const grpLogoRec = map["group_logo"] || map["yusatirun_logo"] || map["logo"];
+            if (pubRec) fillBox(document.getElementById("slot-publisher-logo"), pubRec);
+            if (grpLogoRec) fillBox(document.getElementById("slot-group-logo"), grpLogoRec);
+
+            // مخطوطة المجموعة والبرومو في المنتصف
+            if (map["group_ad"]) fillBox(document.getElementById("slot-group-ad"), map["group_ad"]);
+            if (map["tagline"] || map["subtitle"]) {
+              fillBox(document.getElementById("slot-tagline"), map["tagline"] || map["subtitle"]);
+            }
+
+            // الشخصيتان: سطور يميناً وسطورة يساراً
+            if (map["sattour"]) fillBox(document.getElementById("slot-sattour"), map["sattour"]);
+            if (map["sattoura"]) fillBox(document.getElementById("slot-sattoura"), map["sattoura"]);
+
+            // السلاسل السبع داخل أعمدتها الملونة
+            const slugs = ["tamhidi", "naskh", "imla", "qiraa", "tabir", "qawaid", "balagha"];
+            slugs.forEach(slug => {
+              const rec = map["series_" + slug] || map[slug] || list.find(r => r && r.key && r.key.includes(slug));
+              if (rec) {
+                fillBox(document.getElementById("box-" + slug), rec);
+              }
+            });
+
+            // الرسالة الإعلانية في الأسفل
+            if (map["promo"]) fillBox(document.getElementById("slot-promo"), map["promo"]);
+          };
+        };
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initFromIndexedDB);
+      } else {
+        initFromIndexedDB();
+      }
+    })();
+  </script>
+
+<script>
+(function () {
+  const mapBoxes = [
+    { id: "box-tamhidi", slug: "tamhidi", title: "التمهيدي" },
+    { id: "box-naskh",   slug: "naskh",   title: "النسخ" },
+    { id: "box-imla",    slug: "imla",    title: "الإملاء" },
+    { id: "box-qiraa",   slug: "qiraa",   title: "القراءة" },
+    { id: "box-tabir",   slug: "tabir",   title: "التعبير" },
+    { id: "box-qawaid",  slug: "qawaid",  title: "القواعد" },
+    { id: "box-balagha", slug: "balagha", title: "البلاغة" }
+  ];
+
+  function bindSeriesClicks() {
+    mapBoxes.forEach(item => {
+      const el = document.getElementById(item.id);
+      if (!el || el.dataset.boundStage2 === "1") return;
+      el.dataset.boundStage2 = "1";
+      el.style.cursor = "pointer";
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.title = "فتح " + item.title;
+
+      const go = () => {
+        try {
+          sessionStorage.setItem("yusatirun_selected_series", item.slug);
+          sessionStorage.setItem("yusatirun_selected_title", item.title);
+        } catch (e) {}
+        window.location.href = "pages/series_view.html?series=" + encodeURIComponent(item.slug);
+      };
+
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          go();
+        }
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(bindSeriesClicks, 150));
+  } else {
+    setTimeout(bindSeriesClicks, 150);
+  }
+})();
+</script>
+
+
+<script>
+(function () {
+  function attachTripleLogoTap() {
+    const candidates = Array.from(document.querySelectorAll('img, [id*="logo" i], [class*="logo" i], [data-role*="logo" i], header a, header div'));
+    const targets = candidates.filter((el) => {
+      if (!el || el.closest("footer")) return false;
+      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : { width: 0, height: 0 };
+      const txt = (el.textContent || "").trim();
+      const idc = ((el.id || "") + " " + (el.className || "")).toLowerCase();
+      return idc.includes("logo") || (rect.width > 24 && rect.width < 260 && rect.height > 24 && rect.height < 220 && el.querySelector("img") === null && (txt.includes("يسطرون") || el.tagName === "IMG"));
+    });
+
+    const pool = targets.length ? targets : Array.from(document.querySelectorAll("img")).slice(0, 2);
+    pool.forEach((el) => {
+      if (el.dataset.yusTripleBound) return;
+      el.dataset.yusTripleBound = "1";
+      let taps = 0;
+      let timer = null;
+      el.style.cursor = "pointer";
+      el.addEventListener("click", function (ev) {
+        taps += 1;
+        clearTimeout(timer);
+        if (taps >= 3) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          taps = 0;
+          window.location.href = "pages/owner_dashboard.html";
+          return;
+        }
+        timer = setTimeout(() => { taps = 0; }, 750);
+      }, true);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachTripleLogoTap);
+  } else {
+    attachTripleLogoTap();
+  }
+})();
+</script>
+
+
+<script>
+(function () {
+  if (window.__yusSingleTapToSecondHubBound) return;
+  window.__yusSingleTapToSecondHubBound = true;
+
+  let tripleTimer = null;
+  let tapCount = 0;
+
+  document.addEventListener("click", function (ev) {
+    const target = ev.target;
+    if (!target) return;
+
+    // تجاهل الضغط على روابط أو أزرار محددة بوضوح إن وجدت
+    const explicitLink = target.closest("a[href], button, [data-no-second-hub='1']");
+    if (explicitLink && explicitLink.getAttribute("href") && !explicitLink.getAttribute("href").startsWith("#")) {
+      return;
+    }
+
+    tapCount += 1;
+    clearTimeout(tripleTimer);
+    tripleTimer = setTimeout(function () {
+      const countAtFire = tapCount;
+      tapCount = 0;
+      if (countAtFire === 1) {
+        window.location.href = "pages/second_hub.html";
+      }
+    }, 260);
+  }, false);
+})();
+</script>
+
+
+<!-- YUSATIRUN_STRICT_INDEX_GATE_V1 -->
+<script>
+(function () {
+  const SECOND_HUB_URL = "pages/second_hub.html";
+
+  function hasActiveSession() {
+    try {
+      if (window.YusatirunRoleRouter && typeof window.YusatirunRoleRouter.readRoleRoute === "function") {
+        const r = window.YusatirunRoleRouter.readRoleRoute();
+        if (r && r.role) return true;
+      }
+    } catch (e) {}
+    try {
+      const rawSession = sessionStorage.getItem("yusatirun_strict_role_v2") || localStorage.getItem("yusatirun_strict_role_v2");
+      if (rawSession) {
+        const parsed = JSON.parse(rawSession);
+        if (parsed && parsed.role) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function redirectToSecondHub(ev) {
+    if (hasActiveSession()) return;
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") {
+        ev.stopImmediatePropagation();
+      }
+    }
+    window.location.replace(SECOND_HUB_URL);
+  }
+
+  document.addEventListener("click", redirectToSecondHub, true);
+  document.addEventListener("pointerdown", function (ev) {
+    if (hasActiveSession()) return;
+    if (ev.button !== undefined && ev.button !== 0) return;
+    redirectToSecondHub(ev);
+  }, true);
+})();
+</script>
+
+  <script src="js/yusatirun_teacher_quick_tools.js"></script>
+  <script src="js/yusatirun_visitor_tracker.js"></script>
+  <script src="js/yusatirun_activity_ledger.js"></script>
+  <script src="js/yusatirun_top_inbox_boards.js"></script>
+
+<div id="yus-extra-videos-center" style="display:none;max-width:960px;margin:18px auto;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;"></div>
+<script>
+(function () {
+  const keys = ["extra_video_1", "extra_video_2", "extra_video_3"];
+  const container = document.getElementById("yus-extra-videos-center");
+  if (!container || !window.indexedDB) return;
+
+  function renderVideos(items) {
+    container.innerHTML = "";
+    const valid = items.filter(Boolean);
+    if (!valid.length) {
+      container.style.display = "none";
+      return;
+    }
+    container.style.display = "flex";
+    valid.forEach((rec) => {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "flex:1 1 260px;max-width:310px;border-radius:12px;overflow:hidden;background:#000;";
+      const v = document.createElement("video");
+      v.controls = false;
+      v.playsInline = true;
+      v.style.cssText = "width:100%;height:auto;display:block;";
+      if (rec.blob instanceof Blob) {
+        v.src = URL.createObjectURL(rec.blob);
+      } else if (rec.dataUrl || rec.url) {
+        v.src = rec.dataUrl || rec.url;
+      }
+      wrap.appendChild(v);
+      container.appendChild(wrap);
+    });
+  }
+
+  indexedDB.databases?.().then((dbs) => {
+    const names = (dbs || []).map((d) => d.name).filter(Boolean);
+    const targetDb = names.find((n) => /yusatirun|home|ui|platform/i.test(n)) || names[0];
+    if (!targetDb) return;
+    const req = indexedDB.open(targetDb);
+    req.onsuccess = () => {
+      const db = req.result;
+      const storeName = Array.from(db.objectStoreNames)[0];
+      if (!storeName) return;
+      const tx = db.transaction(storeName, "readonly");
+      const st = tx.objectStore(storeName);
+      const results = [];
+      let done = 0;
+      keys.forEach((k, idx) => {
+        const g = st.get(k);
+        g.onsuccess = () => {
+          const val = g.result;
+          results[idx] = val && (val.blob || val.dataUrl || val.url) ? val : null;
+          if (++done === keys.length) renderVideos(results);
+        };
+        g.onerror = () => {
+          results[idx] = null;
+          if (++done === keys.length) renderVideos(results);
+        };
+      });
+    };
+  }).catch(() => {});
+})();
+</script>
+
+
+<script>
+/* YUS_INDEX_IDB_SYNC_V1 */
+(function () {
+  const DB_NAME = "YusatirunPlatformV2DB";
+  const STORE_NAME = "home_ui_slots";
+  const VIDEO_KEYS = ["extra_video_1", "extra_video_2", "extra_video_3"];
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 4);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: "key" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function syncFromDb() {
+    if (!window.indexedDB) return;
+    let db;
+    try { db = await openDb(); } catch (_) { return; }
+    if (!db.objectStoreNames.contains(STORE_NAME)) { db.close(); return; }
+
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const store = tx.objectStore(STORE_NAME);
+    const getRec = (key) => new Promise((res) => {
+      const g = store.get(key);
+      g.onsuccess = () => res(g.result || null);
+      g.onerror = () => res(null);
+    });
+
+    const pubRec = await getRec("publisher_logo");
+    const pubBox = document.getElementById("slot-publisher-logo");
+    if (pubRec && pubRec.blob && pubBox) {
+      const url = URL.createObjectURL(pubRec.blob);
+      pubBox.innerHTML = "";
+      if ((pubRec.fileType || "").startsWith("video/")) {
+        const v = document.createElement("video");
+        v.src = url; v.controls = false; v.playsInline = true;
+        v.style.cssText = "width:100%;height:100%;object-fit:contain;";
+        pubBox.appendChild(v);
+      } else {
+        const img = document.createElement("img");
+        img.src = url;
+        img.style.cssText = "width:100%;height:100%;object-fit:contain;";
+        pubBox.appendChild(img);
+      }
+    }
+
+    const vids = [];
+    for (const k of VIDEO_KEYS) {
+      const r = await getRec(k);
+      if (r && r.blob) vids.push(r);
+    }
+
+    const center = document.getElementById("yus-extra-videos-center");
+    if (center) {
+      center.innerHTML = "";
+      if (!vids.length) {
+        center.style.display = "none";
+      } else {
+        center.style.display = "flex";
+        vids.forEach((rec) => {
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "flex:1 1 260px;max-width:310px;border-radius:12px;overflow:hidden;background:#000;";
+          const v = document.createElement("video");
+          v.src = URL.createObjectURL(rec.blob);
+          v.controls = false;
+          v.playsInline = true;
+          v.style.cssText = "width:100%;height:auto;display:block;";
+          wrap.appendChild(v);
+          center.appendChild(wrap);
+        });
+      }
+    }
+    db.close();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => syncFromDb().catch(() => {}));
+  } else {
+    syncFromDb().catch(() => {});
+  }
+})();
+</script>
+
+
+<script>
+/* YUS_INDEX_FULL_SLOTS_SYNC_V2 */
+(function () {
+  const DB_NAME = "YusatirunPlatformV2DB";
+  const STORE_NAME = "home_ui_slots";
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 4);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: "key" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function renderRecord(box, rec) {
+    if (!box || !rec) return;
+    box.innerHTML = "";
+    if (rec.blob instanceof Blob) {
+      const url = URL.createObjectURL(rec.blob);
+      const mime = (rec.fileType || rec.blob.type || "").toLowerCase();
+      if (mime.startsWith("video/")) {
+        const v = document.createElement("video");
+        v.src = url; v.controls = false; v.playsInline = true; v.muted = true; v.loop = true;
+        v.style.cssText = "width:100%;height:100%;object-fit:contain;display:block;";
+        box.appendChild(v);
+      } else {
+        const img = document.createElement("img");
+        img.src = url;
+        img.style.cssText = "width:100%;height:100%;object-fit:contain;display:block;";
+        box.appendChild(img);
+      }
+    } else if (rec.text || rec.value) {
+      const d = document.createElement("div");
+      d.textContent = rec.text || rec.value;
+      d.style.cssText = "padding:8px;text-align:center;font-weight:700;";
+      box.appendChild(d);
+    }
+  }
+
+  async function syncAll() {
+    if (!window.indexedDB) return;
+    let db;
+    try { db = await openDb(); } catch (_) { return; }
+    if (!db.objectStoreNames.contains(STORE_NAME)) { db.close(); return; }
+
+    const map = {};
+    await new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => {
+        (req.result || []).forEach((r) => {
+          if (r && (r.key || r.id)) map[r.key || r.id] = r;
+        });
+        resolve();
+      };
+      req.onerror = () => resolve();
+    });
+    db.close();
+
+    const bindings = [
+      ["slot-publisher-logo", map["publisher_logo"] || map["logo"]],
+      ["slot-group-logo",     map["group_logo"] || map["yusatirun_logo"] || map["logo"]],
+      ["slot-group-ad",       map["group_ad"] || map["promo_group"]],
+      ["slot-tagline",        map["tagline"] || map["subtitle"]],
+      ["slot-sattour",        map["sattour"] || map["satour"]],
+      ["slot-sattoura",       map["sattoura"] || map["satoura"]],
+      ["slot-promo",          map["promo"] || map["promo_offer"]],
+      ["box-tamhidi",         map["tamhidi"]],
+      ["box-naskh",           map["naskh"]],
+      ["box-imla",            map["imla"]],
+      ["box-qiraa",           map["qiraa"]],
+      ["box-tabir",           map["tabir"]],
+      ["box-qawaid",          map["qawaid"]],
+      ["box-balagha",         map["balagha"]],
+    ];
+
+    bindings.forEach(([id, rec]) => {
+      if (!rec) return;
+      const el = document.getElementById(id);
+      if (!el) return;
+      const target = el.querySelector(".media-slot, .box-media, .slot-media") || el;
+      renderRecord(target, rec);
+    });
+
+    const center = document.getElementById("yus-extra-videos-center");
+    if (center) {
+      const extraKeys = ["extra_video_1", "extra_video_2", "extra_video_3"];
+      const vids = extraKeys.map((k) => map[k]).filter((r) => r && r.blob);
+      center.innerHTML = "";
+      if (!vids.length) {
+        center.style.display = "none";
+      } else {
+        center.style.display = "flex";
+        vids.forEach((rec) => {
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "flex:1 1 260px;max-width:310px;border-radius:12px;overflow:hidden;background:#000;";
+          const v = document.createElement("video");
+          v.src = URL.createObjectURL(rec.blob);
+          v.controls = false; v.playsInline = true;
+          v.style.cssText = "width:100%;height:auto;display:block;";
+          wrap.appendChild(v);
+          center.appendChild(wrap);
+        });
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => syncAll().catch(() => {}));
+  } else {
+    syncAll().catch(() => {});
+  }
+  window.addEventListener("focus", () => syncAll().catch(() => {}));
+})();
+</script>
+
+
+<script>
+/* YUS_AUTOPLAY_LOOP_ALL_VIDEOS_V1 */
+(function () {
+  function applyAutoplay(video) {
+    if (!video || video.tagName !== "VIDEO") return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("loop", "");
+    video.setAttribute("autoplay", "");
+    video.setAttribute("playsinline", "");
+    const p = video.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  }
+
+  function scanAll() {
+    document.querySelectorAll("video").forEach(applyAutoplay);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      scanAll();
+      setTimeout(scanAll, 300);
+      setTimeout(scanAll, 1200);
+    });
+  } else {
+    scanAll();
+    setTimeout(scanAll, 300);
+    setTimeout(scanAll, 1200);
+  }
+
+  const obs = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      for (const n of m.addedNodes) {
+        if (n.nodeType !== 1) continue;
+        if (n.tagName === "VIDEO") applyAutoplay(n);
+        n.querySelectorAll?.("video").forEach(applyAutoplay);
+      }
+    }
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+
+  document.addEventListener("pointerdown", scanAll, { once: true });
+})();
+</script>
+
+
+  <script src="assets/js/yusatirun_video_clean.js"></script>
+</body>
+</html>

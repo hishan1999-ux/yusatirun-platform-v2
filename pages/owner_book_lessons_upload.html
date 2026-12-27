@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحميل دروس الكتاب — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 24px clamp(12px, 2.5vw, 24px) 92px; }
+    .up-shell {
+      max-width: 1080px; margin: 0 auto;
+      background: #ffffff; border: 3px solid #0f172a; border-radius: 26px;
+      padding: clamp(16px, 2.5vw, 26px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .up-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+      padding-bottom: 12px; border-bottom: 2px solid #e2e8f0;
+    }
+    .up-title { margin: 0; font-size: clamp(18px, 2.3vw, 24px); font-weight: 900; }
+    .btn-preview {
+      padding: 10px 18px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #fef3c7; color: #0f172a; text-decoration: none; font-size: 14px; font-weight: 900;
+      display: inline-block;
+    }
+    .full-batch-section {
+      border: 2.5px solid #0f172a; border-radius: 22px;
+      padding: 18px; background: #f8fafc; margin-bottom: 22px;
+    }
+    .section-heading {
+      font-size: 17px; font-weight: 900; margin: 0 0 14px; color: #0f172a;
+    }
+    .four-upload-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 14px;
+    }
+    .upload-box {
+      border: 2px solid #0f172a; border-radius: 16px;
+      padding: 14px; background: #ffffff;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .upload-box-title { font-size: 14px; font-weight: 900; color: #0f172a; }
+    .upload-status { font-size: 12px; font-weight: 800; color: #0369a1; }
+    label { display: block; font-weight: 800; font-size: 13px; margin-bottom: 6px; }
+    input[type="number"], input[type="text"], select, textarea {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1.5px solid #94a3b8; font-family: inherit; font-size: 14px; font-weight: 700;
+      background: #ffffff; color: #0f172a;
+    }
+    .btn-full-save {
+      padding: 11px 24px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #0f172a; color: #ffffff; font-family: inherit;
+      font-size: 14px; font-weight: 900; cursor: pointer;
+    }
+    .btn-single-save {
+      padding: 10px 20px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #0284c7; color: #ffffff; font-family: inherit;
+      font-size: 14px; font-weight: 900; cursor: pointer;
+    }
+    .single-section {
+      border: 2px solid #cbd5e1; border-radius: 20px;
+      padding: 16px; background: #f8fafc; margin-bottom: 18px;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px;
+    }
+    .card {
+      border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; background: #ffffff;
+    }
+    .saved-lessons-list {
+      margin-top: 14px; padding-top: 14px; border-top: 2px solid #e2e8f0;
+    }
+    .lesson-pill {
+      display: inline-block; margin: 4px; padding: 6px 12px;
+      border-radius: 999px; border: 1.5px solid #0284c7; background: #f0f9ff;
+      color: #0369a1; font-size: 12px; font-weight: 800;
+    }
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+    @media (max-width: 760px) {
+      .four-upload-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script src="../js/yusatirun_owner_guard.js"></script>
+  <link rel="stylesheet" href="../assets/css/yusatirun_video_clean.css" />
+</head>
+<body>
+  <div class="up-shell">
+    <div class="up-header">
+      <h1 class="up-title" id="bookUploadHeading">تحميل دروس الكتاب</h1>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn-preview" id="coverUploadLink" href="owner_book_upload.html">رفع الغلافين وفيديو الكتاب</a>
+        <a class="btn-preview" id="previewLessonsPageLink" href="book_lessons.html">معاينة صفحة الدروس للمشاهد</a>
+      </div>
+    </div>
+
+    <!-- القسم الأول: الرفع الكامل الجماعي (الأزرار الأربعة الكاملة ظاهرة مباشرة) -->
+    <section class="full-batch-section" id="fullBatchSection">
+      <h2 class="section-heading">الرفع الكامل الجماعي للكتاب (حتى ٣٠ درساً)</h2>
+
+      <div class="four-upload-grid">
+        <div class="upload-box">
+          <div class="upload-box-title">١. زر رفع كامل للدروس (صور PNG متعددة حتى ٣٠)</div>
+          <input type="file" id="fullLessonsBtnInput" accept="image/png,image/*" multiple />
+          <div class="upload-status" id="fullLessonsStatus">اختر حتى ٣٠ صورة درس دفعة واحدة (مثل lesson_1.png ... lesson_28.png)</div>
+        </div>
+
+        <div class="upload-box">
+          <div class="upload-box-title">٢. زر رفع كامل للنصوص (صور PNG متعددة حتى ٣٠)</div>
+          <input type="file" id="fullTextsBtnInput" accept="image/png,image/*" multiple />
+          <div class="upload-status" id="fullTextsStatus">اختر حتى ٣٠ صورة نص دفعة واحدة</div>
+        </div>
+
+        <div class="upload-box">
+          <div class="upload-box-title">٣. زر رفع كامل للأسئلة (صور PNG متعددة حتى ٣٠)</div>
+          <input type="file" id="fullQuestionsBtnInput" accept="image/png,image/*" multiple />
+          <div class="upload-status" id="fullQuestionsStatus">اختر حتى ٣٠ صورة أسئلة دفعة واحدة</div>
+        </div>
+
+        <div class="upload-box">
+          <div class="upload-box-title">٤. زر رفع كامل للأجوبة التفاعلية وتحديد الصح</div>
+          <label for="fullAnswersCorrectSelect">تحديد الدائرة / الخيار الصحيح الافتراضي</label>
+          <select id="fullAnswersCorrectSelect">
+            <option value="0">الدائرة / الخيار ١ هو الصح</option>
+            <option value="1">الدائرة / الخيار ٢ هو الصح</option>
+            <option value="2">الدائرة / الخيار ٣ هو الصح</option>
+            <option value="3">الدائرة / الخيار ٤ هو الصح</option>
+          </select>
+          <div class="upload-status" id="fullAnswersStatus">الصق الأجوبة التفاعلية في الخانة أدناه وحدد الخيار الصح</div>
+        </div>
+      </div>
+
+      <div class="upload-box" style="margin-bottom:14px;">
+        <label for="fullAnswersTextarea">الأجوبة التفاعلية الكاملة (رقم_الدرس | السؤال | خيار١ | خيار٢ | خيار٣ [| خيار٤] | رقم_الصح_١_الى_٤)</label>
+        <textarea id="fullAnswersTextarea" rows="4" placeholder="1 | سؤال الدرس الأول | خيار ١ | خيار ٢ | خيار ٣ | 1&#10;2 | سؤال الدرس الثاني | خيار ١ | خيار ٢ | خيار ٣ | خيار ٤ | 2"></textarea>
+      </div>
+
+      <div class="upload-box" style="margin-bottom:14px;">
+        <div class="upload-box-title">٥. فيديوهات الدروس (اختياري — حتى ٣٠ فيديو، تظهر أسفل كل درس عند رفعه)</div>
+        <input type="file" id="fullVideosInput" accept="video/*" multiple />
+        <div class="upload-status" id="fullVideosStatus">اختر فيديو أو أكثر بأسماء مرقمة (مثل video_1.mp4) إن أردت إظهار فيديو للدرس</div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn-full-save" id="saveAllFullBatchBtn" type="button">حفظ الكل دفعة كاملة (دروس + نصوص + أسئلة + أجوبة)</button>
+        <span id="fullBatchSaveMsg" style="font-size:13px; font-weight:900; color:#15803d;"></span>
+      </div>
+    </section>
+
+    <!-- القسم الثاني: الرفع الفردي (درس واحد / صورة واحدة) -->
+    <section class="single-section">
+      <h2 class="section-heading">الرفع الفردي (درس واحد)</h2>
+      <div class="form-grid">
+        <div class="card">
+          <label for="singleNum">رقم الدرس (١ إلى ٣٠)</label>
+          <input type="number" id="singleNum" min="1" max="30" value="1" />
+        </div>
+        <div class="card">
+          <label for="singleTitle">عنوان الدرس</label>
+          <input type="text" id="singleTitle" placeholder="الدرس الأول" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="card">
+          <label for="singleLessonImg">صورة الدرس (PNG)</label>
+          <input type="file" id="singleLessonImg" accept="image/png,image/*" />
+        </div>
+        <div class="card">
+          <label for="singleTextImg">صورة نص الدرس (PNG)</label>
+          <input type="file" id="singleTextImg" accept="image/png,image/*" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="card">
+          <label for="singleQImg">صورة أسئلة الدرس (PNG)</label>
+          <input type="file" id="singleQImg" accept="image/png,image/*" />
+        </div>
+        <div class="card">
+          <label for="singleVideoFile">فيديو عن الدرس (اختياري — يظهر أسفل نوافذ الدرس عند رفعه)</label>
+          <input type="file" id="singleVideoFile" accept="video/*" />
+        </div>
+        <div class="card">
+          <label for="singleAnsLine">إجابة تفاعلية للدرس (سؤال | خيار١ | خيار٢ | خيار٣)</label>
+          <input type="text" id="singleAnsLine" placeholder="سؤال | خيار ١ | خيار ٢ | خيار ٣" />
+          <label for="singleAnsCorrect" style="margin-top:8px;">الخيار الصحيح</label>
+          <select id="singleAnsCorrect">
+            <option value="0">الخيار ١ صح</option>
+            <option value="1">الخيار ٢ صح</option>
+            <option value="2">الخيار ٣ صح</option>
+            <option value="3">الخيار ٤ صح</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn-single-save" id="saveSingleBtn" type="button">حفظ الدرس الفردي</button>
+        <span id="singleSaveMsg" style="font-size:13px; font-weight:900; color:#15803d;"></span>
+      </div>
+    </section>
+
+    <div class="saved-lessons-list">
+      <div style="font-weight:900; margin-bottom:8px;" id="savedSummary">الدروس المحفوظة في هذا الكتاب (الحد الأقصى ٣٠):</div>
+      <div id="savedBadges"></div>
+    </div>
+  </div>
+
+  <a class="yus-back-bottom-left" id="backToSeriesBooksCtrl" href="owner_series_books.html" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const seriesMap = {
+        tamhidi: "التمهيدي", naskh: "النسخ", imla: "الإملاء",
+        qiraa: "القراءة", qawaid: "القواعد", tabir: "التعبير", balagha: "البلاغة", adilla: "الأدلة"
+      };
+      const arDigits = ["١","٢","٣","٤","٥","٦","٧","٨","٩","١٠","١١","١٢","١٣","١٤","١٥","١٦","١٧","١٨","١٩","٢٠","٢١","٢٢","٢٣","٢٤","٢٥","٢٦","٢٧","٢٨","٢٩","٣٠"];
+
+      const params = new URLSearchParams(window.location.search);
+      const sKey = (params.get("series") || "tamhidi").toLowerCase();
+      const bNum = parseInt(params.get("book") || "1", 10) || 1;
+      const sName = seriesMap[sKey] || "السلسلة";
+
+      document.getElementById("bookUploadHeading").textContent = `سلسلة ${sName} — الكتاب ${bNum}: تحميل الدروس`;
+      document.getElementById("backToSeriesBooksCtrl").href = `owner_series_books.html?series=${encodeURIComponent(sKey)}`;
+      document.getElementById("previewLessonsPageLink").href = `book_lessons.html?series=${encodeURIComponent(sKey)}&book=${bNum}&lesson=1`;
+      document.getElementById("coverUploadLink").href = `owner_book_upload.html?series=${encodeURIComponent(sKey)}&book=${bNum}`;
+
+      const dbKey = `book_lessons_bundle_${sKey}_b${bNum}`;
+      let fullLessonsFiles = [];
+      let fullTextsFiles = [];
+      let fullQuestionsFiles = [];
+      let fullVideosFiles = [];
+
+      let sLessonFile = null;
+      let sTextFile = null;
+      let sQFile = null;
+      let sVideoFile = null;
+
+      function openDB(cb, onerr) {
+        if (!window.indexedDB) {
+          if (onerr) onerr(new Error("المتصفح لا يدعم IndexedDB"));
+          return;
+        }
+        let req;
+        try {
+          req = indexedDB.open("YusatirunPlatformV2DB", 4);
+        } catch (err) {
+          if (onerr) onerr(err);
+          return;
+        }
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) {
+            db.createObjectStore("home_ui_slots", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = (ev) => cb(ev.target.result);
+        req.onerror = () => { if (onerr) onerr(req.error || new Error("تعذّر فتح قاعدة البيانات")); };
+        req.onblocked = () => { if (onerr) onerr(new Error("قاعدة البيانات مشغولة في تبويب آخر")); };
+      }
+
+      function loadLessons(cb) {
+        openDB((db) => {
+          let finished = false;
+          const finish = (list, ok) => {
+            if (finished) return;
+            finished = true;
+            if (cb) cb(list, ok);
+          };
+          try {
+            const tx = db.transaction("home_ui_slots", "readonly");
+            const r = tx.objectStore("home_ui_slots").get(dbKey);
+            r.onsuccess = () => finish(r.result && Array.isArray(r.result.lessons) ? r.result.lessons.slice(0, 30) : [], true);
+            r.onerror = () => finish([], false);
+            tx.onerror = () => finish([], false);
+            tx.onabort = () => finish([], false);
+          } catch (_) {
+            finish([], false);
+          }
+        }, () => {
+          if (cb) cb([], false);
+        });
+      }
+
+      function describeError(err) {
+        if (!err) return "سبب غير معروف";
+        const name = err.name ? String(err.name) : "";
+        const msg = err.message ? String(err.message) : "";
+        if (name === "QuotaExceededError") return "المساحة المتاحة للتخزين غير كافية";
+        if (name === "DataCloneError") return "تعذّر تجهيز أحد الملفات للحفظ";
+        if (name === "AbortError") return "أُلغيت عملية الحفظ قبل اكتمالها";
+        return [name, msg].filter(Boolean).join(" — ") || "سبب غير معروف";
+      }
+
+      function saveLessons(list, cb, onerr) {
+        const sorted = list.slice(0, 30).sort((a, b) => Number(a.number) - Number(b.number));
+        openDB((db) => {
+          let tx;
+          let finished = false;
+          const fail = (err) => {
+            if (finished) return;
+            finished = true;
+            if (onerr) onerr(err || new Error("فشل الحفظ"));
+          };
+          try {
+            tx = db.transaction("home_ui_slots", "readwrite");
+          } catch (err) {
+            fail(err);
+            return;
+          }
+          tx.oncomplete = () => {
+            if (finished) return;
+            finished = true;
+            renderBadges(sorted);
+            if (cb) cb();
+          };
+          tx.onerror = () => fail(tx.error || new Error("فشلت المعاملة"));
+          tx.onabort = () => fail(tx.error || new Error("أُلغيت المعاملة قبل اكتمالها"));
+          try {
+            const st = tx.objectStore("home_ui_slots");
+            st.put({ key: dbKey, lessons: sorted, updatedAt: Date.now() });
+            // مفاتيح بديلة لكل درس حتى تقرأها كل صفحات العرض القديمة والجديدة
+            sorted.forEach((item) => {
+              const n = Number(item.number);
+              const putBlob = (key, blob, fileName, fileType) => {
+                if (blob) st.put({ key, blob, fileName: fileName || "", fileType: fileType || blob.type || "", updatedAt: Date.now() });
+              };
+              putBlob(`lesson_image_${sKey}_${bNum}_${n}`, item.imageBlob, item.imageName, item.imageType);
+              putBlob(`lesson_text_img_${sKey}_${bNum}_${n}`, item.textImageBlob, item.textImageName, item.textImageType);
+              putBlob(`lesson_q_img_${sKey}_${bNum}_${n}`, item.questionImageBlob, item.questionImageName, item.questionImageType);
+              putBlob(`lesson_video_${sKey}_${bNum}_${n}`, item.videoBlob, item.videoName, item.videoType);
+            });
+          } catch (err) {
+            try { tx.abort(); } catch (_) {}
+            fail(err);
+          }
+        }, (err) => {
+          if (onerr) onerr(err);
+        });
+      }
+
+      function renderBadges(list) {
+        const arr = Array.isArray(list) ? list : [];
+        document.getElementById("savedSummary").textContent = `الدروس المحفوظة في هذا الكتاب (${arr.length} من أصل ٣٠):`;
+        const wrap = document.getElementById("savedBadges");
+        wrap.innerHTML = "";
+        if (!arr.length) {
+          wrap.innerHTML = `<span style="font-size:12px; color:#64748b;">لم يتم حفظ دروس بعد.</span>`;
+          return;
+        }
+        arr.forEach((l) => {
+          const span = document.createElement("span");
+          span.className = "lesson-pill";
+          span.textContent = l.title || ("الدرس " + l.number);
+          wrap.appendChild(span);
+        });
+      }
+
+      function toEnglishDigits(value) {
+        return String(value || "")
+          .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+          .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+      }
+
+      function extractNum(name) {
+        let base = toEnglishDigits(name).split(/[\\/]/).pop() || "";
+        base = base.replace(/\.[^.]+$/, "").trim(); // إزالة الامتداد
+        base = base.replace(/\s*\(\d+\)\s*$/, ""); // لاحقة النسخ مثل (1)
+        base = base.replace(/\s*[-_ ](?:copy|نسخة)(?:\s*\d+)?$/i, "");
+        const matches = base.match(/\d+/g) || [];
+        // نأخذ آخر رقم في الاسم (رقم الدرس) وليس أول رقم (غالباً رقم الكتاب أو المستوى)
+        for (let i = matches.length - 1; i >= 0; i--) {
+          const n = parseInt(matches[i], 10);
+          if (n >= 1 && n <= 30) return n;
+        }
+        return null;
+      }
+
+      function sortMultiFiles(files) {
+        const arr = Array.from(files || []);
+        arr.sort((a, b) => {
+          const na = extractNum(a.name) ?? 999;
+          const nb = extractNum(b.name) ?? 999;
+          return na - nb || a.name.localeCompare(b.name, undefined, { numeric: true });
+        });
+        return arr.slice(0, 30);
+      }
+
+      function mapFilesByNum(files, label, notes) {
+        const out = {};
+        Array.from(files || []).forEach((f, idx) => {
+          let n = extractNum(f.name);
+          let byOrder = false;
+          if (n == null) {
+            n = idx + 1;
+            while (n <= 30 && out[n]) n++;
+            if (n > 30) {
+              if (notes) notes.push(`تم تجاهل «${f.name}» (${label}) لعدم وجود رقم درس صالح`);
+              return;
+            }
+            byOrder = true;
+          }
+          if (out[n]) {
+            if (notes) notes.push(`رقم الدرس ${n} مكرر في ${label}: تم الاحتفاظ بـ «${out[n].name}» وتجاهل «${f.name}»`);
+            return;
+          }
+          out[n] = f;
+          if (byOrder && notes) notes.push(`«${f.name}» (${label}) بلا رقم درس؛ حُفظ في الدرس ${n} حسب الترتيب`);
+        });
+        return out;
+      }
+
+      function blobFields(file, prefix) {
+        return file ? { [prefix + "Blob"]: file, [prefix + "Name"]: file.name, [prefix + "Type"]: file.type } : {};
+      }
+
+      document.getElementById("fullLessonsBtnInput").addEventListener("change", (e) => {
+        fullLessonsFiles = sortMultiFiles(e.target.files);
+        document.getElementById("fullLessonsStatus").textContent = `تم اختيار ${fullLessonsFiles.length} صورة درس (حتى ٣٠)`;
+      });
+      document.getElementById("fullTextsBtnInput").addEventListener("change", (e) => {
+        fullTextsFiles = sortMultiFiles(e.target.files);
+        document.getElementById("fullTextsStatus").textContent = `تم اختيار ${fullTextsFiles.length} صورة نص (حتى ٣٠)`;
+      });
+      document.getElementById("fullQuestionsBtnInput").addEventListener("change", (e) => {
+        fullQuestionsFiles = sortMultiFiles(e.target.files);
+        document.getElementById("fullQuestionsStatus").textContent = `تم اختيار ${fullQuestionsFiles.length} صورة أسئلة (حتى ٣٠)`;
+      });
+      document.getElementById("fullVideosInput").addEventListener("change", (e) => {
+        fullVideosFiles = sortMultiFiles(e.target.files);
+        document.getElementById("fullVideosStatus").textContent = `تم اختيار ${fullVideosFiles.length} فيديو للدروس (اختياري)`;
+      });
+
+      document.getElementById("saveAllFullBatchBtn").addEventListener("click", () => {
+        const msg = document.getElementById("fullBatchSaveMsg");
+        const defaultCorrect = parseInt(document.getElementById("fullAnswersCorrectSelect").value || "0", 10) || 0;
+        const lines = (document.getElementById("fullAnswersTextarea").value || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+        const qaMap = {};
+        lines.forEach((line) => {
+          const parts = line.split("|").map(p => p.trim());
+          let lNum = 1;
+          let qText = line;
+          let opts = ["الخيار الأول", "الخيار الثاني", "الخيار الثالث"];
+          let cIdx = defaultCorrect;
+
+          if (parts.length >= 2 && /^\d+$/.test(parts[0])) {
+            lNum = Math.min(Math.max(parseInt(parts[0], 10), 1), 30);
+            qText = parts[1] || "سؤال";
+            const last = parts[parts.length - 1];
+            const hasC = parts.length >= 6 && /^[1-4]$/.test(last);
+            const ex = parts.slice(2, hasC ? parts.length - 1 : parts.length).filter(Boolean);
+            if (ex.length >= 3) opts = ex.slice(0, 4);
+            cIdx = hasC ? Math.min(Math.max(parseInt(last, 10) - 1, 0), opts.length - 1) : Math.min(Math.max(defaultCorrect, 0), opts.length - 1);
+          }
+          if (!qaMap[lNum]) qaMap[lNum] = [];
+          if (qaMap[lNum].length < 20) qaMap[lNum].push({ text: qText, options: opts, correctIndex: cIdx });
+        });
+
+        const notes = [];
+        const lImgByNum = mapFilesByNum(fullLessonsFiles, "صور الدروس", notes);
+        const tImgByNum = mapFilesByNum(fullTextsFiles, "صور النصوص", notes);
+        const qImgByNum = mapFilesByNum(fullQuestionsFiles, "صور الأسئلة", notes);
+        const vByNum = mapFilesByNum(fullVideosFiles, "الفيديوهات", notes);
+
+        const selectedNums = new Set([
+          ...Object.keys(lImgByNum).map(Number),
+          ...Object.keys(tImgByNum).map(Number),
+          ...Object.keys(qImgByNum).map(Number),
+          ...Object.keys(vByNum).map(Number),
+          ...Object.keys(qaMap).map(Number)
+        ]);
+        const maxN = Math.min(Math.max(0, ...selectedNums), 30);
+
+        if (maxN === 0) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "اختر ملفات الدروس أو النصوص أو الأسئلة أو الفيديو أو أدخل الأجوبة التفاعلية أولاً." + (notes.length ? " ملاحظات: " + notes.join("؛ ") : "");
+          return;
+        }
+
+        loadLessons((existing, ok) => {
+          if (!ok) {
+            msg.style.color = "#dc2626";
+            msg.textContent = "تعذّر قراءة الدروس المحفوظة حالياً، لذلك لم تتم الكتابة فوقها. أعد تحميل الصفحة وحاول مرة أخرى.";
+            return;
+          }
+          const map = {};
+          existing.forEach(item => { map[Number(item.number)] = item; });
+          for (let n = 1; n <= maxN; n++) {
+            const prev = map[n] || {};
+            map[n] = Object.assign({}, prev, {
+              number: n,
+              title: prev.title || (n === 1 ? "الدرس الأول" : `الدرس ${arDigits[n - 1] || n}`),
+              questions: qaMap[n] ? qaMap[n].slice(0, 20) : (prev.questions || []),
+              ...blobFields(lImgByNum[n] || prev.imageBlob || null, "image"),
+              ...blobFields(tImgByNum[n] || prev.textImageBlob || null, "textImage"),
+              ...blobFields(qImgByNum[n] || prev.questionImageBlob || null, "questionImage"),
+              ...blobFields(vByNum[n] || prev.videoBlob || null, "video")
+            });
+          }
+          saveLessons(Object.values(map), () => {
+            msg.style.color = notes.length ? "#b45309" : "#15803d";
+            msg.textContent = `تم حفظ الدفعة الكاملة (${selectedNums.size} درساً) في الكتاب ${bNum}.` + (notes.length ? " ملاحظات: " + notes.join("؛ ") : "");
+          }, (err) => {
+            msg.style.color = "#dc2626";
+            msg.textContent = `تعذّر حفظ الدفعة: ${describeError(err)}. لم يُحذف أي محتوى محفوظ سابقاً.`;
+          });
+        });
+      });
+
+      document.getElementById("singleLessonImg").addEventListener("change", (e) => { sLessonFile = e.target.files && e.target.files[0] || null; });
+      document.getElementById("singleTextImg").addEventListener("change", (e) => { sTextFile = e.target.files && e.target.files[0] || null; });
+      document.getElementById("singleQImg").addEventListener("change", (e) => { sQFile = e.target.files && e.target.files[0] || null; });
+      document.getElementById("singleVideoFile").addEventListener("change", (e) => { sVideoFile = e.target.files && e.target.files[0] || null; });
+
+      document.getElementById("saveSingleBtn").addEventListener("click", () => {
+        const num = Math.min(Math.max(parseInt(document.getElementById("singleNum").value || "1", 10) || 1, 1), 30);
+        const title = (document.getElementById("singleTitle").value || (num === 1 ? "الدرس الأول" : `الدرس ${arDigits[num - 1] || num}`)).trim();
+        const line = (document.getElementById("singleAnsLine").value || "").trim();
+        const cIdx = parseInt(document.getElementById("singleAnsCorrect").value || "0", 10) || 0;
+
+        loadLessons((existing, ok) => {
+          const singleMsg = document.getElementById("singleSaveMsg");
+          if (!ok) {
+            singleMsg.style.color = "#dc2626";
+            singleMsg.textContent = "تعذّر قراءة الدروس المحفوظة حالياً، لذلك لم تتم الكتابة فوقها. أعد تحميل الصفحة وحاول مرة أخرى.";
+            return;
+          }
+          const prev = existing.find(item => Number(item.number) === num) || {};
+          const rest = existing.filter(item => Number(item.number) !== num);
+          let qs = prev.questions || [];
+          if (line) {
+            const parts = line.split("|").map(p => p.trim()).filter(Boolean);
+            const opts = parts.length >= 4 ? parts.slice(1, 5) : ["الخيار الأول", "الخيار الثاني", "الخيار الثالث"];
+            qs = [{ text: parts[0] || "سؤال", options: opts, correctIndex: Math.min(Math.max(cIdx, 0), opts.length - 1) }];
+          }
+          rest.push(Object.assign({}, prev, {
+            number: num,
+            title,
+            questions: qs,
+            ...blobFields(sLessonFile || prev.imageBlob || null, "image"),
+            ...blobFields(sTextFile || prev.textImageBlob || null, "textImage"),
+            ...blobFields(sQFile || prev.questionImageBlob || null, "questionImage"),
+            ...blobFields(sVideoFile || prev.videoBlob || null, "video")
+          }));
+          saveLessons(rest, () => {
+            singleMsg.style.color = "#15803d";
+            singleMsg.textContent = `تم حفظ (${title}).`;
+          }, (err) => {
+            singleMsg.style.color = "#dc2626";
+            singleMsg.textContent = `تعذّر حفظ الدرس: ${describeError(err)}. لم يُحذف أي محتوى محفوظ سابقاً.`;
+          });
+        });
+      });
+
+      loadLessons(renderBadges);
+    })();
+  </script>
+
+<script id="yusUniversalExitBackLock">
+(function () {
+  if (window.__yusUniversalExitBackLocked) return;
+  window.__yusUniversalExitBackLocked = true;
+
+  var STACK_KEY = "yusatirun_platform_exit_trail_v2";
+  var here = window.location.pathname + window.location.search;
+
+  try {
+    var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+    if (!Array.isArray(trail)) trail = [];
+    if (trail[trail.length - 1] !== here) {
+      trail.push(here);
+      sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+    }
+  } catch (e) {}
+
+  function goStepBackOrExit(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+    }
+    try {
+      var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+      if (Array.isArray(trail)) {
+        while (trail.length > 0 && trail[trail.length - 1] === here) {
+          trail.pop();
+        }
+        var prev = trail.pop();
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+        if (prev && prev !== here && prev.indexOf("/index.html") === -1 && !prev.endsWith("/")) {
+          window.location.href = prev;
+          return;
+        }
+      }
+    } catch (e) {}
+    window.location.href = "../index.html";
+  }
+
+  function attachBackListeners() {
+    var candidates = document.querySelectorAll(".yus-back-bottom-left, [aria-label='رجوع'], a, button");
+    candidates.forEach(function (el) {
+      var txt = (el.textContent || "").trim();
+      var aria = (el.getAttribute("aria-label") || "").trim();
+      var isBack = el.classList.contains("yus-back-bottom-left") || aria === "رجوع" || txt === "رجوع" || txt.indexOf("← رجوع") !== -1 || txt.indexOf("رجوع") === 0;
+      if (!isBack) return;
+      if (el.tagName === "A") el.setAttribute("href", "../index.html");
+      el.addEventListener("click", goStepBackOrExit, true);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBackListeners);
+  } else {
+    attachBackListeners();
+  }
+  setTimeout(attachBackListeners, 300);
+})();
+</script>
+
+
+<style id="yusPureWhiteLogosEverywhere">
+  #pubLogo, #pubSlot, #ctrlPubLogoBox,
+  #seriesLogo, #brandSlot, #ctrlSeriesLogoBox,
+  #persistentSeriesLogoBox,
+  .logo-box, .logo-slot, .pure-series-logo, .badge-only-box,
+  img[id*="logo" i], img[id*="Logo" i], img[class*="logo" i], img[class*="Logo" i] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+  }
+  #pubLogo img, #pubSlot img, #ctrlPubLogoBox img,
+  #seriesLogo img, #brandSlot img, #ctrlSeriesLogoBox img,
+  #persistentSeriesLogoBox img,
+  .logo-box img, .logo-slot img, .pure-series-logo img, .badge-only-box img {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    border-radius: inherit !important;
+  }
+</style>
+
+  <script src="../assets/js/yusatirun_video_clean.js"></script>
+</body>
+</html>

@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة المدارس والمدراء والأساتذة — مجموعة يسطرون التعليمية</title>
+  <script src="../js/yusatirun_schools_store.js"></script>
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --card: #ffffff;
+      --ink: #1e242b;
+      --muted: #5c6672;
+      --accent: #b85d19;
+      --accent-dark: #8e440e;
+      --accent-soft: #fdf4eb;
+      --border: #e3dcd2;
+      --ok: #146c43;
+      --ok-bg: #e8f5ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Tajawal", "Cairo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .platform-header {
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 150px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .brand-badge {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 13px;
+    }
+    .header-center {
+      text-align: center;
+      flex: 1;
+    }
+    .header-center h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--ink);
+    }
+    .header-center .sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .container {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px 48px;
+    }
+    .top-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .card h2, .card h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: var(--accent-dark);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cfc6ba;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    button.btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn:hover { background: var(--accent-dark); }
+    button.btn-secondary {
+      background: #eef1f4;
+      color: var(--ink);
+      border: 1px solid #cfd6de;
+    }
+    button.btn-secondary:hover { background: #e2e7ec; }
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .chip.selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .readonly-note {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #b7dfc9;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f5f0;
+      font-weight: 700;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/css/yusatirun_video_clean.css" />
+</head>
+<body>
+  <!-- ترويسة موحدة: شعار يسطرون على اليسار وشعار الناشر على اليمين -->
+  <header class="platform-header">
+    <div class="brand-slot" id="publisherSlot" title="الناشر (يمين)">
+      <span class="brand-badge">شعار الناشر (يمين)</span>
+    </div>
+    <div class="header-center">
+      <h1 id="pageTitle">إدارة المدارس والمدراء والأساتذة</h1>
+      <div class="sub" id="pageSub">مجموعة يسطرون التعليمية — فصل واضح بين لوحة التحكم وعرض المنصة</div>
+    </div>
+    <div class="brand-slot" id="yusatirunSlot" title="يسطرون (يسار)" style="justify-content:flex-end;">
+      <span class="brand-badge">شعار يسطرون (يسار)</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <a class="back-link" href="owner_dashboard.html">← العودة إلى لوحة الداشبورد</a>
+
+    <div class="top-tabs">
+      <button class="tab-btn active" data-tab="ownerTab" onclick="switchTab('ownerTab', this)">1. في لوحة التحكم (المالك)</button>
+      <button class="tab-btn" data-tab="principalTab" onclick="switchTab('principalTab', this)">2. واجهة المدير (في المنصة)</button>
+      <button class="tab-btn" data-tab="teacherTab" onclick="switchTab('teacherTab', this)">3. واجهة الأستاذ (في المنصة)</button>
+    </div>
+
+    <!-- القسم الأول: في لوحة التحكم (المالك) -->
+    <section id="ownerTab" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>إضافة مدرسة ومعلومات المدير</h2>
+          <p class="muted">صلاحية المالك هنا هي إنشاء المدرسة وتأسيس معلومات المدير فقط، ثم متابعة السجلات والمراقبة.</p>
+          <form id="addSchoolForm" onsubmit="handleAddSchool(event)">
+            <div class="form-row">
+              <div>
+                <label>اسم المدرسة *</label>
+                <input type="text" id="schoolName" required placeholder="مثال: مدرسة النور الأهلية" />
+              </div>
+              <div>
+                <label>المدينة / المنطقة</label>
+                <input type="text" id="schoolCity" placeholder="مثال: الرياض" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>عنوان المدرسة</label>
+                <input type="text" id="schoolAddress" placeholder="الحي / الشارع" />
+              </div>
+              <div>
+                <label>هاتف المدرسة</label>
+                <input type="text" id="schoolPhone" placeholder="05xxxxxxxx" />
+              </div>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+            <div class="form-row">
+              <div>
+                <label>اسم المدير *</label>
+                <input type="text" id="principalName" required placeholder="الاسم الكامل للمدير" />
+              </div>
+              <div>
+                <label>جوال المدير</label>
+                <input type="text" id="principalPhone" placeholder="05xxxxxxxx" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>اسم دخول المدير *</label>
+                <input type="text" id="principalUsername" required placeholder="مثال: principal1" />
+              </div>
+              <div>
+                <label>كلمة مرور المدير *</label>
+                <input type="password" id="principalPassword" required placeholder="••••••" />
+              </div>
+            </div>
+            <button type="submit" class="btn">حفظ المدرسة والمدير</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>المدارس المضافة في الداشبورد</h2>
+          <p class="muted">اختر مدرسة لاستعراض اسم المدير والأساتذة والاطلاع على السجلات.</p>
+          <div id="ownerSchoolsList" class="chips"></div>
+          <div id="ownerSelectedSchoolDetails"></div>
+        </div>
+      </div>
+
+      <div class="card" id="ownerMonitoringCard" style="display:none;">
+        <h3>مراقبة واطلاع المالك على سجلات المدرسة المختارة</h3>
+        <div class="readonly-note">وضع مراقبة واطلاع للمالك — البيانات تُسجَّل من قِبل المدير والأساتذة</div>
+        <div class="chips">
+          <button class="btn btn-secondary" onclick="renderOwnerMonitor('students')">سجل الطلاب</button>
+          <button class="btn btn-secondary" onclick="renderOwnerMonitor('marks')">سجل العلامات</button>
+          <button class="btn btn-secondary" onclick="renderOwnerMonitor('absences')">سجل الغياب</button>
+          <button class="btn btn-secondary" onclick="renderOwnerMonitor('rewards')">سجل المكافآت</button>
+        </div>
+        <div id="ownerMonitorTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- القسم الثاني: واجهة المدير في المنصة -->
+    <section id="principalTab" class="panel">
+      <div class="card">
+        <h2>دخول المدير إلى صفحة إدارة المدرسة</h2>
+        <div class="form-row">
+          <div>
+            <label>اختر المدرسة</label>
+            <select id="principalSchoolSelect" onchange="syncPrincipalLoginFields()"></select>
+          </div>
+          <div>
+            <label>اسم المستخدم</label>
+            <input type="text" id="pLoginUser" />
+          </div>
+          <div>
+            <label>كلمة المرور</label>
+            <input type="password" id="pLoginPass" />
+          </div>
+        </div>
+        <button class="btn" onclick="loginPrincipal()">دخول المدير</button>
+        <span id="pLoginMsg" class="muted" style="margin-right:10px;"></span>
+      </div>
+
+      <div id="principalWorkspace" style="display:none;">
+        <div class="card">
+          <h2 id="pWelcomeTitle">لوحة المدير</h2>
+          <p class="muted">صلاحيات المدير: إضافة الأساتذة وإعداد البرنامج الأسبوعي العام للمدرسة (7 أيام × 8 حصص)، والاطلاع فقط على سجلات الأساتذة.</p>
+
+          <h3>الأساتذة المضافون حالياً</h3>
+          <div id="principalTeachersCards" class="chips"></div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <h3>إضافة أستاذ جديد</h3>
+          <form onsubmit="handleAddTeacher(event)">
+            <div class="form-row">
+              <div>
+                <label>اسم الأستاذ *</label>
+                <input type="text" id="tName" required placeholder="الاسم الكامل للأستاذ" />
+              </div>
+              <div>
+                <label>جوال الأستاذ *</label>
+                <input type="text" id="tPhone" required placeholder="05xxxxxxxx" />
+              </div>
+              <div>
+                <label>عنوان الأستاذ</label>
+                <input type="text" id="tAddress" placeholder="المدينة / الحي" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>المادة / التخصص</label>
+                <input type="text" id="tSubject" placeholder="مثال: قواعد / إملاء / قراءة" />
+              </div>
+              <div>
+                <label>اسم دخول الأستاذ</label>
+                <input type="text" id="tUsername" placeholder="يُستخدم في دخول الأستاذ" />
+              </div>
+              <div>
+                <label>كلمة مرور الأستاذ</label>
+                <input type="text" id="tPassword" placeholder="مثال: 1234" value="1234" />
+              </div>
+            </div>
+            <button type="submit" class="btn">إضافة الأستاذ</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>البرنامج الأسبوعي العام للمدرسة (7 أيام × 8 حصص)</h3>
+          <p class="muted">يحدد المدير اسم الأستاذ في الحصة المناسبة، فتظهر حصص كل أستاذ تلقائياً في برنامجه الأسبوعي الخاص.</p>
+          <div id="principalScheduleWrap"></div>
+        </div>
+
+        <div class="card">
+          <h3>اطلاع المدير على السجلات (للاطلاع فقط — لا تعديل للمدير)</h3>
+          <div class="readonly-note">وضع اطلاع فقط للمدير — الإدخال والتعديل يتم من حساب الأستاذ</div>
+          <div class="chips">
+            <button class="btn btn-secondary" onclick="renderPrincipalReadonly('marks')">سجل العلامات</button>
+            <button class="btn btn-secondary" onclick="renderPrincipalReadonly('absences')">سجل الغياب</button>
+            <button class="btn btn-secondary" onclick="renderPrincipalReadonly('rewards')">سجل المكافآت</button>
+          </div>
+          <div id="principalReadonlyWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- القسم الثالث: واجهة الأستاذ في المنصة -->
+    <section id="teacherTab" class="panel">
+      <div class="card">
+        <h2>دخول الأستاذ إلى صفحته</h2>
+        <div class="form-row">
+          <div>
+            <label>اختر الأستاذ</label>
+            <select id="teacherSelect" onchange="syncTeacherLoginFields()"></select>
+          </div>
+          <div>
+            <label>اسم الدخول أو الجوال</label>
+            <input type="text" id="tLoginUser" />
+          </div>
+          <div>
+            <label>كلمة المرور</label>
+            <input type="password" id="tLoginPass" />
+          </div>
+        </div>
+        <button class="btn" onclick="loginTeacher()">دخول الأستاذ</button>
+        <span id="tLoginMsg" class="muted" style="margin-right:10px;"></span>
+      </div>
+
+      <div id="teacherWorkspace" style="display:none;">
+        <div class="card">
+          <h2 id="tProfileName">صفحة الأستاذ</h2>
+          <div id="tProfileMeta" class="muted"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. سجل طلاب الأستاذ</h3>
+            <form onsubmit="handleAddStudent(event)">
+              <div class="form-row">
+                <div>
+                  <label>اسم الطالب *</label>
+                  <input type="text" id="stName" required placeholder="اسم الطالب" />
+                </div>
+                <div>
+                  <label>الصف / المرحلة</label>
+                  <input type="text" id="stGrade" placeholder="مثال: الرابع الابتدائي" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label>اسم مستخدم الطالب (يعطيه الأستاذ) *</label>
+                  <input type="text" id="stUsername" required placeholder="مثال: student1" />
+                </div>
+                <div>
+                  <label>كلمة مرور الطالب *</label>
+                  <input type="text" id="stPassword" required placeholder="مثال: 1234" value="1234" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label>ملاحظة متابعة السلاسل</label>
+                  <input type="text" id="stNotes" placeholder="مثال: متقدم في النسخ والإملاء" />
+                </div>
+              </div>
+              <button type="submit" class="btn">إضافة طالب إلى سجلي</button>
+            </form>
+            <div id="teacherStudentsWrap"></div>
+          </div>
+
+          <div class="card">
+            <h3>5. البرنامج الأسبوعي الخاص بالأستاذ</h3>
+            <p class="muted">يعرض حصصك المسجلة من قِبل المدير تلقائياً.</p>
+            <div id="teacherScheduleWrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. سجل العلامات + ملاحظات الأستاذ</h3>
+          <form onsubmit="handleAddMark(event)">
+            <div class="form-row">
+              <div>
+                <label>اسم الطالب *</label>
+                <input type="text" id="mkStudent" required />
+              </div>
+              <div>
+                <label>الصف</label>
+                <input type="text" id="mkGrade" />
+              </div>
+              <div>
+                <label>تاريخ الاختبار</label>
+                <input type="date" id="mkDate" />
+              </div>
+              <div>
+                <label>العلامة *</label>
+                <input type="text" id="mkScore" required placeholder="مثال: 19/20" />
+              </div>
+            </div>
+            <div>
+              <label>ملاحظات يسجلها الأستاذ</label>
+              <textarea id="mkNote" placeholder="اكتب ملاحظتك حول أداء الطالب في الاختبار..."></textarea>
+            </div>
+            <br />
+            <button type="submit" class="btn">حفظ العلامة والملاحظة</button>
+          </form>
+          <div id="teacherMarksWrap"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>3. سجل الغياب + ملاحظات الأستاذ</h3>
+            <form onsubmit="handleAddAbsence(event)">
+              <div class="form-row">
+                <div>
+                  <label>اسم الطالب *</label>
+                  <input type="text" id="abStudent" required />
+                </div>
+                <div>
+                  <label>الصف</label>
+                  <input type="text" id="abGrade" />
+                </div>
+                <div>
+                  <label>تاريخ الغياب</label>
+                  <input type="date" id="abDate" />
+                </div>
+              </div>
+              <div>
+                <label>سبب الغياب / ملاحظات يسجلها الأستاذ</label>
+                <textarea id="abNote" placeholder="اكتب سبب الغياب وملاحظة الأستاذ..."></textarea>
+              </div>
+              <br />
+              <button type="submit" class="btn">حفظ الغياب والملاحظة</button>
+            </form>
+            <div id="teacherAbsencesWrap"></div>
+          </div>
+
+          <div class="card">
+            <h3>4. سجل المكافآت + ملاحظات الأستاذ</h3>
+            <form onsubmit="handleAddReward(event)">
+              <div class="form-row">
+                <div>
+                  <label>اسم الطالب *</label>
+                  <input type="text" id="rwStudent" required />
+                </div>
+                <div>
+                  <label>الصف</label>
+                  <input type="text" id="rwGrade" />
+                </div>
+                <div>
+                  <label>تاريخ المكافأة</label>
+                  <input type="date" id="rwDate" />
+                </div>
+              </div>
+              <div>
+                <label>تفاصيل المكافأة / ملاحظات يسجلها الأستاذ</label>
+                <textarea id="rwNote" placeholder="اكتب سبب المكافأة وملاحظة الأستاذ..."></textarea>
+              </div>
+              <br />
+              <button type="submit" class="btn">حفظ المكافأة والملاحظة</button>
+            </form>
+            <div id="teacherRewardsWrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const Store = window.YusatirunSchoolsStore;
+    let selectedOwnerSchoolId = null;
+    let activePrincipalSchoolId = null;
+    let activeTeacherId = null;
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      const panel = document.getElementById(tabId);
+      if (panel) panel.classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function refreshAll() {
+      const data = Store.loadData();
+      if (!selectedOwnerSchoolId && data.schools.length) {
+        selectedOwnerSchoolId = data.schools[0].id;
+      }
+      renderOwnerSchools(data);
+      renderPrincipalSelects(data);
+      renderTeacherSelects(data);
+      if (activePrincipalSchoolId) renderPrincipalWorkspace(activePrincipalSchoolId);
+      if (activeTeacherId) renderTeacherWorkspace(activeTeacherId);
+    }
+
+    function handleAddSchool(ev) {
+      ev.preventDefault();
+      const school = Store.addSchoolWithPrincipal({
+        schoolName: document.getElementById("schoolName").value,
+        schoolCity: document.getElementById("schoolCity").value,
+        schoolAddress: document.getElementById("schoolAddress").value,
+        schoolPhone: document.getElementById("schoolPhone").value,
+        principalName: document.getElementById("principalName").value,
+        principalPhone: document.getElementById("principalPhone").value,
+        principalUsername: document.getElementById("principalUsername").value,
+        principalPassword: document.getElementById("principalPassword").value
+      });
+      selectedOwnerSchoolId = school.id;
+      ev.target.reset();
+      refreshAll();
+    }
+
+    function renderOwnerSchools(data) {
+      const listEl = document.getElementById("ownerSchoolsList");
+      const detEl = document.getElementById("ownerSelectedSchoolDetails");
+      const monCard = document.getElementById("ownerMonitoringCard");
+
+      if (!data.schools.length) {
+        listEl.innerHTML = '<span class="muted">لم تُضف مدارس بعد.</span>';
+        detEl.innerHTML = "";
+        monCard.style.display = "none";
+        return;
+      }
+
+      listEl.innerHTML = data.schools.map(s =>
+        `<button type="button" class="chip ${s.id === selectedOwnerSchoolId ? "selected" : ""}" onclick="selectOwnerSchool('${s.id}')">${escapeHtml(s.schoolName)}</button>`
+      ).join("");
+
+      const school = data.schools.find(s => s.id === selectedOwnerSchoolId) || data.schools[0];
+      selectedOwnerSchoolId = school.id;
+      const teachers = data.teachers.filter(t => t.schoolId === school.id);
+
+      detEl.innerHTML = `
+        <div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#fcfbf9;">
+          <div><strong>المدرسة:</strong> ${escapeHtml(school.schoolName)} (${escapeHtml(school.schoolCity || "—")})</div>
+          <div><strong>المدير:</strong> ${escapeHtml(school.principalName)} — <strong>جوال:</strong> ${escapeHtml(school.principalPhone || "—")}</div>
+          <div><strong>اسم دخول المدير:</strong> ${escapeHtml(school.principalUsername)}</div>
+          <div><strong>عدد الأساتذة المضافين:</strong> ${teachers.length}</div>
+          <div class="chips">${teachers.map(t => `<span class="chip">${escapeHtml(t.name)}</span>`).join("") || '<span class="muted">لا يوجد أساتذة مضافون بعد.</span>'}</div>
+        </div>
+      `;
+      monCard.style.display = "block";
+      renderOwnerMonitor("students");
+    }
+
+    function selectOwnerSchool(schoolId) {
+      selectedOwnerSchoolId = schoolId;
+      refreshAll();
+    }
+
+    function renderOwnerMonitor(type) {
+      const data = Store.loadData();
+      const wrap = document.getElementById("ownerMonitorTableWrap");
+      const sid = selectedOwnerSchoolId;
+      if (!sid) return;
+
+      const teacherMap = {};
+      data.teachers.forEach(t => { teacherMap[t.id] = t.name; });
+
+      if (type === "students") {
+        const rows = data.students.filter(r => r.schoolId === sid);
+        wrap.innerHTML = `<table><thead><tr><th>الطالب</th><th>الصف</th><th>الأستاذ</th><th>ملاحظة السلاسل</th></tr></thead><tbody>${
+          rows.length ? rows.map(r => `<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(teacherMap[r.teacherId] || "—")}</td><td>${escapeHtml(r.notes)}</td></tr>`).join("")
+          : '<tr><td colspan="4" class="muted">لا توجد سجلات طلاب بعد.</td></tr>'
+        }</tbody></table>`;
+      } else if (type === "marks") {
+        const rows = data.marks.filter(r => r.schoolId === sid);
+        wrap.innerHTML = `<table><thead><tr><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>العلامة</th><th>الأستاذ</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>${
+          rows.length ? rows.map(r => `<tr><td>${escapeHtml(r.studentName)}</td><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(r.examDate)}</td><td>${escapeHtml(r.score)}</td><td>${escapeHtml(teacherMap[r.teacherId] || "—")}</td><td>${escapeHtml(r.teacherNote)}</td></tr>`).join("")
+          : '<tr><td colspan="6" class="muted">لا توجد علامات مسجلة بعد.</td></tr>'
+        }</tbody></table>`;
+      } else if (type === "absences") {
+        const rows = data.absences.filter(r => r.schoolId === sid);
+        wrap.innerHTML = `<table><thead><tr><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>الأستاذ</th><th>السبب / ملاحظات الأستاذ</th></tr></thead><tbody>${
+          rows.length ? rows.map(r => `<tr><td>${escapeHtml(r.studentName)}</td><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(r.absenceDate)}</td><td>${escapeHtml(teacherMap[r.teacherId] || "—")}</td><td>${escapeHtml(r.teacherNote)}</td></tr>`).join("")
+          : '<tr><td colspan="5" class="muted">لا توجد سجلات غياب بعد.</td></tr>'
+        }</tbody></table>`;
+      } else if (type === "rewards") {
+        const rows = data.rewards.filter(r => r.schoolId === sid);
+        wrap.innerHTML = `<table><thead><tr><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>الأستاذ</th><th>المكافأة / ملاحظات الأستاذ</th></tr></thead><tbody>${
+          rows.length ? rows.map(r => `<tr><td>${escapeHtml(r.studentName)}</td><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(r.rewardDate)}</td><td>${escapeHtml(teacherMap[r.teacherId] || "—")}</td><td>${escapeHtml(r.teacherNote)}</td></tr>`).join("")
+          : '<tr><td colspan="5" class="muted">لا توجد سجلات مكافآت بعد.</td></tr>'
+        }</tbody></table>`;
+      }
+    }
+
+    function renderPrincipalSelects(data) {
+      const sel = document.getElementById("principalSchoolSelect");
+      const prev = sel.value;
+      sel.innerHTML = data.schools.map(s => `<option value="${s.id}">${escapeHtml(s.schoolName)} — ${escapeHtml(s.principalName)}</option>`).join("");
+      if (prev && data.schools.some(s => s.id === prev)) sel.value = prev;
+      syncPrincipalLoginFields();
+    }
+
+    function syncPrincipalLoginFields() {
+      const data = Store.loadData();
+      const sid = document.getElementById("principalSchoolSelect").value;
+      const school = data.schools.find(s => s.id === sid);
+      if (school) {
+        document.getElementById("pLoginUser").value = school.principalUsername || "";
+        document.getElementById("pLoginPass").value = school.principalPassword || "";
+      }
+    }
+
+    function loginPrincipal() {
+      const data = Store.loadData();
+      const sid = document.getElementById("principalSchoolSelect").value;
+      const user = document.getElementById("pLoginUser").value.trim();
+      const pass = document.getElementById("pLoginPass").value.trim();
+      const school = data.schools.find(s => s.id === sid);
+      const msg = document.getElementById("pLoginMsg");
+
+      if (!school) {
+        msg.textContent = "يرجى إضافة مدرسة أولاً من لوحة التحكم.";
+        return;
+      }
+      if (school.principalUsername === user && school.principalPassword === pass) {
+        activePrincipalSchoolId = school.id;
+        msg.textContent = "تم الدخول بنجاح.";
+        document.getElementById("principalWorkspace").style.display = "block";
+        renderPrincipalWorkspace(school.id);
+      } else {
+        msg.textContent = "بيانات دخول المدير غير مطابقة.";
+      }
+    }
+
+    function handleAddTeacher(ev) {
+      ev.preventDefault();
+      if (!activePrincipalSchoolId) return;
+      Store.addTeacher(activePrincipalSchoolId, {
+        name: document.getElementById("tName").value,
+        phone: document.getElementById("tPhone").value,
+        address: document.getElementById("tAddress").value,
+        subject: document.getElementById("tSubject").value,
+        username: document.getElementById("tUsername").value,
+        password: document.getElementById("tPassword").value
+      });
+      ev.target.reset();
+      document.getElementById("tPassword").value = "1234";
+      refreshAll();
+    }
+
+    function renderPrincipalWorkspace(schoolId) {
+      const data = Store.loadData();
+      const school = data.schools.find(s => s.id === schoolId);
+      if (!school) return;
+      document.getElementById("pWelcomeTitle").textContent = `المدير: ${school.principalName} — ${school.schoolName}`;
+
+      const teachers = data.teachers.filter(t => t.schoolId === schoolId);
+      document.getElementById("principalTeachersCards").innerHTML = teachers.length
+        ? teachers.map(t => `<span class="chip">${escapeHtml(t.name)} (${escapeHtml(t.subject || "أستاذ")})</span>`).join("")
+        : '<span class="muted">لم يُضف أساتذة بعد. أضف أستاذاً ليظهر مربعه هنا.</span>';
+
+      const sched = Store.getSchoolSchedule(schoolId);
+      const teacherOptions = `<option value="">— اختر الأستاذ —</option>` + teachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join("");
+
+      let tableHtml = `<table><thead><tr><th>اليوم / الحصة</th>${Store.PERIODS.map(p => `<th>الحصة ${p}</th>`).join("")}</tr></thead><tbody>`;
+      Store.DAYS.forEach(day => {
+        tableHtml += `<tr><td><strong>${escapeHtml(day)}</strong></td>`;
+        Store.PERIODS.forEach(period => {
+          const assigned = sched[day][String(period)] || "";
+          tableHtml += `<td><select onchange="onScheduleChange('${schoolId}','${day}',${period},this.value)">${teacherOptions}</select></td>`;
+        });
+        tableHtml += `</tr>`;
+      });
+      tableHtml += `</tbody></table>`;
+
+      const wrap = document.getElementById("principalScheduleWrap");
+      wrap.innerHTML = tableHtml;
+
+      // ضبط القيم المختارة في القائمة المنسدلة لكل خلية
+      const selects = wrap.querySelectorAll("select");
+      let idx = 0;
+      Store.DAYS.forEach(day => {
+        Store.PERIODS.forEach(period => {
+          if (selects[idx]) selects[idx].value = sched[day][String(period)] || "";
+          idx++;
+        });
+      });
+
+      renderPrincipalReadonly("marks");
+    }
+
+    function onScheduleChange(schoolId, day, period, teacherId) {
+      Store.setSchedulePeriod(schoolId, day, period, teacherId);
+      if (activeTeacherId === teacherId) {
+        renderTeacherWorkspace(activeTeacherId);
+      }
+    }
+
+    function renderPrincipalReadonly(type) {
+      const data = Store.loadData();
+      const wrap = document.getElementById("principalReadonlyWrap");
+      const sid = activePrincipalSchoolId;
+      if (!sid) return;
+      const teacherMap = {};
+      data.teachers.forEach(t => { teacherMap[t.id] = t.name; });
+
+      if (type === "marks") {
+        const rows = data.marks.filter(r => r.schoolId === sid);
+        wrap.innerHTML = `<table><thead><tr><th>الأستاذ</th><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>العلامة</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>${
+          rows.length ? rows.map(r => `<tr><td>${escapeHtml(teacherMap[r.teacherId] || "—")}</td><td>${escapeHtml(r.studentName)}</td><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(r.examDate)}</td><td>${escapeHtml(r.score)}</td><td>${escapeHtml(r.teacherNote)}</td></tr>`).join("")
+          : '<tr><td colspan="6" class="muted">لا توجد علامات مسجلة من الأساتذة بعد.</td></tr>'
+        }</tbody></table>`;
+      } else if (type === "absences") {
+        const rows = data.absences.filter(r => r.schoolId === sid);
+        wrap.innerHTML = `<table><thead><tr><th>الأستاذ</th><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>${
+          rows.length ? rows.map(r => `<tr><td>${escapeHtml(teacherMap[r.teacherId] || "—")}</td><td>${escapeHtml(r.studentName)}</td><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(r.absenceDate)}</td><td>${escapeHtml(r.teacherNote)}</td></tr>`).join("")
+          : '<tr><td colspan="5" class="muted">لا توجد سجلات غياب مسجلة بعد.</td></tr>'
+        }</tbody></table>`;
+      } else if (type === "rewards") {
+        const rows = data.rewards.filter(r => r.schoolId === sid);
+        wrap.innerHTML = `<table><thead><tr><th>الأستاذ</th><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>${
+          rows.length ? rows.map(r => `<tr><td>${escapeHtml(teacherMap[r.teacherId] || "—")}</td><td>${escapeHtml(r.studentName)}</td><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(r.rewardDate)}</td><td>${escapeHtml(r.teacherNote)}</td></tr>`).join("")
+          : '<tr><td colspan="5" class="muted">لا توجد سجلات مكافآت مسجلة بعد.</td></tr>'
+        }</tbody></table>`;
+      }
+    }
+
+    function renderTeacherSelects(data) {
+      const sel = document.getElementById("teacherSelect");
+      const prev = sel.value;
+      const schoolMap = {};
+      data.schools.forEach(s => { schoolMap[s.id] = s.schoolName; });
+      sel.innerHTML = data.teachers.map(t =>
+        `<option value="${t.id}">${escapeHtml(t.name)} — ${escapeHtml(schoolMap[t.schoolId] || "")}</option>`
+      ).join("");
+      if (prev && data.teachers.some(t => t.id === prev)) sel.value = prev;
+      syncTeacherLoginFields();
+    }
+
+    function syncTeacherLoginFields() {
+      const data = Store.loadData();
+      const tid = document.getElementById("teacherSelect").value;
+      const t = data.teachers.find(x => x.id === tid);
+      if (t) {
+        document.getElementById("tLoginUser").value = t.username || t.phone || "";
+        document.getElementById("tLoginPass").value = t.password || "";
+      }
+    }
+
+    function loginTeacher() {
+      const data = Store.loadData();
+      const tid = document.getElementById("teacherSelect").value;
+      const user = document.getElementById("tLoginUser").value.trim();
+      const pass = document.getElementById("tLoginPass").value.trim();
+      const t = data.teachers.find(x => x.id === tid);
+      const msg = document.getElementById("tLoginMsg");
+
+      if (!t) {
+        msg.textContent = "يرجى إضافة أستاذ أولاً من صفحة المدير.";
+        return;
+      }
+      const validUser = (t.username === user) || (t.phone === user);
+      if (validUser && t.password === pass) {
+        activeTeacherId = t.id;
+        msg.textContent = "تم الدخول بنجاح.";
+        document.getElementById("teacherWorkspace").style.display = "block";
+        renderTeacherWorkspace(t.id);
+      } else {
+        msg.textContent = "بيانات دخول الأستاذ غير مطابقة.";
+      }
+    }
+
+    function renderTeacherWorkspace(teacherId) {
+      const data = Store.loadData();
+      const t = data.teachers.find(x => x.id === teacherId);
+      if (!t) return;
+
+      document.getElementById("tProfileName").textContent = `الأستاذ: ${t.name}`;
+      document.getElementById("tProfileMeta").textContent = `الجوال: ${t.phone || "—"} | العنوان: ${t.address || "—"} | التخصص: ${t.subject || "—"}`;
+
+      // 1. سجل طلاب الأستاذ فقط
+      const myStudents = data.students.filter(s => s.teacherId === teacherId);
+      document.getElementById("teacherStudentsWrap").innerHTML = `<table><thead><tr><th>الطالب</th><th>الصف</th><th>ملاحظة السلاسل</th></tr></thead><tbody>${
+        myStudents.length ? myStudents.map(s => `<tr><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.grade)}</td><td>${escapeHtml(s.notes)}</td></tr>`).join("")
+        : '<tr><td colspan="3" class="muted">لا يوجد طلاب مضافون في سجلك بعد.</td></tr>'
+      }</tbody></table>`;
+
+      // 5. البرنامج الأسبوعي الخاص بالأستاذ فقط
+      const myPeriods = Store.getTeacherSchedule(t.schoolId, t.id);
+      document.getElementById("teacherScheduleWrap").innerHTML = `<table><thead><tr><th>اليوم</th><th>الحصة</th></tr></thead><tbody>${
+        myPeriods.length ? myPeriods.map(p => `<tr><td>${escapeHtml(p.day)}</td><td>الحصة ${p.period}</td></tr>`).join("")
+        : '<tr><td colspan="2" class="muted">لم يُسند إليك حصص في جدول المدير بعد.</td></tr>'
+      }</tbody></table>`;
+
+      // 2. العلامات
+      const myMarks = data.marks.filter(m => m.teacherId === teacherId);
+      document.getElementById("teacherMarksWrap").innerHTML = `<table><thead><tr><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>العلامة</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>${
+        myMarks.length ? myMarks.map(m => `<tr><td>${escapeHtml(m.studentName)}</td><td>${escapeHtml(m.grade)}</td><td>${escapeHtml(m.examDate)}</td><td>${escapeHtml(m.score)}</td><td>${escapeHtml(m.teacherNote)}</td></tr>`).join("")
+        : '<tr><td colspan="5" class="muted">لا توجد علامات مسجلة بعد.</td></tr>'
+      }</tbody></table>`;
+
+      // 3. الغياب
+      const myAbs = data.absences.filter(a => a.teacherId === teacherId);
+      document.getElementById("teacherAbsencesWrap").innerHTML = `<table><thead><tr><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>${
+        myAbs.length ? myAbs.map(a => `<tr><td>${escapeHtml(a.studentName)}</td><td>${escapeHtml(a.grade)}</td><td>${escapeHtml(a.absenceDate)}</td><td>${escapeHtml(a.teacherNote)}</td></tr>`).join("")
+        : '<tr><td colspan="4" class="muted">لا توجد سجلات غياب مسجلة بعد.</td></tr>'
+      }</tbody></table>`;
+
+      // 4. المكافآت
+      const myRwd = data.rewards.filter(r => r.teacherId === teacherId);
+      document.getElementById("teacherRewardsWrap").innerHTML = `<table><thead><tr><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>${
+        myRwd.length ? myRwd.map(r => `<tr><td>${escapeHtml(r.studentName)}</td><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(r.rewardDate)}</td><td>${escapeHtml(r.teacherNote)}</td></tr>`).join("")
+        : '<tr><td colspan="4" class="muted">لا توجد سجلات مكافآت مسجلة بعد.</td></tr>'
+      }</tbody></table>`;
+    }
+
+    function handleAddStudent(ev) {
+      ev.preventDefault();
+      const data = Store.loadData();
+      const t = data.teachers.find(x => x.id === activeTeacherId);
+      if (!t) return;
+      Store.addStudent(t.schoolId, t.id, {
+        name: document.getElementById("stName").value,
+        grade: document.getElementById("stGrade").value,
+        notes: document.getElementById("stNotes").value,
+        username: document.getElementById("stUsername").value,
+        password: document.getElementById("stPassword").value
+      });
+      ev.target.reset();
+      const sp = document.getElementById("stPassword"); if (sp) sp.value = "1234";
+      renderTeacherWorkspace(t.id);
+    }
+
+    function handleAddMark(ev) {
+      ev.preventDefault();
+      const data = Store.loadData();
+      const t = data.teachers.find(x => x.id === activeTeacherId);
+      if (!t) return;
+      Store.addMark(t.schoolId, t.id, {
+        studentName: document.getElementById("mkStudent").value,
+        grade: document.getElementById("mkGrade").value,
+        examDate: document.getElementById("mkDate").value,
+        score: document.getElementById("mkScore").value,
+        teacherNote: document.getElementById("mkNote").value
+      });
+      ev.target.reset();
+      renderTeacherWorkspace(t.id);
+    }
+
+    function handleAddAbsence(ev) {
+      ev.preventDefault();
+      const data = Store.loadData();
+      const t = data.teachers.find(x => x.id === activeTeacherId);
+      if (!t) return;
+      Store.addAbsence(t.schoolId, t.id, {
+        studentName: document.getElementById("abStudent").value,
+        grade: document.getElementById("abGrade").value,
+        absenceDate: document.getElementById("abDate").value,
+        teacherNote: document.getElementById("abNote").value
+      });
+      ev.target.reset();
+      renderTeacherWorkspace(t.id);
+    }
+
+    function handleAddReward(ev) {
+      ev.preventDefault();
+      const data = Store.loadData();
+      const t = data.teachers.find(x => x.id === activeTeacherId);
+      if (!t) return;
+      Store.addReward(t.schoolId, t.id, {
+        studentName: document.getElementById("rwStudent").value,
+        grade: document.getElementById("rwGrade").value,
+        rewardDate: document.getElementById("rwDate").value,
+        teacherNote: document.getElementById("rwNote").value
+      });
+      ev.target.reset();
+      renderTeacherWorkspace(t.id);
+    }
+
+    refreshAll();
+  </script>
+  <script src="../assets/js/yusatirun_video_clean.js"></script>
+</body>
+</html>

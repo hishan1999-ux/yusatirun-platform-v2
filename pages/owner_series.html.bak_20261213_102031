@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التحكم بالسلاسل — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 24px clamp(12px, 2.5vw, 24px) 86px; }
+    .ctrl-shell {
+      max-width: 1020px; margin: 0 auto;
+      background: #ffffff; border: 3px solid #0f172a; border-radius: 26px;
+      padding: clamp(16px, 2.5vw, 26px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .ctrl-heading {
+      margin: 0 0 18px; text-align: center;
+      font-size: clamp(20px, 2.4vw, 25px); font-weight: 900;
+    }
+    .series-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .s-card {
+      border: 2.5px solid var(--sc, #0f172a);
+      border-radius: 18px;
+      padding: 18px 14px;
+      background: var(--sb, #ffffff);
+      color: #0f172a;
+      text-decoration: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 6px; min-height: 118px;
+      transition: transform 0.14s ease;
+    }
+    .s-card:hover { transform: translateY(-2px); }
+    .s-card-title { font-size: 18px; font-weight: 900; color: var(--st, #0f172a); }
+    .s-card-count { font-size: 13px; font-weight: 800; color: #334155; }
+
+    .guides-grey-box {
+      border: 2.5px solid #64748b;
+      border-radius: 18px;
+      padding: 16px;
+      background: #f1f5f9;
+    }
+    .guides-title {
+      margin: 0 0 12px; font-size: 16px; font-weight: 900; color: #334155;
+    }
+    .guides-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+    }
+    .guide-slot {
+      background: #ffffff; border: 2px dashed #94a3b8; border-radius: 14px; padding: 12px;
+    }
+
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="ctrl-shell">
+    <h1 class="ctrl-heading">التحكم بالسلاسل</h1>
+
+    <div class="series-cards-grid" id="seriesListGrid"></div>
+
+    <section class="guides-grey-box">
+      <h2 class="guides-title">الأدلة (قسم رمادي في الداشبورد)</h2>
+      <div class="guides-grid">
+        <div class="guide-slot">
+          <div style="font-weight:800; color:#334155; margin-bottom:6px;">دليل المعلم (١)</div>
+          <input type="file" id="g1Input" accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4" style="width:100%; font-size:12px;" />
+          <div id="g1Status" style="margin-top:6px; font-size:12px; font-weight:700; color:#475569;">جاهز للرفع</div>
+        </div>
+        <div class="guide-slot">
+          <div style="font-weight:800; color:#334155; margin-bottom:6px;">دليل المعلم (٢)</div>
+          <input type="file" id="g2Input" accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4" style="width:100%; font-size:12px;" />
+          <div id="g2Status" style="margin-top:6px; font-size:12px; font-weight:700; color:#475569;">جاهز للرفع</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <a class="yus-back-bottom-left" href="javascript:void(0)" onclick="if (document.referrer && document.referrer !== window.location.href) { history.back(); } else { window.location.href = 'owner_dashboard.html'; }" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const orderedSeries = [
+        { key: "tamhidi", name: "التمهيدي", books: 2,  c: "#f97316", b: "#fff7ed", t: "#9a3412" },
+        { key: "naskh",   name: "النسخ",    books: 6,  c: "#16a34a", b: "#f0fdf4", t: "#166534" },
+        { key: "imla",    name: "الإملاء",  books: 8,  c: "#0ea5e9", b: "#f0f9ff", t: "#0369a1" },
+        { key: "qiraa",   name: "القراءة",  books: 9,  c: "#ef4444", b: "#fef2f2", t: "#991b1b" },
+        { key: "qawaid",  name: "القواعد",  books: 9,  c: "#1e40af", b: "#eff6ff", t: "#1e3a8a" },
+        { key: "tabir",   name: "التعبير",  books: 9,  c: "#eab308", b: "#fefce8", t: "#854d0e" },
+        { key: "balagha", name: "البلاغة",  books: 3,  c: "#d97706", b: "#fffbeb", t: "#92400e" }
+      ];
+      const grid = document.getElementById("seriesListGrid");
+      orderedSeries.forEach((s) => {
+        const a = document.createElement("a");
+        a.className = "s-card";
+        a.style.setProperty("--sc", s.c);
+        a.style.setProperty("--sb", s.b);
+        a.style.setProperty("--st", s.t);
+        a.href = `owner_series_books.html?series=${encodeURIComponent(s.key)}`;
+        a.innerHTML = `<div class="s-card-title">${s.name}</div><div class="s-card-count">عدد الكتب: ${s.books}</div>`;
+        grid.appendChild(a);
+      });
+
+      function bindGuide(inpId, stId, k) {
+        const inp = document.getElementById(inpId);
+        const st = document.getElementById(stId);
+        if (!inp) return;
+        try {
+          const prev = localStorage.getItem(k);
+          if (prev && st) st.textContent = "محفوظ: " + prev;
+        } catch (e) {}
+        inp.addEventListener("change", () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          try { localStorage.setItem(k, f.name); } catch (e) {}
+          if (st) st.textContent = "تم اختيار الملف: " + f.name;
+        });
+      }
+      bindGuide("g1Input", "g1Status", "yusatirun_grey_guide_1");
+      bindGuide("g2Input", "g2Status", "yusatirun_grey_guide_2");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجموعة يسطرون التعليمية — بوابة السلسلة</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a;
+      direction: rtl;
+    }
+    body {
+      padding: clamp(10px, 2vw, 22px) clamp(8px, 2vw, 16px) 44px;
+    }
+    .stage2-shell {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      border-radius: clamp(18px, 2.5vw, 30px);
+      padding: clamp(12px, 2.2vw, 22px);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .back-home-btn {
+      display: inline-block;
+      padding: 8px 18px;
+      border: 2px solid #1e293b;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .active-series-badge {
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1.5px solid #d97706;
+      font-weight: 800;
+      font-size: 14px;
+      color: #78350f;
+    }
+
+    /* صفّان من الفيديوهات المصغرة */
+    .compact-videos-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .mini-video-card {
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .mini-video-card:hover {
+      transform: translateY(-2px);
+    }
+    .mini-video-card.active {
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+    }
+    .mini-video-card .m-title {
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-video-card video,
+    .mini-video-card img {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: #f8fafc;
+    }
+    .mini-placeholder {
+      height: 76px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    /* بوابات الدخول الخمس */
+    .section-heading {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      color: #0f172a;
+    }
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .role-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 8px;
+      border: 2px solid #1e293b;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+      text-align: center;
+      transition: background 0.15s ease;
+    }
+    .role-btn:hover {
+      background: #f1f5f9;
+    }
+
+    /* المراسلة والاقتراح */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .action-card {
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .action-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+    .action-card textarea,
+    .action-card input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      margin-bottom: 8px;
+      background: #ffffff;
+    }
+    .send-btn {
+      width: 100%;
+      padding: 8px;
+      border: none;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .feedback-msg {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #15803d;
+      font-weight: 700;
+      min-height: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .compact-videos-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .roles-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .actions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 600px) {
+      .compact-videos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .roles-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage2-shell">
+    <div class="top-bar">
+      <a class="back-home-btn" href="../index.html">العودة للصفحة الرئيسية</a>
+      <div class="active-series-badge" id="activeSeriesBadge">السلسلة المختارة</div>
+    </div>
+
+    <div class="section-heading">فيديوهات السلاسل</div>
+    <div class="compact-videos-grid" id="compactVideosGrid"></div>
+
+    <div class="section-heading">بوابات الدخول</div>
+    <div class="roles-grid">
+      <a class="role-btn" href="principal.html">دخول مدير</a>
+      <a class="role-btn" href="teacher.html">دخول أستاذ</a>
+      <a class="role-btn" href="student.html">دخول طالب</a>
+      <a class="role-btn" href="visitor.html">دخول زائر</a>
+      <a class="role-btn" href="parent.html">دخول ولي أمر</a>
+    </div>
+
+    <div class="section-heading">التواصل والاقتراحات</div>
+    <div class="actions-grid">
+      <div class="action-card">
+        <div class="action-title">مراسلة الناشر</div>
+        <textarea rows="2" id="msgPublisher" placeholder="اكتب رسالتك للناشر..."></textarea>
+        <button class="send-btn" type="button" onclick="submitNote('msgPublisher', 'fbPublisher', 'تم حفظ رسالتك للناشر')">إرسال</button>
+        <div class="feedback-msg" id="fbPublisher"></div>
+      </div>
+
+      <div class="action-card">
+        <div class="action-title">مراسلة المدرسة</div>
+        <textarea rows="2" id="msgSchool" placeholder="اكتب رسالتك للمدرسة..."></textarea>
+        <button class="send-btn" type="button" onclick="submitNote('msgSchool', 'fbSchool', 'تم حفظ رسالتك للمدرسة')">إرسال</button>
+        <div class="feedback-msg" id="fbSchool"></div>
+      </div>
+
+      <div class="action-card">
+        <div class="action-title">اقتراح</div>
+        <textarea rows="2" id="msgSuggestion" placeholder="شاركنا اقتراحك..."></textarea>
+        <button class="send-btn" type="button" onclick="submitNote('msgSuggestion', 'fbSuggestion', 'تم حفظ اقتراحك بنجاح')">إرسال</button>
+        <div class="feedback-msg" id="fbSuggestion"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function submitNote(inputId, fbId, doneText) {
+      const inp = document.getElementById(inputId);
+      const fb = document.getElementById(fbId);
+      if (!inp || !inp.value.trim()) return;
+      try {
+        const key = "yusatirun_notes_" + inputId;
+        const prev = JSON.parse(localStorage.getItem(key) || "[]");
+        prev.push({ text: inp.value.trim(), date: new Date().toISOString() });
+        localStorage.setItem(key, JSON.stringify(prev));
+      } catch (e) {}
+      inp.value = "";
+      if (fb) fb.textContent = doneText;
+    }
+
+    (function () {
+      const seriesList = [
+        { slug: "tamhidi", title: "التمهيدي" },
+        { slug: "naskh",   title: "النسخ" },
+        { slug: "imla",    title: "الإملاء" },
+        { slug: "qiraa",   title: "القراءة" },
+        { slug: "tabir",   title: "التعبير" },
+        { slug: "qawaid",  title: "القواعد" },
+        { slug: "balagha", title: "البلاغة" },
+        { slug: "guides",  title: "أدلة المعلم" }
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      let selectedSlug = params.get("series") || "";
+      try {
+        if (!selectedSlug) selectedSlug = sessionStorage.getItem("yusatirun_selected_series") || "";
+      } catch (e) {}
+
+      const currentMeta = seriesList.find(s => s.slug === selectedSlug) || seriesList[0];
+      const badge = document.getElementById("activeSeriesBadge");
+      if (badge) badge.textContent = "السلسلة: " + currentMeta.title;
+
+      function renderGrid(records) {
+        const map = {};
+        (records || []).forEach(r => {
+          if (r && r.key) map[r.key] = r;
+        });
+
+        const grid = document.getElementById("compactVideosGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        seriesList.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "mini-video-card" + (item.slug === currentMeta.slug ? " active" : "");
+          card.onclick = () => {
+            window.location.href = "series_view.html?series=" + encodeURIComponent(item.slug);
+          };
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "m-title";
+          titleEl.textContent = item.title;
+          card.appendChild(titleEl);
+
+          const rec = map["series_" + item.slug] || map[item.slug] || (records || []).find(r => r && r.key && r.key.includes(item.slug));
+          if (rec && rec.blob) {
+            const url = URL.createObjectURL(rec.blob);
+            const mime = (rec.fileType || rec.blob.type || "").toLowerCase();
+            const name = (rec.fileName || "").toLowerCase();
+            const isVid = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".mov") || name.endsWith(".webm");
+            if (isVid) {
+              const v = document.createElement("video");
+              v.src = url;
+              v.muted = true;
+              v.loop = true;
+              v.playsInline = true;
+              card.appendChild(v);
+            } else {
+              const img = document.createElement("img");
+              img.src = url;
+              img.alt = item.title;
+              card.appendChild(img);
+            }
+          } else {
+            const ph = document.createElement("div");
+            ph.className = "mini-placeholder";
+            ph.textContent = "بانتظار المحتوى";
+            card.appendChild(ph);
+          }
+
+          grid.appendChild(card);
+        });
+      }
+
+      if (window.indexedDB) {
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onsuccess = function (ev) {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) {
+            renderGrid([]);
+            return;
+          }
+          const tx = db.transaction("home_ui_slots", "readonly");
+          const getAll = tx.objectStore("home_ui_slots").getAll();
+          getAll.onsuccess = () => renderGrid(getAll.result || []);
+          getAll.onerror = () => renderGrid([]);
+        };
+        req.onerror = () => renderGrid([]);
+      } else {
+        renderGrid([]);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجموعة يسطرون التعليمية — الصفحة الرئيسية</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 52px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .home-shell {
+      max-width: 1060px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 30px;
+      padding: 22px 20px 32px;
+    }
+    .top-bar {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .login-label {
+      display: inline-block;
+      border: 2px solid #0f172a;
+      border-radius: 12px;
+      padding: 5px 18px;
+      font-size: 13px;
+      font-weight: 900;
+      background: #ffffff;
+    }
+    #homeLogoSlot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      margin: 10px auto;
+    }
+    #homeLogoSlot img,
+    #homeLogoSlot video {
+      max-height: 145px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-title {
+      text-align: center;
+      font-size: 21px;
+      font-weight: 900;
+      margin: 6px 0 14px;
+    }
+    #homeGroupAdSlot {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    #homeGroupAdSlot img,
+    #homeGroupAdSlot video {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 14px;
+      margin: 0 auto;
+      display: block;
+    }
+    .series-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(175px, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+      align-items: start;
+    }
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .s-card {
+      display: none;
+      border: 3px solid #0f172a;
+      border-radius: 18px;
+      padding: 10px;
+      background: #ffffff;
+      text-align: center;
+    }
+    .s-card.has-media { display: block; }
+    .s-card.orange { border-color: #f97316; }
+    .s-card.green  { border-color: #16a34a; }
+    .s-card.sky    { border-color: #0ea5e9; }
+    .s-card.red    { border-color: #dc2626; }
+    .s-card.yellow { border-color: #eab308; }
+    .s-card.navy   { border-color: #1e3a8a; }
+    .s-card.gold   { border-color: #d4af37; }
+
+    .s-title {
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .s-card video,
+    .s-card img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+    .story-slot {
+      text-align: center;
+    }
+    .story-slot video,
+    .story-slot img {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto;
+    }
+    .arwaa-box {
+      border: 2px solid #0f172a;
+      border-radius: 8px;
+      padding: 8px 14px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      margin: 14px 0;
+      background: #ffffff;
+    }
+    #homePromoSlot {
+      text-align: center;
+      margin-top: 10px;
+    }
+    #homePromoSlot img,
+    #homePromoSlot video {
+      max-width: 100%;
+      max-height: 250px;
+      border-radius: 14px;
+      margin: 0 auto;
+      display: block;
+    }
+    @media (max-width: 720px) {
+      .series-grid { grid-template-columns: repeat(2, minmax(130px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="home-shell">
+    <div class="top-bar">
+      <span class="login-label">تسجيل الدخول</span>
+    </div>
+
+    <div id="homeLogoSlot"></div>
+    <div class="brand-title">مجموعة يسطرون التعليمية</div>
+    <div id="homeGroupAdSlot"></div>
+
+    <div class="series-grid">
+      <div class="col-stack">
+        <div class="s-card green" data-series="naskh">
+          <div class="s-title">سلسلة النسخ</div>
+          <div class="media-slot" id="media-naskh"></div>
+        </div>
+        <div class="s-card red" data-series="qiraa">
+          <div class="s-title">سلسلة القراءة</div>
+          <div class="media-slot" id="media-qiraa"></div>
+        </div>
+        <div class="s-card gold" data-series="balagha">
+          <div class="s-title">سلسلة البلاغة</div>
+          <div class="media-slot" id="media-balagha"></div>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="s-card orange" data-series="tamhidi">
+          <div class="s-title">سلسلة التمهيدي</div>
+          <div class="media-slot" id="media-tamhidi"></div>
+        </div>
+        <div class="s-card sky" data-series="imla">
+          <div class="s-title">سلسلة الإملاء</div>
+          <div class="media-slot" id="media-imla"></div>
+        </div>
+        <div class="story-slot" id="homeSattourSlot"></div>
+      </div>
+
+      <div class="col-stack">
+        <div class="story-slot" id="homeSattouraSlot"></div>
+        <div class="s-card yellow" data-series="tabir">
+          <div class="s-title">سلسلة التعبير</div>
+          <div class="media-slot" id="media-tabir"></div>
+        </div>
+        <div class="s-card navy" data-series="qawaid">
+          <div class="s-title">سلسلة القواعد</div>
+          <div class="media-slot" id="media-qawaid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arwaa-box">السلسلة الأروع</div>
+    <div id="homePromoSlot"></div>
+  </div>
+
+  <script>
+    (function() {
+      const DB_NAME = "YusatirunPlatformV2DB";
+      const STORE_NAME = "home_ui_slots";
+
+      function enforceLoops() {
+        document.querySelectorAll("video").forEach(function(v) {
+          v.controls = false;
+          v.muted = true;
+          v.loop = true;
+          v.autoplay = true;
+          v.playsInline = true;
+          if (v.paused) {
+            var p = v.play();
+            if (p && typeof p.catch === "function") { p.catch(function() {}); }
+          }
+          v.addEventListener("pause", function() {
+            if (!v.ended) {
+              var p2 = v.play();
+              if (p2 && typeof p2.catch === "function") { p2.catch(function() {}); }
+            }
+          });
+        });
+      }
+
+      function renderItem(slotEl, item) {
+        if (!slotEl || !item) return false;
+        if (item.blob) {
+          const url = URL.createObjectURL(item.blob);
+          const mime = (item.fileType || item.blob.type || "").toLowerCase();
+          const name = (item.fileName || "").toLowerCase();
+          const isVid = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".mov") || name.endsWith(".webm");
+          slotEl.innerHTML = "";
+          if (isVid) {
+            const vid = document.createElement("video");
+            vid.src = url;
+            vid.muted = true;
+            vid.autoplay = true;
+            vid.loop = true;
+            vid.playsInline = true;
+            slotEl.appendChild(vid);
+          } else {
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = item.fileName || "";
+            slotEl.appendChild(img);
+          }
+          return true;
+        }
+        if (item.text && item.text.trim()) {
+          slotEl.innerHTML = '<div style="font-weight:900;font-size:15px;">' + item.text.trim() + '</div>';
+          return true;
+        }
+        return false;
+      }
+
+      function loadSlots() {
+        if (!window.indexedDB) return;
+        try {
+          const req = indexedDB.open(DB_NAME, 2);
+          req.onupgradeneeded = function(ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: "key" });
+            }
+          };
+          req.onsuccess = function(ev) {
+            const db = ev.target.result;
+            const tx = db.transaction(STORE_NAME, "readonly");
+            const allReq = tx.objectStore(STORE_NAME).getAll();
+            allReq.onsuccess = function() {
+              (allReq.result || []).forEach(function(rec) {
+                if (!rec || !rec.key) return;
+                if (rec.key === "logo") renderItem(document.getElementById("homeLogoSlot"), rec);
+                else if (rec.key === "group_ad") renderItem(document.getElementById("homeGroupAdSlot"), rec);
+                else if (rec.key === "promo") renderItem(document.getElementById("homePromoSlot"), rec);
+                else if (rec.key === "sattour") renderItem(document.getElementById("homeSattourSlot"), rec);
+                else if (rec.key === "sattoura") renderItem(document.getElementById("homeSattouraSlot"), rec);
+                else if (rec.key.indexOf("series_") === 0) {
+                  const sKey = rec.key.replace("series_", "");
+                  const mediaSlot = document.getElementById("media-" + sKey);
+                  if (mediaSlot && renderItem(mediaSlot, rec)) {
+                    const card = mediaSlot.closest(".s-card");
+                    if (card) card.classList.add("has-media");
+                  }
+                }
+              });
+              enforceLoops();
+              setTimeout(enforceLoops, 350);
+            };
+          };
+        } catch (e) {}
+      }
+
+      document.addEventListener("DOMContentLoaded", function() {
+        loadSlots();
+        enforceLoops();
+        document.addEventListener("click", function() {
+          window.location.href = "pages/entry_roles.html";
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

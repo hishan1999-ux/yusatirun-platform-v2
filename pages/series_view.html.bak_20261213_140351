@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحة السلسلة — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--page-bg, linear-gradient(160deg, #f8fafc 0%, #e0f2fe 55%, #f0f9ff 100%));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 22px clamp(12px, 2.5vw, 24px) 96px; }
+
+    .blueprint-wrap {
+      max-width: 1020px; margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid var(--accent, #0284c7);
+      border-radius: 30px;
+      padding: clamp(16px, 2.5vw, 26px);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+    }
+
+    /* الصف العلوي: شعار الناشر - عنوان السلسلة - شعار يسطرون */
+    .top-bar {
+      display: grid;
+      grid-template-columns: 118px 1fr 118px;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .pill-box {
+      min-height: 76px;
+      border: 2.5px solid var(--accent, #0284c7);
+      border-radius: 22px;
+      background: var(--soft, #e0f2fe);
+      display: flex; align-items: center; justify-content: center;
+      padding: 8px 12px; text-align: center;
+      font-weight: 900; font-size: 14px; color: #0f172a;
+      overflow: hidden;
+    }
+    .pill-box img { max-width: 100%; max-height: 62px; object-fit: contain; display: block; }
+    .series-banner {
+      min-height: 76px;
+      border: 2.5px solid var(--accent, #0284c7);
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--soft, #e0f2fe) 0%, #ffffff 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px 18px; gap: 6px;
+    }
+    .series-main-title { margin: 0; font-size: clamp(20px, 2.5vw, 26px); font-weight: 900; }
+    .series-switch-mini { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .s-mini-link {
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      text-decoration: none; border: 1.5px solid var(--accent, #0284c7);
+      color: #0f172a; background: #ffffff;
+    }
+    .s-mini-link.active { background: var(--accent, #0284c7); color: #ffffff; }
+
+    /* القسم الأوسط العلوي: مربع كبير يمين/يسار + عمود جانبي (فيديو/صورة السلسلة، إعلان اختياري، شرح عن السلسلة) */
+    .hero-split {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+      align-items: stretch;
+    }
+    .hero-main-box {
+      min-height: 250px;
+      border: 2.5px solid var(--accent, #0284c7);
+      border-radius: 28px;
+      background: var(--soft, #e0f2fe);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 14px; text-align: center; gap: 10px; overflow: hidden;
+    }
+    .hero-main-box video, .hero-main-box img {
+      max-width: 100%; max-height: 230px; border-radius: 16px; display: block;
+    }
+
+    .side-stack { display: flex; flex-direction: column; gap: 12px; }
+    .side-card {
+      border: 2.5px solid var(--accent, #0284c7);
+      border-radius: 22px;
+      background: #ffffff;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; min-height: 92px; overflow: hidden;
+    }
+    .side-card.tinted { background: var(--soft, #e0f2fe); }
+    .side-card video, .side-card img {
+      max-width: 100%; max-height: 130px; border-radius: 12px; display: block;
+    }
+    .about-pill {
+      border: 2.5px solid var(--accent, #0284c7);
+      border-radius: 999px;
+      background: #ffffff;
+      padding: 10px 18px;
+      text-align: center;
+      font-size: 14px; font-weight: 800; color: #0f172a;
+    }
+
+    /* شبكة الكتب (4 أعمدة كما في المخطط) */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .book-tile {
+      border: 2.5px solid var(--accent, #0284c7);
+      border-radius: 24px;
+      background: #ffffff;
+      padding: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      min-height: 175px;
+    }
+    .book-cover-frame {
+      flex: 1; min-height: 110px; border-radius: 16px;
+      background: var(--soft, #e0f2fe);
+      display: flex; align-items: center; justify-content: center;
+      padding: 8px; text-align: center; font-weight: 900; font-size: 15px;
+      overflow: hidden;
+    }
+    .book-cover-frame img { max-width: 100%; max-height: 125px; border-radius: 10px; object-fit: contain; }
+    .book-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .book-open-btn {
+      padding: 6px 12px; border-radius: 10px; background: var(--accent, #0284c7);
+      color: #ffffff; text-decoration: none; font-size: 12px; font-weight: 900;
+    }
+    .book-upload-btn {
+      padding: 5px 10px; border-radius: 10px; border: 1.5px solid var(--accent, #0284c7);
+      background: #ffffff; color: #0f172a; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    /* الشريط السفلي الاختياري (إعلان / موسمي / دعوة - يختفي إذا لم يُضف له شيء) */
+    .bottom-promo-pill {
+      border: 2.5px solid var(--accent, #0284c7);
+      border-radius: 999px;
+      background: var(--soft, #e0f2fe);
+      padding: 14px 22px;
+      text-align: center;
+      font-weight: 900; font-size: 14px;
+      max-width: 760px; margin: 0 auto 18px;
+      overflow: hidden;
+    }
+    .bottom-promo-pill video, .bottom-promo-pill img {
+      max-width: 100%; max-height: 150px; border-radius: 14px; display: block; margin: 0 auto;
+    }
+
+    /* لوحة رفع وتحكم سريعة بالسلسلة الحالية */
+    .quick-ctrl-box {
+      border: 2px dashed var(--accent, #0284c7);
+      border-radius: 20px;
+      background: #f8fafc;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+    .quick-ctrl-title { font-size: 14px; font-weight: 900; margin-bottom: 10px; }
+    .quick-ctrl-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    }
+    .q-item {
+      background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 10px;
+      display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 800;
+    }
+    .q-item input[type="text"], .q-item input[type="color"] {
+      width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #94a3b8; font-family: inherit;
+    }
+    .q-btn {
+      padding: 7px 14px; border-radius: 10px; border: none; background: var(--accent, #0284c7);
+      color: #ffffff; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .q-btn-clear {
+      padding: 5px 10px; border-radius: 8px; border: 1px solid #dc2626; background: #fef2f2;
+      color: #b91c1c; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; align-self: flex-start;
+    }
+
+    .yus-back-bottom-left {
+      position: fixed; bottom: 16px; left: 16px; z-index: 9999;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-width: 64px; padding: 8px 14px; border-radius: 14px;
+      background: #000000; color: #ffffff; border: 2px solid #ffffff;
+      text-decoration: none; font-weight: 900; font-size: 13px; line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .yus-back-arrow { font-size: 16px; line-height: 1; color: #ffffff; font-weight: 900; }
+
+    @media (max-width: 860px) {
+      .hero-split, .quick-ctrl-grid { grid-template-columns: 1fr; }
+      .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .top-bar { grid-template-columns: 1fr; }
+      .books-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blueprint-wrap" id="seriesBlueprint">
+    <!-- الصف العلوي -->
+    <div class="top-bar">
+      <div class="pill-box" id="pubLogoBox">شعار الناشر</div>
+
+      <div class="series-banner">
+        <h1 class="series-main-title" id="seriesTitleEl">سلسلة الإملاء</h1>
+        <div class="series-switch-mini" id="seriesMiniNav"></div>
+      </div>
+
+      <div class="pill-box" id="seriesBrandLogoBox">شعار يسطرون</div>
+    </div>
+
+    <!-- القسم الأوسط العلوي -->
+    <div class="hero-split">
+      <!-- المربع الكبير: فيديو تحفيزي أو فيديو / صورة حسب الرفع -->
+      <div class="hero-main-box" id="heroPromoBox">
+        <div style="font-size:18px; font-weight:900;">فيديو أو صورة حسب الرفع</div>
+        <div style="font-size:12px; font-weight:700; opacity:0.8;">(فيديو تحفيزي / تعريف بالسلسلة)</div>
+      </div>
+
+      <!-- العمود الجانبي: فيديو أو صورة السلسلة + إعلان اختياري (يختفي إن لم يُضف) + شرح عن السلسلة -->
+      <div class="side-stack">
+        <div class="side-card tinted" id="seriesMediaCard">
+          <div style="font-weight:900; font-size:14px;">فيديو أو صورة السلسلة</div>
+        </div>
+
+        <div class="side-card" id="optionalTopPromoCard" style="display:none;"></div>
+
+        <div class="about-pill" id="seriesAboutEl">شرح عن السلسلة</div>
+      </div>
+    </div>
+
+    <!-- شبكة الكتب -->
+    <div class="books-grid" id="booksGrid"></div>
+
+    <!-- الشريط السفلي الاختياري: يختفي إن لم يُضف له محتوى -->
+    <div class="bottom-promo-pill" id="optionalBottomPromoCard" style="display:none;"></div>
+
+    <!-- أدوات تحميل وتلوين السلسلة -->
+    </div>
+  <a class="yus-back-bottom-left" href="second_hub.html" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const defaults = {
+        tamhidi: { name: "سلسلة التمهيدي", accent: "#ea580c", soft: "#ffedd5", bg: "linear-gradient(160deg,#f8fafc 0%,#fff7ed 55%,#ffedd5 100%)", count: 2 },
+        naskh:   { name: "سلسلة النسخ",   accent: "#15803d", soft: "#dcfce7", bg: "linear-gradient(160deg,#f8fafc 0%,#f0fdf4 55%,#dcfce7 100%)", count: 6 },
+        imla:    { name: "سلسلة الإملاء",  accent: "#0284c7", soft: "#e0f2fe", bg: "linear-gradient(160deg,#f8fafc 0%,#e0f2fe 55%,#f0f9ff 100%)", count: 8 },
+        qiraa:   { name: "سلسلة القراءة", accent: "#dc2626", soft: "#fee2e2", bg: "linear-gradient(160deg,#f8fafc 0%,#fef2f2 55%,#fee2e2 100%)", count: 9 },
+        qawaid:  { name: "سلسلة القواعد", accent: "#1e3a8a", soft: "#dbeafe", bg: "linear-gradient(160deg,#f8fafc 0%,#eff6ff 55%,#dbeafe 100%)", count: 9 },
+        tabir:   { name: "سلسلة التعبير", accent: "#ca8a04", soft: "#fef9c3", bg: "linear-gradient(160deg,#f8fafc 0%,#fefce8 55%,#fef9c3 100%)", count: 9 },
+        balagha: { name: "سلسلة البلاغة", accent: "#b45309", soft: "#fef3c7", bg: "linear-gradient(160deg,#f8fafc 0%,#fffbeb 55%,#fef3c7 100%)", count: 3 }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const sKey = defaults[params.get("series")] ? params.get("series") : "imla";
+      const def = defaults[sKey];
+
+      let savedMeta = {};
+      try {
+        savedMeta = JSON.parse(localStorage.getItem("yusatirun_series_meta_" + sKey) || "{}");
+      } catch (e) {}
+
+      const accent = savedMeta.accent || def.accent;
+      const soft = savedMeta.soft || def.soft;
+      const aboutText = savedMeta.about || "شرح عن السلسلة";
+
+      document.documentElement.style.setProperty("--accent", accent);
+      document.documentElement.style.setProperty("--soft", soft);
+      document.documentElement.style.setProperty("--page-bg", savedMeta.bg || def.bg);
+
+      document.getElementById("seriesTitleEl").textContent = def.name;
+      document.title = def.name + " — مجموعة يسطرون التعليمية";
+      document.getElementById("seriesAboutEl").textContent = aboutText;
+      document.getElementById("aboutInput").value = savedMeta.about || "";
+      document.getElementById("pickSeriesColor").value = accent;
+
+      const miniNav = document.getElementById("seriesMiniNav");
+      Object.keys(defaults).forEach((k) => {
+        const a = document.createElement("a");
+        a.className = "s-mini-link" + (k === sKey ? " active" : "");
+        a.href = "series_view.html?series=" + encodeURIComponent(k);
+        a.textContent = defaults[k].name.replace("سلسلة ", "");
+        miniNav.appendChild(a);
+      });
+
+      function openDB(cb) {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) {
+            db.createObjectStore("home_ui_slots", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = (ev) => cb(ev.target.result);
+      }
+
+      function putSlot(key, payload, done) {
+        openDB((db) => {
+          const tx = db.transaction("home_ui_slots", "readwrite");
+          tx.objectStore("home_ui_slots").put(Object.assign({ key, updatedAt: Date.now() }, payload));
+          tx.oncomplete = () => done && done();
+        });
+      }
+
+      function renderMediaInto(el, rec, emptyHideEl) {
+        if (!rec || !rec.blob) {
+          if (emptyHideEl) emptyHideEl.style.display = "none";
+          return;
+        }
+        if (emptyHideEl) emptyHideEl.style.display = "";
+        const url = URL.createObjectURL(rec.blob);
+        if ((rec.fileType || "").startsWith("video/")) {
+          el.innerHTML = `<video src="${url}" autoplay muted loop playsinline controls></video>`;
+        } else {
+          el.innerHTML = `<img src="${url}" alt="" />`;
+        }
+      }
+
+      const booksGrid = document.getElementById("booksGrid");
+      for (let i = 1; i <= def.count; i++) {
+        const bKey = `${sKey}_book_${i}`;
+        const card = document.createElement("div");
+        card.className = "book-tile";
+        card.innerHTML = `
+          <div class="book-cover-frame" id="bframe_${bKey}">كتاب ${i}</div>
+          <div class="book-footer">
+            <a class="book-open-btn" href="book_view.html?series=${encodeURIComponent(sKey)}&book=${i}">فتح الكتاب</a>
+            <label class="book-upload-btn">
+              غلاف
+              <input type="file" accept="image/*" style="display:none;" data-bcover="${bKey}" />
+            </label>
+          </div>
+        `;
+        booksGrid.appendChild(card);
+
+        card.querySelector(`[data-bcover="${bKey}"]`).addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          putSlot("book_cover_" + bKey, { blob: f, fileName: f.name, fileType: f.type }, () => {
+            const box = document.getElementById("bframe_" + bKey);
+            if (box) box.innerHTML = `<img src="${URL.createObjectURL(f)}" alt="كتاب ${i}" />`;
+          });
+        });
+      }
+
+      // أحداث الرفع والحفظ
+      document.getElementById("uploadSeriesLogo").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        putSlot("series_logo_" + sKey, { blob: f, fileName: f.name, fileType: f.type }, () => {
+          renderMediaInto(document.getElementById("seriesBrandLogoBox"), { blob: f, fileType: f.type });
+        });
+      });
+
+      document.getElementById("uploadHeroPromo").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        putSlot("series_hero_promo_" + sKey, { blob: f, fileName: f.name, fileType: f.type }, () => {
+          renderMediaInto(document.getElementById("heroPromoBox"), { blob: f, fileType: f.type });
+        });
+      });
+
+      document.getElementById("uploadSeriesMedia").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        putSlot("series_media_" + sKey, { blob: f, fileName: f.name, fileType: f.type }, () => {
+          renderMediaInto(document.getElementById("seriesMediaCard"), { blob: f, fileType: f.type });
+        });
+      });
+
+      document.getElementById("uploadTopPromo").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const card = document.getElementById("optionalTopPromoCard");
+        putSlot("series_top_promo_" + sKey, { blob: f, fileName: f.name, fileType: f.type }, () => {
+          renderMediaInto(card, { blob: f, fileType: f.type }, card);
+        });
+      });
+
+      document.getElementById("clearTopPromo").addEventListener("click", () => {
+        const card = document.getElementById("optionalTopPromoCard");
+        putSlot("series_top_promo_" + sKey, { blob: null, fileName: "", fileType: "" }, () => {
+          card.innerHTML = "";
+          card.style.display = "none";
+        });
+      });
+
+      document.getElementById("uploadBottomPromo").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const card = document.getElementById("optionalBottomPromoCard");
+        putSlot("series_bottom_promo_" + sKey, { blob: f, fileName: f.name, fileType: f.type }, () => {
+          renderMediaInto(card, { blob: f, fileType: f.type }, card);
+        });
+      });
+
+      document.getElementById("clearBottomPromo").addEventListener("click", () => {
+        const card = document.getElementById("optionalBottomPromoCard");
+        putSlot("series_bottom_promo_" + sKey, { blob: null, fileName: "", fileType: "" }, () => {
+          card.innerHTML = "";
+          card.style.display = "none";
+        });
+      });
+
+      document.getElementById("saveSeriesDetailsBtn").addEventListener("click", () => {
+        const chosenColor = document.getElementById("pickSeriesColor").value;
+        const newAbout = document.getElementById("aboutInput").value.trim() || "شرح عن السلسلة";
+        const payload = { accent: chosenColor, soft: soft, bg: def.bg, about: newAbout };
+        try {
+          localStorage.setItem("yusatirun_series_meta_" + sKey, JSON.stringify(payload));
+        } catch (e) {}
+        document.documentElement.style.setProperty("--accent", chosenColor);
+        document.getElementById("seriesAboutEl").textContent = newAbout;
+        document.getElementById("seriesSaveMsg").textContent = "تم حفظ اللون والشرح.";
+      });
+
+      // قراءة المحفوظات عند التحميل
+      openDB((db) => {
+        const tx = db.transaction("home_ui_slots", "readonly");
+        const st = tx.objectStore("home_ui_slots");
+
+        st.get("second_hub_publisher_logo").onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(document.getElementById("pubLogoBox"), e.target.result);
+          }
+        };
+        st.get("series_logo_" + sKey).onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(document.getElementById("seriesBrandLogoBox"), e.target.result);
+          } else {
+            st.get("second_hub_brand_logo").onsuccess = (ev2) => {
+              if (ev2.target.result && ev2.target.result.blob) {
+                renderMediaInto(document.getElementById("seriesBrandLogoBox"), ev2.target.result);
+              }
+            };
+          }
+        };
+        st.get("series_hero_promo_" + sKey).onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(document.getElementById("heroPromoBox"), e.target.result);
+          }
+        };
+        st.get("series_media_" + sKey).onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(document.getElementById("seriesMediaCard"), e.target.result);
+          }
+        };
+        const topCard = document.getElementById("optionalTopPromoCard");
+        st.get("series_top_promo_" + sKey).onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(topCard, e.target.result, topCard);
+          } else {
+            topCard.style.display = "none";
+          }
+        };
+        const botCard = document.getElementById("optionalBottomPromoCard");
+        st.get("series_bottom_promo_" + sKey).onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(botCard, e.target.result, botCard);
+          } else {
+            botCard.style.display = "none";
+          }
+        };
+        for (let i = 1; i <= def.count; i++) {
+          const bKey = `${sKey}_book_${i}`;
+          st.get("book_cover_" + bKey).onsuccess = (e) => {
+            const box = document.getElementById("bframe_" + bKey);
+            if (e.target.result && e.target.result.blob && box) {
+              box.innerHTML = `<img src="${URL.createObjectURL(e.target.result.blob)}" alt="كتاب ${i}" />`;
+            }
+          };
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

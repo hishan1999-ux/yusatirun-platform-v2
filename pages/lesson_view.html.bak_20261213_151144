@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحة الدرس — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: #fff7ed;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 20px clamp(12px, 2.5vw, 24px) 96px; }
+
+    .lesson-shell {
+      max-width: 1060px; margin: 0 auto;
+      background: #ffffff; border: 3px solid var(--l-accent, #ea580c);
+      border-radius: 28px; padding: clamp(16px, 2.5vw, 24px);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    .top-bar {
+      display: grid; grid-template-columns: 120px 1fr 120px;
+      gap: 12px; align-items: center; margin-bottom: 18px;
+    }
+    .logo-box {
+      height: 76px; border: 2px solid var(--l-accent, #ea580c); border-radius: 18px;
+      background: #fff7ed; display: flex; align-items: center; justify-content: center;
+      padding: 6px; overflow: hidden; font-weight: 900; font-size: 12px; text-align: center;
+    }
+    .logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .series-book-banner {
+      min-height: 76px; border: 2px solid var(--l-accent, #ea580c); border-radius: 18px;
+      background: #fffaf5; display: flex; align-items: center; justify-content: center;
+      padding: 10px 16px; text-align: center; font-size: clamp(18px, 2.2vw, 24px); font-weight: 900;
+    }
+
+    .lessons-cover-row {
+      display: grid; grid-template-columns: 1fr 165px;
+      gap: 14px; align-items: start; margin-bottom: 18px;
+    }
+    .lessons-grid-30 {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 8px;
+    }
+    .l-chip {
+      border: 2px solid var(--l-accent, #ea580c); border-radius: 14px;
+      background: #ffffff; color: #0f172a; text-decoration: none;
+      padding: 8px 6px; text-align: center; font-size: 12px; font-weight: 900;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .l-chip.active { background: var(--l-accent, #ea580c); color: #ffffff; }
+
+    .front-cover-box {
+      border: 2px solid var(--l-accent, #ea580c); border-radius: 18px;
+      background: #fffaf5; aspect-ratio: 210 / 297; width: 100%;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      text-align: center; font-size: 13px; font-weight: 900; color: #475569; padding: 6px;
+    }
+    .front-cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .meta-pills-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .meta-pill {
+      border: 2px solid var(--l-accent, #ea580c); border-radius: 999px;
+      background: #fffaf5; padding: 8px 20px; font-weight: 900; font-size: 14px;
+    }
+
+    .quad-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px; margin-bottom: 18px;
+    }
+    .quad-card {
+      border: 2px solid var(--l-accent, #ea580c); border-radius: 22px;
+      background: #ffffff; padding: 16px; min-height: 220px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .quad-title { margin: 0; font-size: 15px; font-weight: 900; color: var(--l-accent, #c2410c); }
+
+    /* صورة الدرس دون إطار إضافي عند التحميل */
+    .frameless-media img, .frameless-media video {
+      width: 100%; height: auto; max-height: 360px; object-fit: contain;
+      display: block; border: none; border-radius: 0; background: transparent;
+    }
+    .frameless-media { border: none !important; background: transparent !important; padding: 0 !important; }
+
+    .q-item {
+      border: 1.5px solid #fed7aa; border-radius: 14px; padding: 10px 12px;
+      background: #fffaf5; font-size: 13px; font-weight: 800;
+    }
+    .opt-btn {
+      display: block; width: 100%; text-align: right; margin-top: 6px;
+      padding: 7px 10px; border-radius: 10px; border: 1.5px solid #fdba74;
+      background: #ffffff; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .opt-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    .promo-banner-bottom {
+      border: 2px solid var(--l-accent, #ea580c); border-radius: 999px;
+      background: #fff7ed; padding: 12px 20px; text-align: center;
+      font-weight: 900; font-size: 13px; max-width: 720px; margin: 0 auto;
+      overflow: hidden;
+    }
+    .promo-banner-bottom video, .promo-banner-bottom img {
+      max-width: 100%; max-height: 150px; border-radius: 12px; display: block; margin: 0 auto;
+    }
+
+    .yus-back-bottom-left {
+      position: fixed; bottom: 16px; left: 16px; z-index: 9999;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-width: 64px; padding: 8px 14px; border-radius: 14px;
+      background: #000000; color: #ffffff; border: 2px solid #ffffff;
+      text-decoration: none; font-weight: 900; font-size: 13px; line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .yus-back-arrow { font-size: 16px; line-height: 1; color: #ffffff; font-weight: 900; }
+
+    @media (max-width: 820px) {
+      .quad-grid, .lessons-cover-row { grid-template-columns: 1fr; }
+      .front-cover-box { max-width: 180px; }
+    }
+    @media (max-width: 560px) { .top-bar { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="lesson-shell">
+    <div class="top-bar">
+      <div class="logo-box" id="pubLogo">شعار الناشر</div>
+      <div class="series-book-banner" id="seriesBookBanner">سلسلة التمهيدي الكتاب الأول</div>
+      <div class="logo-box" id="seriesLogo">شعار يسطرون</div>
+    </div>
+
+    <div class="lessons-cover-row">
+      <div class="lessons-grid-30" id="lessonsStrip"></div>
+      <div class="front-cover-box" id="frontCoverSlot">غلاف الكتاب الأمامي</div>
+    </div>
+
+    <div class="meta-pills-row">
+      <div class="meta-pill" id="bookTitlePill">عنوان الكتاب</div>
+      <div class="meta-pill" id="currentLessonPill">الدرس الأول</div>
+    </div>
+
+    <div class="quad-grid">
+      <!-- 1. نص الدرس -->
+      <div class="quad-card">
+        <h2 class="quad-title">نص الدرس</h2>
+        <div id="lessonTextContent" class="frameless-media" style="font-size:14px;line-height:1.7;color:#334155;">لم يُضف نص الدرس بعد.</div>
+      </div>
+
+      <!-- 2. صورة الدرس (دون إطار عند التحميل) -->
+      <div class="quad-card" id="lessonImageCard">
+        <h2 class="quad-title" id="lessonImageHeading">صورة الدرس</h2>
+        <div id="lessonImageContent" class="frameless-media" style="font-size:13px;color:#64748b;font-weight:700;">لم تُرفع صورة الدرس بعد.</div>
+      </div>
+
+      <!-- 3. أجوبة تفاعلية (حتى 20 سؤالاً ولكل سؤال 3 خيارات) -->
+      <div class="quad-card">
+        <h2 class="quad-title">أجوبة تفاعلية</h2>
+        <div id="interactiveQuizArea" style="font-size:13px;color:#64748b;font-weight:700;">تُعرض الأسئلة التفاعلية هنا عند إضافتها للدرس.</div>
+      </div>
+
+      <!-- 4. أسئلة الدرس -->
+      <div class="quad-card">
+        <h2 class="quad-title">أسئلة الدرس</h2>
+        <div id="lessonQuestionsArea" style="font-size:13px;color:#64748b;font-weight:700;">لم تُضف أسئلة الدرس بعد.</div>
+      </div>
+    </div>
+
+    <!-- شريط فيديو أو إعلان موسمي أو دعوة (يُخفى إذا لم يُضف شيء) -->
+    <div class="promo-banner-bottom" id="lessonBottomPromo" style="display:none;"></div>
+  </div>
+
+  <a class="yus-back-bottom-left" id="backToBookBtn" href="book_view.html?series=tamhidi&book=1" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const p = new URLSearchParams(window.location.search);
+      const sKey = p.get("series") || "tamhidi";
+      const bookNum = p.get("book") || "1";
+      const lessonNum = parseInt(p.get("lesson") || "1", 10) || 1;
+
+      const sNames = {
+        tamhidi: { series: "سلسلة التمهيدي", book: "الكتاب الأول", accent: "#ea580c" },
+        naskh:   { series: "سلسلة النسخ",   book: "كتاب النسخ",   accent: "#15803d" },
+        imla:    { series: "سلسلة الإملاء",  book: "كتاب الإملاء",  accent: "#0284c7" },
+        qiraa:   { series: "سلسلة القراءة", book: "كتاب القراءة", accent: "#dc2626" },
+        qawaid:  { series: "سلسلة القواعد", book: "كتاب القواعد", accent: "#1e3a8a" },
+        tabir:   { series: "سلسلة التعبير", book: "كتاب التعبير", accent: "#ca8a04" },
+        balagha: { series: "سلسلة البلاغة", book: "كتاب البلاغة", accent: "#b45309" }
+      };
+      const info = sNames[sKey] || sNames.tamhidi;
+      const accent = p.get("accent") || info.accent;
+      document.documentElement.style.setProperty("--l-accent", accent);
+
+      const bookLabel = bookNum === "2" ? "الكتاب الثاني" : (bookNum === "1" ? "الكتاب الأول" : ("الكتاب " + bookNum));
+      document.getElementById("seriesBookBanner").textContent = info.series + " " + bookLabel;
+      document.getElementById("bookTitlePill").textContent = "عنوان الكتاب: " + bookLabel;
+      document.getElementById("currentLessonPill").textContent = "الدرس " + lessonNum;
+      document.getElementById("backToBookBtn").href = "book_view.html?series=" + encodeURIComponent(sKey) + "&book=" + encodeURIComponent(bookNum) + "&accent=" + encodeURIComponent(accent);
+
+      // عرض مربعات الدروس المرفوعة (حتى 30 درساً)
+      let lessonsList = [];
+      try {
+        lessonsList = JSON.parse(localStorage.getItem(`yusatirun_lessons_${sKey}_${bookNum}`) || "[]");
+      } catch (e) {}
+
+      const strip = document.getElementById("lessonsStrip");
+      const maxCount = Math.min(30, lessonsList.length || 1);
+      for (let i = 1; i <= maxCount; i++) {
+        const num = lessonsList[i - 1] ? (lessonsList[i - 1].number || i) : i;
+        const a = document.createElement("a");
+        a.className = "l-chip" + (num === lessonNum ? " active" : "");
+        a.href = `lesson_view.html?series=${encodeURIComponent(sKey)}&book=${encodeURIComponent(bookNum)}&lesson=${encodeURIComponent(num)}&accent=${encodeURIComponent(accent)}`;
+        a.textContent = "الدرس " + num;
+        strip.appendChild(a);
+      }
+
+      // تحميل بيانات الدرس (نص، أسئلة، أجوبة تفاعلية حتى 20 سؤالاً بـ 3 خيارات) إن وُجدت
+      try {
+        const lData = JSON.parse(localStorage.getItem(`yusatirun_lesson_data_${sKey}_${bookNum}_${lessonNum}`) || "{}");
+        if (lData.text) {
+          document.getElementById("lessonTextContent").textContent = lData.text;
+        }
+        if (Array.isArray(lData.questions) && lData.questions.length) {
+          const qBox = document.getElementById("lessonQuestionsArea");
+          qBox.innerHTML = "";
+          lData.questions.slice(0, 20).forEach((q, idx) => {
+            const div = document.createElement("div");
+            div.className = "q-item";
+            div.textContent = (idx + 1) + "- " + (typeof q === "string" ? q : (q.q || ""));
+            qBox.appendChild(div);
+          });
+        }
+        if (Array.isArray(lData.quiz) && lData.quiz.length) {
+          const zBox = document.getElementById("interactiveQuizArea");
+          zBox.innerHTML = "";
+          lData.quiz.slice(0, 20).forEach((item, qIdx) => {
+            const card = document.createElement("div");
+            card.className = "q-item";
+            const qHead = document.createElement("div");
+            qHead.textContent = (qIdx + 1) + "- " + (item.q || ("سؤال " + (qIdx + 1)));
+            card.appendChild(qHead);
+            const opts = (item.options || []).slice(0, 3);
+            opts.forEach((optText, oIdx) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "opt-btn";
+              btn.textContent = optText;
+              btn.addEventListener("click", () => {
+                card.querySelectorAll(".opt-btn").forEach((b) => b.classList.remove("correct", "wrong"));
+                if (oIdx === item.correctIndex) {
+                  btn.classList.add("correct");
+                } else {
+                  btn.classList.add("wrong");
+                }
+              });
+              card.appendChild(btn);
+            });
+            zBox.appendChild(card);
+          });
+        }
+      } catch (e) {}
+
+      if (window.indexedDB) {
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onsuccess = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) return;
+          const st = db.transaction("home_ui_slots", "readonly").objectStore("home_ui_slots");
+
+          st.get("second_hub_publisher_logo").onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) {
+              document.getElementById("pubLogo").innerHTML = `<img src="${URL.createObjectURL(e.target.result.blob)}" alt="" />`;
+            }
+          };
+          st.get("series_logo_" + sKey).onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) {
+              document.getElementById("seriesLogo").innerHTML = `<img src="${URL.createObjectURL(e.target.result.blob)}" alt="" />`;
+            }
+          };
+          st.get(`book_front_${sKey}_${bookNum}`).onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) {
+              document.getElementById("frontCoverSlot").innerHTML = `<img src="${URL.createObjectURL(e.target.result.blob)}" alt="" />`;
+            }
+          };
+          // صورة الدرس دون إطار زائد عند التحميل
+          st.get(`lesson_image_${sKey}_${bookNum}_${lessonNum}`).onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) {
+              const card = document.getElementById("lessonImageCard");
+              const heading = document.getElementById("lessonImageHeading");
+              const box = document.getElementById("lessonImageContent");
+              card.style.border = "none";
+              card.style.background = "transparent";
+              card.style.padding = "0";
+              if (heading) heading.style.display = "none";
+              box.innerHTML = `<img src="${URL.createObjectURL(e.target.result.blob)}" alt="" />`;
+            }
+          };
+          // إعلان / فيديو / دعوة أسفل الصفحة (يُخفى إذا لم يُضف شيء)
+          const pBox = document.getElementById("lessonBottomPromo");
+          st.get(`lesson_promo_${sKey}_${bookNum}_${lessonNum}`).onsuccess = (e) => {
+            const r = e.target.result;
+            if (r && r.blob) {
+              pBox.style.display = "block";
+              const u = URL.createObjectURL(r.blob);
+              if ((r.fileType || "").startsWith("video/")) {
+                pBox.innerHTML = `<video src="${u}" autoplay muted loop playsinline controls></video>`;
+              } else {
+                pBox.innerHTML = `<img src="${u}" alt="" />`;
+              }
+            } else {
+              pBox.style.display = "none";
+            }
+          };
+        };
+      }
+    })();
+  </script>
+</body>
+</html>

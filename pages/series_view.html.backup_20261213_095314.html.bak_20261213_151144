@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a;
+      direction: rtl;
+    }
+    body {
+      padding: clamp(10px, 2vw, 22px) clamp(8px, 2vw, 16px) 44px;
+    }
+    .stage2-shell {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      border-radius: clamp(18px, 2.5vw, 30px);
+      padding: clamp(12px, 2.2vw, 22px);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    /* صف العودة للصفحة الرئيسية فقط */
+    .top-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: 12px;
+    }
+    .back-home-btn {
+      display: inline-block;
+      padding: 7px 18px;
+      border: 2px solid #1e293b;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: clamp(12px, 1.5vw, 14px);
+    }
+    .back-home-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* شعار الناشر للأعلى ثم مربع مجموعة يسطرون الأبيض */
+    .publisher-box {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 14px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 78px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .publisher-box img, .publisher-box video {
+      max-height: 72px;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .white-group-box {
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: clamp(12px, 2vw, 18px);
+      background: #ffffff;
+      text-align: center;
+      margin-bottom: 18px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .white-group-box img, .white-group-box video {
+      max-height: 125px;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 6px;
+    }
+    .white-group-title {
+      font-size: clamp(17px, 2.2vw, 22px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    /* شبكة 3 × 3 للسلاسل مع إبقاء خانتي الأدلة فارغتين لتتوسط البلاغة الصف الثالث */
+    .grid-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(10px, 1.7vw, 16px);
+      margin-bottom: 22px;
+    }
+    .slot-card {
+      border-width: 2.5px;
+      border-style: solid;
+      border-color: #cbd5e1;
+      border-radius: 14px;
+      padding: clamp(8px, 1.4vw, 12px);
+      background: #ffffff;
+      min-height: clamp(130px, 19vw, 185px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .slot-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ألوان مميزة لكل سلسلة */
+    .slot-card.tamhidi { border-color: #f59e0b; background: #fffbeb; }
+    .slot-card.naskh   { border-color: #16a34a; background: #f0fdf4; }
+    .slot-card.imla    { border-color: #0284c7; background: #f0f9ff; }
+    .slot-card.qiraa   { border-color: #dc2626; background: #fef2f2; }
+    .slot-card.tabir   { border-color: #9333ea; background: #faf5ff; }
+    .slot-card.qawaid  { border-color: #1d4ed8; background: #eff6ff; }
+    .slot-card.balagha { border-color: #eab308; background: #fefce8; }
+
+    /* خانتا أدلة المعلم تظهران فاضيتين غير مرئيتين مع حجز المساحة لتتوسط البلاغة */
+    .slot-card.hidden-guide-slot {
+      visibility: hidden;
+      pointer-events: none;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .slot-label {
+      font-size: clamp(13px, 1.6vw, 16px);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 8px;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slot-media {
+      flex: 1;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: clamp(86px, 13vw, 132px);
+    }
+    .slot-media video, .slot-media img {
+      width: 100%;
+      height: clamp(86px, 13vw, 132px);
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+    .empty-note {
+      font-size: clamp(11px, 1.3vw, 13px);
+      font-weight: 700;
+      color: #64748b;
+      text-align: center;
+      padding: 8px;
+    }
+
+    /* بوابات الدخول: صف أول من زرّين كبيرين بألوان مميزة (أخضر وأحمر)، وصف ثاني من 3 أزرار بلون موحد */
+    .roles-top-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .role-big-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 2vw, 18px) 12px;
+      border-width: 2.5px;
+      border-style: solid;
+      border-radius: 14px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(15px, 1.9vw, 18px);
+      text-decoration: none;
+      text-align: center;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+    .role-big-btn:hover {
+      filter: brightness(0.95);
+      transform: translateY(-1px);
+    }
+    .role-manager {
+      background: #15803d;
+      border-color: #14532d;
+    }
+    .role-teacher {
+      background: #dc2626;
+      border-color: #7f1d1d;
+    }
+
+    .roles-bottom-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .role-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(11px, 1.6vw, 14px) 8px;
+      border: 2px solid #4338ca;
+      border-radius: 12px;
+      background: #eef2ff;
+      color: #1e1b4b;
+      font-weight: 800;
+      font-size: clamp(13px, 1.6vw, 15px);
+      text-decoration: none;
+      text-align: center;
+      transition: background 0.15s ease;
+    }
+    .role-btn:hover {
+      background: #e0e7ff;
+    }
+
+    /* التواصل والاقتراح بلون سماوي أنيق */
+    .contact-3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .contact-box {
+      border: 2px solid #0284c7;
+      border-radius: 14px;
+      padding: 12px;
+      background: #f0f9ff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .contact-head {
+      font-size: clamp(14px, 1.6vw, 16px);
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #0369a1;
+      text-align: center;
+    }
+    .contact-box textarea {
+      width: 100%;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      margin-bottom: 8px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .send-action-btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .send-action-btn:hover {
+      background: #0369a1;
+    }
+    .status-line {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+      text-align: center;
+      min-height: 16px;
+    }
+
+    /* تجاوب الآيباد والجوالات (آيفون / جلاكسي) */
+    @media (max-width: 820px) {
+      .grid-3x3 {
+        gap: 9px;
+      }
+      .contact-3-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 560px) {
+      .stage2-shell {
+        padding: 10px 8px 18px;
+        border-width: 2px;
+        border-radius: 18px;
+      }
+      .grid-3x3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .slot-card {
+        min-height: 112px;
+        padding: 6px;
+        border-radius: 10px;
+      }
+      .slot-media, .slot-media video, .slot-media img {
+        min-height: 70px;
+        height: 70px;
+      }
+      .roles-top-2 {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .roles-bottom-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .role-btn {
+        font-size: 12px;
+        padding: 10px 4px;
+      }
+    }
+  
+    /* زر الرجوع الموحد والثابت: أسود + سهم أبيض + كلمة رجوع فوقه في الزاوية السفلية اليسرى */
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="stage2-shell">
+    <div class="top-meta-bar">
+      <a class="back-home-btn" href="../index.html">العودة للصفحة الرئيسية</a>
+    </div>
+
+    <!-- شعار الناشر في الأعلى -->
+    <div class="publisher-box" id="publisherSlot">
+      <span style="font-weight:800; color:#334155;">شعار الناشر — وسم العراقة</span>
+    </div>
+
+    <!-- مربع مجموعة يسطرون الأبيض -->
+    <div class="white-group-box" id="whiteGroupSlot">
+      <div id="whiteGroupMedia"></div>
+      <div class="white-group-title">مجموعة يسطرون التعليمية</div>
+    </div>
+
+    <!-- شبكة 3 × 3:
+         صف 1: التمهيدي، النسخ، الإملاء
+         صف 2: القراءة، التعبير، القواعد
+         صف 3: دليل فارغ 1 (يمين)، البلاغة (وسط)، دليل فارغ 2 (يسار) -->
+    <section class="grid-3x3" id="series3x3Grid"></section>
+
+    <!-- الصف الأول من بوابات الدخول: تسجيل دخول مدير (أخضر) وتسجيل دخول أستاذ (أحمر) -->
+    <div class="roles-top-2">
+      <a class="role-big-btn role-manager" href="entry_roles.html?role=principal">تسجيل دخول مدير</a>
+      <a class="role-big-btn role-teacher" href="entry_roles.html?role=teacher">تسجيل دخول أستاذ</a>
+    </div>
+
+    <!-- الصف الثاني من بوابات الدخول: الطالب، ولي الأمر، الزائر -->
+    <div class="roles-bottom-3">
+      <a class="role-btn" href="entry_roles.html?role=student">تسجيل دخول الطالب</a>
+      <a class="role-btn" href="entry_roles.html?role=parent">تسجيل دخول ولي الأمر</a>
+      <a class="role-btn" href="entry_roles.html?role=visitor">تسجيل دخول الزائر</a>
+    </div>
+
+    <!-- التواصل والاقتراح بلون سماوي: مراسلة المدرسة، كتابة الاقتراح، مراسلة الناشر -->
+    <div class="contact-3-grid">
+      <div class="contact-box">
+        <div class="contact-head">مراسلة المدرسة</div>
+        <textarea rows="2" id="schoolMsgInput" placeholder="اكتب رسالتك للمدرسة..."></textarea>
+        <button class="send-action-btn" type="button" onclick="saveFeedback('schoolMsgInput', 'schoolStatus', 'تم حفظ رسالتك للمدرسة')">إرسال</button>
+        <div class="status-line" id="schoolStatus"></div>
+      </div>
+
+      <div class="contact-box">
+        <div class="contact-head">كتابة الاقتراح</div>
+        <textarea rows="2" id="suggestMsgInput" placeholder="اكتب اقتراحك هنا..."></textarea>
+        <button class="send-action-btn" type="button" onclick="saveFeedback('suggestMsgInput', 'suggestStatus', 'تم حفظ اقتراحك بنجاح')">إرسال</button>
+        <div class="status-line" id="suggestStatus"></div>
+      </div>
+
+      <div class="contact-box">
+        <div class="contact-head">مراسلة الناشر</div>
+        <textarea rows="2" id="publisherMsgInput" placeholder="اكتب رسالتك للناشر..."></textarea>
+        <button class="send-action-btn" type="button" onclick="saveFeedback('publisherMsgInput', 'publisherStatus', 'تم حفظ رسالتك للناشر')">إرسال</button>
+        <div class="status-line" id="publisherStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function saveFeedback(inputId, statusId, msg) {
+      const el = document.getElementById(inputId);
+      const st = document.getElementById(statusId);
+      if (!el || !el.value.trim()) return;
+      try {
+        const key = "yusatirun_feedback_" + inputId;
+        const arr = JSON.parse(localStorage.getItem(key) || "[]");
+        arr.push({ text: el.value.trim(), time: new Date().toISOString() });
+        localStorage.setItem(key, JSON.stringify(arr));
+      } catch (e) {}
+      el.value = "";
+      if (st) st.textContent = msg;
+    }
+
+    (function () {
+      // الانتقال للوحة المالك عند النقر 3 مرات على شعار الناشر أو مربع المجموعة الأبيض
+      function bindTripleClickOwner(el) {
+        if (!el) return;
+        let clicks = 0;
+        let timer = null;
+        el.addEventListener("click", () => {
+          clicks += 1;
+          clearTimeout(timer);
+          timer = setTimeout(() => { clicks = 0; }, 650);
+          if (clicks >= 3) {
+            clicks = 0;
+            window.location.href = "owner.html";
+          }
+        });
+      }
+      bindTripleClickOwner(document.getElementById("publisherSlot"));
+      bindTripleClickOwner(document.getElementById("whiteGroupSlot"));
+
+      // ترتيب 3 × 3 بحيث تتوسط البلاغة الصف الثالث مع إخفاء خانتي الأدلة
+      const slots9 = [
+        { slug: "tamhidi", title: "التمهيدي", isSeries: true },
+        { slug: "naskh",   title: "النسخ",   isSeries: true },
+        { slug: "imla",    title: "الإملاء",  isSeries: true },
+        { slug: "qiraa",   title: "القراءة", isSeries: true },
+        { slug: "tabir",   title: "التعبير", isSeries: true },
+        { slug: "qawaid",  title: "القواعد", isSeries: true },
+        { slug: "guide_1", title: "أدلة المعلم (١)", isSeries: false },
+        { slug: "balagha", title: "البلاغة", isSeries: true },
+        { slug: "guide_2", title: "أدلة المعلم (٢)", isSeries: false }
+      ];
+
+      function createMediaNode(rec, title) {
+        if (!rec) return null;
+        if (rec.blob) {
+          const url = URL.createObjectURL(rec.blob);
+          const mime = (rec.fileType || rec.blob.type || "").toLowerCase();
+          const name = (rec.fileName || "").toLowerCase();
+          const isVid = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".mov") || name.endsWith(".webm");
+          if (isVid) {
+            const v = document.createElement("video");
+            v.src = url;
+            v.muted = true;
+            v.loop = true;
+            v.playsInline = true;
+            return v;
+          }
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = title || "";
+          return img;
+        }
+        return null;
+      }
+
+      function renderAll(records) {
+        const map = {};
+        (records || []).forEach(r => {
+          if (r && r.key) map[r.key] = r;
+        });
+
+        // شعار الناشر
+        const pubRec = map["logo"] || map["publisher_logo"];
+        const pubNode = createMediaNode(pubRec, "شعار الناشر");
+        if (pubNode) {
+          const pubSlot = document.getElementById("publisherSlot");
+          pubSlot.innerHTML = "";
+          pubSlot.appendChild(pubNode);
+        }
+
+        // مربع مجموعة يسطرون الأبيض
+        const grpRec = map["group_ad"];
+        const grpNode = createMediaNode(grpRec, "مجموعة يسطرون التعليمية");
+        if (grpNode) {
+          const grpMedia = document.getElementById("whiteGroupMedia");
+          grpMedia.innerHTML = "";
+          grpMedia.appendChild(grpNode);
+        }
+
+        // شبكة 3 × 3
+        const grid = document.getElementById("series3x3Grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        slots9.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "slot-card " + (item.isSeries ? item.slug : "hidden-guide-slot");
+
+          if (!item.isSeries) {
+            grid.appendChild(card);
+            return;
+          }
+
+          const lbl = document.createElement("div");
+          lbl.className = "slot-label";
+          lbl.textContent = item.title;
+          card.appendChild(lbl);
+
+          const mediaBox = document.createElement("div");
+          mediaBox.className = "slot-media";
+
+          const rec = map["series_" + item.slug] || map[item.slug] || (records || []).find(r => r && r.key && r.key.includes(item.slug));
+          const mNode = createMediaNode(rec, item.title);
+          if (mNode) {
+            mediaBox.appendChild(mNode);
+          } else {
+            const ph = document.createElement("div");
+            ph.className = "empty-note";
+            ph.textContent = "لا يوجد محتوى محمّل بعد";
+            mediaBox.appendChild(ph);
+          }
+
+          card.appendChild(mediaBox);
+          card.addEventListener("click", () => {
+            window.location.href = "series_books.html?series=" + encodeURIComponent(item.slug);
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      if (window.indexedDB) {
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onsuccess = function (ev) {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) {
+            renderAll([]);
+            return;
+          }
+          const tx = db.transaction("home_ui_slots", "readonly");
+          const getAll = tx.objectStore("home_ui_slots").getAll();
+          getAll.onsuccess = () => renderAll(getAll.result || []);
+          getAll.onerror = () => renderAll([]);
+        };
+        req.onerror = () => renderAll([]);
+      } else {
+        renderAll([]);
+      }
+    })();
+  </script>
+
+  <a class="yus-back-bottom-left" href="javascript:void(0)" onclick="if (document.referrer && document.referrer !== window.location.href) { history.back(); } else { window.location.href = '../index.html'; }" aria-label="رجوع"><span>رجوع</span><span class="yus-back-arrow">←</span></a>
+</body>
+</html>

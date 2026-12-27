@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سلسلة التمهيدي — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: linear-gradient(160deg, #fff7ed 0%, #ffedd5 55%, #fffbeb 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 20px clamp(12px, 2.5vw, 24px) 96px; }
+
+    .wrap {
+      max-width: 1020px; margin: 0 auto;
+      background: #ffffff; border: 3px solid #ea580c;
+      border-radius: 28px; padding: 20px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    .top-row {
+      display: grid; grid-template-columns: 118px 1fr 118px;
+      gap: 12px; align-items: center; margin-bottom: 18px;
+    }
+    .logo-slot {
+      height: 76px; border: 2px solid #ea580c; border-radius: 18px;
+      background: #fff7ed; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 6px; font-weight: 900; font-size: 12px; text-align: center;
+    }
+    .logo-slot img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+    .center-head {
+      border: 2px solid #ea580c; border-radius: 18px;
+      background: #fff7ed; padding: 10px 14px; text-align: center;
+    }
+    .center-title { margin: 0 0 8px; font-size: 22px; font-weight: 900; color: #0f172a; }
+    .series-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .s-btn {
+      padding: 4px 10px; border-radius: 10px; border: 1.5px solid #ea580c;
+      background: #ffffff; color: #0f172a; text-decoration: none;
+      font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+      min-height: 30px; overflow: hidden;
+    }
+    .s-btn.active { background: #ea580c; color: #ffffff; }
+    .s-btn img, .s-btn video { max-height: 28px; max-width: 84px; object-fit: contain; display: block; }
+
+    .mid-grid {
+      display: grid; grid-template-columns: 1fr 1.15fr;
+      gap: 14px; margin-bottom: 18px; align-items: stretch;
+    }
+    .right-col { display: flex; flex-direction: column; gap: 10px; }
+    .box-sm {
+      height: 120px; border: 2px solid #ea580c; border-radius: 18px;
+      background: #fff7ed; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-weight: 900; font-size: 14px;
+    }
+    .about-box {
+      border: 2px solid #ea580c; border-radius: 999px;
+      background: #ffffff; padding: 9px 14px; text-align: center;
+      font-size: 13px; font-weight: 800;
+    }
+    .box-main {
+      height: 240px; border: 2px solid #ea580c; border-radius: 22px;
+      background: #fff7ed; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-weight: 900; font-size: 16px;
+    }
+    .box-sm video, .box-sm img, .box-main video, .box-main img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+
+    .books-row {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .book-card {
+      border: 2px solid #ea580c; border-radius: 20px;
+      background: #fffaf5; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .book-thumb {
+      height: 165px; border-radius: 14px; background: #ffedd5;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-weight: 900; font-size: 15px;
+    }
+    .book-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .book-open {
+      align-self: flex-start; padding: 7px 16px; border-radius: 10px;
+      background: #ea580c; color: #ffffff; text-decoration: none;
+      font-size: 12px; font-weight: 900;
+    }
+
+    .yus-back-bottom-left {
+      position: fixed; bottom: 16px; left: 16px; z-index: 9999;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-width: 64px; padding: 8px 14px; border-radius: 14px;
+      background: #000000; color: #ffffff; border: 2px solid #ffffff;
+      text-decoration: none; font-weight: 900; font-size: 13px; line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .yus-back-arrow { font-size: 16px; line-height: 1; color: #ffffff; font-weight: 900; }
+
+    @media (max-width: 820px) { .mid-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .top-row, .books-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-row">
+      <div class="logo-slot" id="pubSlot">الناشر</div>
+      <div class="center-head">
+        <h1 class="center-title" id="seriesHeading">سلسلة التمهيدي</h1>
+        <div class="series-bar" id="seriesBar"></div>
+      </div>
+      <div class="logo-slot" id="brandSlot">يسطرون · التمهيدي</div>
+    </div>
+
+    <div class="mid-grid">
+      <div class="right-col">
+        <div class="box-sm" id="seriesMediaSlot">فيديو أو صورة السلسلة</div>
+        <div class="about-box" id="seriesAboutSlot">شرح عن السلسلة</div>
+      </div>
+      <div class="box-main" id="heroSlot">فيديو أو صورة حسب الرفع</div>
+    </div>
+
+    <div class="books-row">
+      <div class="book-card">
+        <div class="book-thumb" id="bookThumb1">كتاب 1</div>
+        <a class="book-open" href="book_view.html?series=tamhidi&book=1&accent=%23ea580c">فتح الكتاب</a>
+      </div>
+      <div class="book-card">
+        <div class="book-thumb" id="bookThumb2">كتاب 2</div>
+        <a class="book-open" href="book_view.html?series=tamhidi&book=2&accent=%23ea580c">فتح الكتاب</a>
+      </div>
+    </div>
+  </div>
+
+  <a class="yus-back-bottom-left" id="backBtn" href="second_hub.html" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const p = new URLSearchParams(window.location.search);
+      const sKey = p.get("series") || "tamhidi";
+      const allSeries = {
+        tamhidi: "التمهيدي",
+        naskh: "النسخ",
+        imla: "الإملاء",
+        qiraa: "القراءة",
+        qawaid: "القواعد",
+        tabir: "التعبير",
+        balagha: "البلاغة"
+      };
+      document.getElementById("seriesHeading").textContent = "سلسلة " + (allSeries[sKey] || "التمهيدي");
+      document.getElementById("brandSlot").textContent = "يسطرون · " + (allSeries[sKey] || "التمهيدي");
+
+      const bar = document.getElementById("seriesBar");
+      Object.keys(allSeries).forEach((k) => {
+        const a = document.createElement("a");
+        a.className = "s-btn" + (k === sKey ? " active" : "");
+        a.href = "series_view.html?series=" + encodeURIComponent(k);
+        a.id = "sNav_" + k;
+        a.textContent = allSeries[k];
+        bar.appendChild(a);
+      });
+
+      try {
+        const meta = JSON.parse(localStorage.getItem("yusatirun_series_meta_" + sKey) || "{}");
+        if (meta && meta.about) document.getElementById("seriesAboutSlot").textContent = meta.about;
+      } catch (e) {}
+
+      function paintMedia(el, rec, isCover) {
+        if (!el || !rec || !rec.blob) return;
+        const url = URL.createObjectURL(rec.blob);
+        const mime = rec.fileType || (rec.blob && rec.blob.type) || "";
+        if (mime.indexOf("video/") === 0 && !isCover) {
+          el.innerHTML = `<video src="${url}" autoplay muted loop playsinline></video>`;
+        } else {
+          el.innerHTML = `<img src="${url}" alt="" />`;
+        }
+      }
+
+      if (window.indexedDB) {
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onsuccess = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) return;
+          const st = db.transaction("home_ui_slots", "readonly").objectStore("home_ui_slots");
+
+          st.get("second_hub_publisher_logo").onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) {
+              const u = URL.createObjectURL(e.target.result.blob);
+              document.getElementById("pubSlot").innerHTML = `<img src="${u}" alt="" />`;
+            }
+          };
+          st.get("series_logo_" + sKey).onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) {
+              const u = URL.createObjectURL(e.target.result.blob);
+              document.getElementById("brandSlot").innerHTML = `<img src="${u}" alt="" />`;
+            }
+          };
+          st.get("series_hero_promo_" + sKey).onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) paintMedia(document.getElementById("heroSlot"), e.target.result, false);
+          };
+          st.get("series_media_" + sKey).onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) paintMedia(document.getElementById("seriesMediaSlot"), e.target.result, false);
+          };
+          st.get("book_cover_" + sKey + "_1").onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) paintMedia(document.getElementById("bookThumb1"), e.target.result, true);
+          };
+          st.get("book_cover_" + sKey + "_2").onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) paintMedia(document.getElementById("bookThumb2"), e.target.result, true);
+          };
+
+          Object.keys(allSeries).forEach((nk) => {
+            st.get("series_nav_btn_" + nk).onsuccess = (e) => {
+              const r = e.target.result;
+              const btn = document.getElementById("sNav_" + nk);
+              if (r && r.blob && btn) {
+                const u = URL.createObjectURL(r.blob);
+                if ((r.fileType || "").startsWith("video/")) {
+                  btn.innerHTML = `<video src="${u}" autoplay muted loop playsinline></video>`;
+                } else {
+                  btn.innerHTML = `<img src="${u}" alt="${allSeries[nk]}" />`;
+                }
+              }
+            };
+          });
+        };
+      }
+    })();
+  </script>
+
+<style id="yusSeriesA4AndSquareFix">
+  .mid-grid {
+    grid-template-columns: 1fr 340px !important;
+    align-items: start !important;
+  }
+  .box-main {
+    width: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    height: auto !important;
+    max-height: 340px !important;
+    min-height: 260px !important;
+  }
+  .book-card {
+    align-items: center !important;
+  }
+  .book-thumb {
+    width: 100% !important;
+    max-width: 240px !important;
+    aspect-ratio: 210 / 297 !important;
+    height: auto !important;
+    max-height: 340px !important;
+  }
+  @media (max-width: 820px) {
+    .mid-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .box-main {
+      max-height: 320px !important;
+    }
+  }
+</style>
+
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التحكم بالسلاسل — لوحة المالك</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 52px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .series-frame {
+      max-width: 980px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 30px;
+      padding: 24px 20px 32px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .panel-title { font-size: 21px; font-weight: 900; }
+    .back-btn {
+      border: 2px solid #0f172a;
+      border-radius: 999px;
+      padding: 8px 20px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .series-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+    .series-btn-card {
+      border: 3px solid #0f172a;
+      border-radius: 22px;
+      padding: 20px 14px;
+      background: #ffffff;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .series-btn-card:hover {
+      background: #f8fafc;
+      transform: translateY(-2px);
+    }
+    .series-btn-card.orange { border-color: #f97316; }
+    .series-btn-card.green  { border-color: #16a34a; }
+    .series-btn-card.sky    { border-color: #0ea5e9; }
+    .series-btn-card.red    { border-color: #dc2626; }
+    .series-btn-card.yellow { border-color: #eab308; }
+    .series-btn-card.navy   { border-color: #1e3a8a; }
+    .series-btn-card.gold   { border-color: #d4af37; }
+    .s-name { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+    .s-meta { font-size: 12.5px; font-weight: 800; color: #475569; }
+
+    .guides-dashboard-box {
+      border: 2.5px dashed #0d9488;
+      border-radius: 22px;
+      padding: 18px;
+      background: #f0fdfa;
+    }
+    .guides-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .guides-title { font-size: 17px; font-weight: 900; color: #0f766e; }
+    .guides-note { font-size: 12.5px; font-weight: 800; color: #475569; }
+    .add-guide-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .guide-input {
+      flex: 1;
+      min-width: 220px;
+      border: 2px solid #0f172a;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+    .add-guide-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .guides-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .guide-item {
+      border: 1.5px solid #0f766e;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="series-frame">
+    <div class="top-bar">
+      <div class="panel-title">التحكم بالسلاسل (السلاسل السبع الثابتة + تجهيز سلسلة الأدلة)</div>
+      <a href="owner.html" class="back-btn">رجوع إلى لوحة المالك</a>
+    </div>
+
+    <div class="series-grid" id="seriesList"></div>
+
+    <div class="guides-dashboard-box">
+      <div class="guides-head">
+        <div class="guides-title">سلسلة الأدلة (دليل المعلم — مكان جاهز في الداشبورد)</div>
+        <div class="guides-note">لا تظهر في الواجهة ما لم يُضف لها كتاب/دليل — وتأخذ خانة الثامن في صف (3 + 3 + 2) عند الإضافة</div>
+      </div>
+      <div class="add-guide-row">
+        <input type="text" id="guideBookTitle" class="guide-input" placeholder="مثال: دليل المعلم — الإملاء / دليل المعلم — القراءة" />
+        <button type="button" id="addGuideBookBtn" class="add-guide-btn">إضافة كتاب إلى سلسلة الأدلة</button>
+      </div>
+      <div class="guides-list" id="guidesBooksList"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const items = [
+        { key: "tamhidi", name: "التمهيدي", countText: "الانتقال إلى صفحة كتب التمهيدي (كتابان)", tone: "orange" },
+        { key: "naskh",   name: "النسخ",    countText: "الانتقال إلى صفحة كتب النسخ (6 كتب)", tone: "green" },
+        { key: "imla",    name: "الإملاء",   countText: "الانتقال إلى صفحة كتب الإملاء (8 كتب)", tone: "sky" },
+        { key: "qiraa",   name: "القراءة",  countText: "الانتقال إلى صفحة كتب القراءة (9 كتب)", tone: "red" },
+        { key: "tabir",   name: "التعبير",  countText: "الانتقال إلى صفحة كتب التعبير (9 كتب)", tone: "yellow" },
+        { key: "qawaid",  name: "القواعد",  countText: "الانتقال إلى صفحة كتب القواعد (9 كتب)", tone: "navy" },
+        { key: "balagha", name: "البلاغة",  countText: "الانتقال إلى صفحة كتب البلاغة (3 كتب)", tone: "gold" }
+      ];
+
+      const wrap = document.getElementById("seriesList");
+      items.forEach(function(item) {
+        const card = document.createElement("div");
+        card.className = "series-btn-card " + item.tone;
+        card.innerHTML =
+          '<div class="s-name">' + item.name + '</div>' +
+          '<div class="s-meta">' + item.countText + '</div>';
+        card.addEventListener("click", function() {
+          window.location.href = "series_books.html?series=" + encodeURIComponent(item.key);
+        });
+        wrap.appendChild(card);
+      });
+
+      const STORAGE_KEY = "yusatirun_v2_guides_books";
+      function loadGuides() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function saveGuides(arr) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      }
+      function renderGuides() {
+        const listEl = document.getElementById("guidesBooksList");
+        const arr = loadGuides();
+        listEl.innerHTML = "";
+        if (!arr.length) {
+          listEl.innerHTML = '<div class="guide-item">لا توجد أدلة مضافة حالياً — المكان فارغ ومخفي في الواجهة حتى الإضافة.</div>';
+          return;
+        }
+        arr.forEach(function(title, idx) {
+          const div = document.createElement("div");
+          div.className = "guide-item";
+          div.textContent = (idx + 1) + ". " + title;
+          listEl.appendChild(div);
+        });
+      }
+
+      document.getElementById("addGuideBookBtn").addEventListener("click", function() {
+        const inp = document.getElementById("guideBookTitle");
+        const val = (inp.value || "").trim();
+        if (!val) return;
+        const arr = loadGuides();
+        arr.push(val);
+        saveGuides(arr);
+        inp.value = "";
+        renderGuides();
+      });
+
+      renderGuides();
+    })();
+  </script>
+</body>
+</html>

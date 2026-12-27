@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التحكم بالسلاسل — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: linear-gradient(160deg, #f8fafc 0%, #eff6ff 55%, #fffbeb 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 22px clamp(12px, 2.5vw, 24px) 96px; }
+    .shell {
+      max-width: 1060px; margin: 0 auto;
+      background: #ffffff; border: 3px solid #0f172a; border-radius: 28px;
+      padding: clamp(16px, 2.5vw, 26px);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+    }
+    .head-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 18px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .title { margin: 0; font-size: clamp(19px, 2.4vw, 25px); font-weight: 900; }
+    .btn-view {
+      padding: 9px 16px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #ffedd5; color: #c2410c; text-decoration: none;
+      font-size: 13px; font-weight: 900;
+    }
+    .series-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .s-tab {
+      padding: 8px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+      background: #f8fafc; color: #0f172a; font-family: inherit;
+      font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .s-tab.active { background: #ea580c; border-color: #ea580c; color: #ffffff; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card {
+      border: 2px solid #cbd5e1; border-radius: 18px; padding: 14px;
+      background: #f8fafc; display: flex; flex-direction: column; gap: 8px;
+    }
+    .card-title { font-size: 14px; font-weight: 900; color: #0f172a; }
+    label { font-size: 12px; font-weight: 800; color: #334155; }
+    input[type="text"], input[type="color"] {
+      width: 100%; padding: 8px 10px; border-radius: 10px;
+      border: 1.5px solid #94a3b8; font-family: inherit; font-size: 13px; font-weight: 700;
+      background: #ffffff;
+    }
+    input[type="color"] { height: 40px; padding: 3px; cursor: pointer; }
+    .btn-save {
+      padding: 11px 22px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #ea580c; color: #ffffff; font-family: inherit;
+      font-size: 14px; font-weight: 900; cursor: pointer;
+    }
+    .btn-clear {
+      padding: 6px 10px; border-radius: 8px; border: 1.5px solid #dc2626;
+      background: #fef2f2; color: #b91c1c; font-family: inherit;
+      font-size: 11px; font-weight: 800; cursor: pointer; align-self: flex-start;
+    }
+    .st-txt { font-size: 12px; font-weight: 800; color: #0369a1; min-height: 16px; }
+    .save-msg { font-size: 13px; font-weight: 900; color: #15803d; }
+
+    .nav-media-section {
+      border: 2px solid #cbd5e1; border-radius: 20px; padding: 16px;
+      background: #fcfdff; margin-top: 12px;
+    }
+    .nav-media-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px;
+    }
+    .nav-slot-box {
+      border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 10px;
+      background: #ffffff; display: flex; flex-direction: column; gap: 6px;
+      font-size: 12px; font-weight: 800;
+    }
+
+    .yus-back-bottom-left {
+      position: fixed; bottom: 16px; left: 16px; z-index: 9999;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-width: 64px; padding: 8px 14px; border-radius: 14px;
+      background: #000000; color: #ffffff; border: 2px solid #ffffff;
+      text-decoration: none; font-weight: 900; font-size: 13px; line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .yus-back-arrow { font-size: 16px; line-height: 1; color: #ffffff; font-weight: 900; }
+
+    @media (max-width: 900px) { .nav-media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .nav-media-grid { grid-template-columns: 1fr; } }
+  </style>
+  <script src="../js/yusatirun_owner_guard.js"></script>
+  <link rel="stylesheet" href="../assets/css/yusatirun_video_clean.css" />
+</head>
+<body>
+  <div class="shell">
+    <div class="head-row">
+      <h1 class="title">التحكم بالسلاسل (شعار كل سلسلة، وسائط السلسلة، ووسائط أزرار التنقل)</h1>
+      <a class="btn-view" id="openSeriesViewLink" href="series_view.html?series=tamhidi">فتح صفحة عرض السلسلة</a>
+    </div>
+
+    <div class="series-tabs" id="seriesTabs"></div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">لون السلسلة وعنوانها / شرحها</div>
+        <input type="color" id="ctrlSeriesColor" value="#ea580c" />
+        <label for="ctrlSeriesAbout">شرح عن السلسلة</label>
+        <input type="text" id="ctrlSeriesAbout" placeholder="اكتب شرحاً مختصراً عن السلسلة..." />
+      </div>
+
+      <div class="card">
+        <div class="card-title">شعار السلسلة الملوّن (أورنج للتمهيدي / سماوي للإملاء / أخضر للنسخ...)</div>
+        <input type="file" id="ctrlSeriesLogo" accept="image/*" />
+        <div class="st-txt" id="stSeriesLogo"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">الفيديو أو الصورة الرئيسية للسلسلة (حسب الرفع)</div>
+        <input type="file" id="ctrlHeroPromo" accept="video/*,image/*" />
+        <div class="st-txt" id="stHeroPromo"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">فيديو أو صورة السلسلة</div>
+        <input type="file" id="ctrlSeriesMedia" accept="video/*,image/*" />
+        <div class="st-txt" id="stSeriesMedia"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">إعلان / موسمي / دعوة علوي (اختياري)</div>
+        <input type="file" id="ctrlTopPromo" accept="video/*,image/*" />
+        <button type="button" class="btn-clear" id="clrTopPromo">إخفاء / حذف الإعلان العلوي</button>
+        <div class="st-txt" id="stTopPromo"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">إعلان / موسمي / دعوة سفلي (اختياري)</div>
+        <input type="file" id="ctrlBottomPromo" accept="video/*,image/*" />
+        <button type="button" class="btn-clear" id="clrBottomPromo">إخفاء / حذف الإعلان السفلي</button>
+        <div class="st-txt" id="stBottomPromo"></div>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
+      <button type="button" class="btn-save" id="saveSeriesCtrlBtn">حفظ إعدادات السلسلة</button>
+      <span class="save-msg" id="saveSeriesCtrlMsg"></span>
+    </div>
+
+    <!-- رفع GIF أو فيديو أو صورة لأزرار التنقل بين السلاسل (تظهر في شريط السلاسل) -->
+    <div class="nav-media-section">
+      <div class="card-title">وسائط أزرار السلاسل في شريط التنقل (GIF أو فيديو أو صورة لكل سلسلة)</div>
+      <div class="nav-media-grid" id="navMediaUploadGrid"></div>
+    </div>
+  </div>
+
+  <a class="yus-back-bottom-left" href="owner_dashboard.html" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const seriesList = {
+        tamhidi: { name: "التمهيدي", accent: "#ea580c", soft: "#ffedd5" },
+        naskh:   { name: "النسخ",   accent: "#15803d", soft: "#dcfce7" },
+        imla:    { name: "الإملاء",  accent: "#0284c7", soft: "#e0f2fe" },
+        qiraa:   { name: "القراءة", accent: "#dc2626", soft: "#fee2e2" },
+        qawaid:  { name: "القواعد", accent: "#1e3a8a", soft: "#dbeafe" },
+        tabir:   { name: "التعبير", accent: "#ca8a04", soft: "#fef9c3" },
+        balagha: { name: "البلاغة", accent: "#b45309", soft: "#fef3c7" }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      let currentKey = seriesList[params.get("series")] ? params.get("series") : "tamhidi";
+
+      const tabsEl = document.getElementById("seriesTabs");
+      Object.keys(seriesList).forEach((k) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "s-tab" + (k === currentKey ? " active" : "");
+        b.textContent = seriesList[k].name;
+        b.addEventListener("click", () => {
+          currentKey = k;
+          window.history.replaceState(null, "", "?series=" + encodeURIComponent(k));
+          document.querySelectorAll(".s-tab").forEach((el) => el.classList.remove("active"));
+          b.classList.add("active");
+          loadCurrentSeries();
+        });
+        tabsEl.appendChild(b);
+      });
+
+      function openDB(cb) {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open("YusatirunPlatformV2DB", 4);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) {
+            db.createObjectStore("home_ui_slots", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = (ev) => cb(ev.target.result);
+      }
+
+      function putSlot(key, payload, done) {
+        openDB((db) => {
+          const tx = db.transaction("home_ui_slots", "readwrite");
+          tx.objectStore("home_ui_slots").put(Object.assign({ key, updatedAt: Date.now() }, payload));
+          tx.oncomplete = () => done && done();
+        });
+      }
+
+      // بناء صناديق رفع وسائط أزرار السلاسل (GIF / فيديو / صورة)
+      const navGrid = document.getElementById("navMediaUploadGrid");
+      Object.keys(seriesList).forEach((sk) => {
+        const box = document.createElement("div");
+        box.className = "nav-slot-box";
+        box.innerHTML = `
+          <span>زر ${seriesList[sk].name} (GIF / فيديو / صورة)</span>
+          <input type="file" accept="image/gif,video/*,image/*" data-nav-file="${sk}" />
+          <span class="st-txt" id="stNav_${sk}"></span>
+        `;
+        navGrid.appendChild(box);
+
+        box.querySelector(`[data-nav-file="${sk}"]`).addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          putSlot("series_nav_btn_" + sk, { blob: f, fileName: f.name, fileType: f.type }, () => {
+            document.getElementById("stNav_" + sk).textContent = "محفوظ: " + f.name;
+          });
+        });
+      });
+
+      function loadCurrentSeries() {
+        document.getElementById("openSeriesViewLink").href = "series_view.html?series=" + encodeURIComponent(currentKey);
+        document.getElementById("saveSeriesCtrlMsg").textContent = "";
+
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem("yusatirun_series_meta_" + currentKey) || "{}");
+        } catch (e) {}
+
+        document.getElementById("ctrlSeriesColor").value = saved.accent || seriesList[currentKey].accent;
+        document.getElementById("ctrlSeriesAbout").value = saved.about || "";
+
+        ["stSeriesLogo", "stHeroPromo", "stSeriesMedia", "stTopPromo", "stBottomPromo"].forEach((id) => {
+          document.getElementById(id).textContent = "";
+        });
+
+        openDB((db) => {
+          const tx = db.transaction("home_ui_slots", "readonly");
+          const st = tx.objectStore("home_ui_slots");
+          const map = [
+            ["series_logo_" + currentKey, "stSeriesLogo"],
+            ["series_hero_promo_" + currentKey, "stHeroPromo"],
+            ["series_media_" + currentKey, "stSeriesMedia"],
+            ["series_top_promo_" + currentKey, "stTopPromo"],
+            ["series_bottom_promo_" + currentKey, "stBottomPromo"]
+          ];
+          map.forEach(([k, stId]) => {
+            st.get(k).onsuccess = (e) => {
+              const r = e.target.result;
+              if (r && r.blob) {
+                document.getElementById(stId).textContent = "محفوظ: " + (r.fileName || "ملف مرفوع");
+              }
+            };
+          });
+          Object.keys(seriesList).forEach((sk) => {
+            st.get("series_nav_btn_" + sk).onsuccess = (e) => {
+              const r = e.target.result;
+              const el = document.getElementById("stNav_" + sk);
+              if (r && r.blob && el) {
+                el.textContent = "محفوظ: " + (r.fileName || "ملف");
+              }
+            };
+          });
+        });
+      }
+
+      function bindFile(inputId, suffix, stId) {
+        document.getElementById(inputId).addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          putSlot(suffix + currentKey, { blob: f, fileName: f.name, fileType: f.type }, () => {
+            document.getElementById(stId).textContent = "تم الحفظ: " + f.name;
+          });
+        });
+      }
+
+      bindFile("ctrlSeriesLogo", "series_logo_", "stSeriesLogo");
+      bindFile("ctrlHeroPromo", "series_hero_promo_", "stHeroPromo");
+      bindFile("ctrlSeriesMedia", "series_media_", "stSeriesMedia");
+      bindFile("ctrlTopPromo", "series_top_promo_", "stTopPromo");
+      bindFile("ctrlBottomPromo", "series_bottom_promo_", "stBottomPromo");
+
+      document.getElementById("clrTopPromo").addEventListener("click", () => {
+        putSlot("series_top_promo_" + currentKey, { blob: null, fileName: "", fileType: "" }, () => {
+          document.getElementById("stTopPromo").textContent = "تم إخفاء الإعلان العلوي.";
+        });
+      });
+
+      document.getElementById("clrBottomPromo").addEventListener("click", () => {
+        putSlot("series_bottom_promo_" + currentKey, { blob: null, fileName: "", fileType: "" }, () => {
+          document.getElementById("stBottomPromo").textContent = "تم إخفاء الإعلان السفلي.";
+        });
+      });
+
+      document.getElementById("saveSeriesCtrlBtn").addEventListener("click", () => {
+        const accent = document.getElementById("ctrlSeriesColor").value;
+        const about = document.getElementById("ctrlSeriesAbout").value.trim() || "شرح عن السلسلة";
+        try {
+          localStorage.setItem("yusatirun_series_meta_" + currentKey, JSON.stringify({
+            accent,
+            soft: seriesList[currentKey].soft,
+            about
+          }));
+        } catch (e) {}
+        document.getElementById("saveSeriesCtrlMsg").textContent = "تم حفظ إعدادات السلسلة بنجاح.";
+      });
+
+      loadCurrentSeries();
+    })();
+  </script>
+
+<div id="yusTamhidiBookCoversPanel" style="margin-top:16px; padding:14px; border:2px dashed #ea580c; border-radius:18px; background:#fffaf5; direction:rtl;">
+  <div style="font-weight:900; font-size:14px; color:#9a3412; margin-bottom:10px;">رفع أغلفة كتب التمهيدي (تظهر في صفحة عرض السلسلة)</div>
+  <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px;">
+    <div style="background:#ffffff; border:1.5px solid #fdba74; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+      <div style="font-weight:900; font-size:13px;">غلاف الكتاب 1 — التمهيدي</div>
+      <input type="file" id="yusCoverTamhidi1" accept="image/*" />
+      <div id="yusCoverStatus1" style="font-size:12px; font-weight:800; color:#15803d;"></div>
+    </div>
+    <div style="background:#ffffff; border:1.5px solid #fdba74; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+      <div style="font-weight:900; font-size:13px;">غلاف الكتاب 2 — التمهيدي</div>
+      <input type="file" id="yusCoverTamhidi2" accept="image/*" />
+      <div id="yusCoverStatus2" style="font-size:12px; font-weight:800; color:#15803d;"></div>
+    </div>
+  </div>
+</div>
+<script id="yusTamhidiBookCoversScript">
+(function bindTamhidiBookCovers() {
+  if (window.__yusTamhidiBookCoversBound) return;
+  window.__yusTamhidiBookCoversBound = true;
+
+  function openDB(cb) {
+    if (!window.indexedDB) return;
+    const req = indexedDB.open("YusatirunPlatformV2DB", 4);
+    req.onupgradeneeded = (ev) => {
+      const db = ev.target.result;
+      if (!db.objectStoreNames.contains("home_ui_slots")) {
+        db.createObjectStore("home_ui_slots", { keyPath: "key" });
+      }
+    };
+    req.onsuccess = (ev) => cb(ev.target.result);
+  }
+
+  function saveCover(bookIdx, file, statusId) {
+    if (!file) return;
+    const keys = [
+      "book_cover_tamhidi_" + bookIdx,
+      "tamhidi_book_" + bookIdx + "_cover",
+      "series_tamhidi_book_" + bookIdx + "_cover"
+    ];
+    openDB((db) => {
+      const tx = db.transaction("home_ui_slots", "readwrite");
+      const store = tx.objectStore("home_ui_slots");
+      keys.forEach((k) => {
+        store.put({ key: k, blob: file, fileName: file.name, fileType: file.type, updatedAt: Date.now() });
+      });
+      tx.oncomplete = () => {
+        const st = document.getElementById(statusId);
+        if (st) st.textContent = "تم حفظ غلاف الكتاب " + bookIdx + ": " + file.name;
+      };
+    });
+  }
+
+  const i1 = document.getElementById("yusCoverTamhidi1");
+  const i2 = document.getElementById("yusCoverTamhidi2");
+  if (i1) i1.addEventListener("change", (e) => saveCover(1, e.target.files && e.target.files[0], "yusCoverStatus1"));
+  if (i2) i2.addEventListener("change", (e) => saveCover(2, e.target.files && e.target.files[0], "yusCoverStatus2"));
+
+  openDB((db) => {
+    if (!db.objectStoreNames.contains("home_ui_slots")) return;
+    const st = db.transaction("home_ui_slots", "readonly").objectStore("home_ui_slots");
+    [1, 2].forEach((idx) => {
+      st.get("book_cover_tamhidi_" + idx).onsuccess = (ev) => {
+        const rec = ev.target.result;
+        const lbl = document.getElementById("yusCoverStatus" + idx);
+        if (rec && rec.blob && lbl) {
+          lbl.textContent = "محفوظ حالياً: " + (rec.fileName || "غلاف الكتاب " + idx);
+        }
+      };
+    });
+  });
+})();
+</script>
+
+
+<div id="yusBookVideoAndLessonsCtrl" style="margin-top:16px;padding:16px;border:2px solid #ea580c;border-radius:18px;background:#fffaf5;direction:rtl;">
+  <div style="font-weight:900;font-size:15px;color:#9a3412;margin-bottom:12px;">فيديو الكتاب الخاص وإضافة / رفع دروس الكتاب (حتى 30 درساً)</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:end;">
+    <div style="background:#ffffff;border:1.5px solid #fdba74;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+      <label style="font-size:12px;font-weight:900;">فيديو الكتاب الخاص (1080×1080)</label>
+      <input type="file" id="yusBookVidInput" accept="video/*,image/*" />
+      <span id="yusBookVidStatus" style="font-size:12px;font-weight:800;color:#15803d;"></span>
+    </div>
+    <div style="background:#ffffff;border:1.5px solid #fdba74;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+      <label style="font-size:12px;font-weight:900;">رقم الدرس (1 إلى 30)</label>
+      <input type="number" id="yusLessonNumInput" min="1" max="30" value="1" style="padding:7px 10px;border-radius:10px;border:1px solid #cbd5e1;font-family:inherit;font-weight:800;" />
+      <label style="font-size:12px;font-weight:900;">عنوان الدرس</label>
+      <input type="text" id="yusLessonTitleInput" placeholder="مثال: الدرس الأول — الحروف" style="padding:7px 10px;border-radius:10px;border:1px solid #cbd5e1;font-family:inherit;font-weight:700;" />
+      <input type="file" id="yusLessonFileInput" accept="video/*,image/*,application/pdf" />
+      <button type="button" id="yusAddLessonBtn" style="padding:9px 14px;border-radius:10px;border:none;background:#ea580c;color:#ffffff;font-family:inherit;font-weight:900;cursor:pointer;">حفظ / إضافة الدرس</button>
+      <span id="yusLessonStatus" style="font-size:12px;font-weight:800;color:#15803d;"></span>
+    </div>
+  </div>
+</div>
+<script id="yusBookVideoAndLessonsCtrlScript">
+(function () {
+  if (window.__yusBookVidLessonCtrlDone) return;
+  window.__yusBookVidLessonCtrlDone = true;
+
+  var p = new URLSearchParams(window.location.search);
+  var sKey = p.get("series") || "tamhidi";
+  var bookNum = p.get("book") || "1";
+
+  function openDB(cb) {
+    if (!window.indexedDB) return;
+    var req = indexedDB.open("YusatirunPlatformV2DB", 4);
+    req.onupgradeneeded = function (ev) {
+      var db = ev.target.result;
+      if (!db.objectStoreNames.contains("home_ui_slots")) {
+        db.createObjectStore("home_ui_slots", { keyPath: "key" });
+      }
+    };
+    req.onsuccess = function (ev) { cb(ev.target.result); };
+  }
+
+  var vInp = document.getElementById("yusBookVidInput");
+  if (vInp) {
+    vInp.addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      openDB(function (db) {
+        var tx = db.transaction("home_ui_slots", "readwrite");
+        tx.objectStore("home_ui_slots").put({
+          key: "book_video_" + sKey + "_" + bookNum,
+          blob: f, fileName: f.name, fileType: f.type, updatedAt: Date.now()
+        });
+        tx.oncomplete = function () {
+          var st = document.getElementById("yusBookVidStatus");
+          if (st) st.textContent = "تم حفظ فيديو الكتاب: " + f.name;
+        };
+      });
+    });
+  }
+
+  var addBtn = document.getElementById("yusAddLessonBtn");
+  if (addBtn) {
+    addBtn.addEventListener("click", function () {
+      var num = parseInt(document.getElementById("yusLessonNumInput").value || "1", 10);
+      if (isNaN(num) || num < 1) num = 1;
+      if (num > 30) num = 30;
+      var title = (document.getElementById("yusLessonTitleInput").value || "").trim() || ("الدرس " + num);
+      var f = document.getElementById("yusLessonFileInput").files && document.getElementById("yusLessonFileInput").files[0];
+
+      var lsKey = "yusatirun_lessons_" + sKey + "_" + bookNum;
+      var arr = [];
+      try { arr = JSON.parse(localStorage.getItem(lsKey) || "[]"); } catch (e) {}
+      arr = arr.filter(function (x) { return parseInt(x.number, 10) !== num; });
+      arr.push({ number: num, title: title });
+      arr.sort(function (a, b) { return a.number - b.number; });
+      try { localStorage.setItem(lsKey, JSON.stringify(arr)); } catch (e) {}
+
+      openDB(function (db) {
+        var tx = db.transaction("home_ui_slots", "readwrite");
+        tx.objectStore("home_ui_slots").put({
+          key: "lesson_" + sKey + "_" + bookNum + "_" + num,
+          number: num,
+          lessonTitle: title,
+          blob: f || null,
+          fileName: f ? f.name : "",
+          fileType: f ? f.type : "",
+          updatedAt: Date.now()
+        });
+        tx.oncomplete = function () {
+          var st = document.getElementById("yusLessonStatus");
+          if (st) st.textContent = "تم حفظ الدرس " + num + " (" + title + ") — إجمالي الدروس: " + arr.length;
+        };
+      });
+    });
+  }
+})();
+</script>
+
+
+<script id="yusBindBookCardsToBookCtrl">
+(function () {
+  if (window.__yusBookCardsBound) return;
+  window.__yusBookCardsBound = true;
+  var p = new URLSearchParams(window.location.search);
+  var sKey = p.get("series") || "tamhidi";
+  document.querySelectorAll("button, a, div").forEach(function (el) {
+    var t = (el.textContent || "").trim();
+    if (t.indexOf("الكتاب 1") !== -1 || t.indexOf("الكتاب الأول") !== -1) {
+      el.style.cursor = "pointer";
+      el.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.tagName === "INPUT") return;
+        window.location.href = "owner_book_ctrl.html?series=" + encodeURIComponent(sKey) + "&book=1";
+      });
+    } else if (t.indexOf("الكتاب 2") !== -1 || t.indexOf("الكتاب الثاني") !== -1) {
+      el.style.cursor = "pointer";
+      el.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.tagName === "INPUT") return;
+        window.location.href = "owner_book_ctrl.html?series=" + encodeURIComponent(sKey) + "&book=2";
+      });
+    }
+  });
+})();
+</script>
+
+
+<script id="yusUniversalExitBackLock">
+(function () {
+  if (window.__yusUniversalExitBackLocked) return;
+  window.__yusUniversalExitBackLocked = true;
+
+  var STACK_KEY = "yusatirun_platform_exit_trail_v2";
+  var here = window.location.pathname + window.location.search;
+
+  try {
+    var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+    if (!Array.isArray(trail)) trail = [];
+    if (trail[trail.length - 1] !== here) {
+      trail.push(here);
+      sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+    }
+  } catch (e) {}
+
+  function goStepBackOrExit(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+    }
+    try {
+      var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+      if (Array.isArray(trail)) {
+        while (trail.length > 0 && trail[trail.length - 1] === here) {
+          trail.pop();
+        }
+        var prev = trail.pop();
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+        if (prev && prev !== here && prev.indexOf("/index.html") === -1 && !prev.endsWith("/")) {
+          window.location.href = prev;
+          return;
+        }
+      }
+    } catch (e) {}
+    window.location.href = "../index.html";
+  }
+
+  function attachBackListeners() {
+    var candidates = document.querySelectorAll(".yus-back-bottom-left, [aria-label='رجوع'], a, button");
+    candidates.forEach(function (el) {
+      var txt = (el.textContent || "").trim();
+      var aria = (el.getAttribute("aria-label") || "").trim();
+      var isBack = el.classList.contains("yus-back-bottom-left") || aria === "رجوع" || txt === "رجوع" || txt.indexOf("← رجوع") !== -1 || txt.indexOf("رجوع") === 0;
+      if (!isBack) return;
+      if (el.tagName === "A") el.setAttribute("href", "../index.html");
+      el.addEventListener("click", goStepBackOrExit, true);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBackListeners);
+  } else {
+    attachBackListeners();
+  }
+  setTimeout(attachBackListeners, 300);
+})();
+</script>
+
+
+<style id="yusPureWhiteLogosEverywhere">
+  #pubLogo, #pubSlot, #ctrlPubLogoBox,
+  #seriesLogo, #brandSlot, #ctrlSeriesLogoBox,
+  #persistentSeriesLogoBox,
+  .logo-box, .logo-slot, .pure-series-logo, .badge-only-box,
+  img[id*="logo" i], img[id*="Logo" i], img[class*="logo" i], img[class*="Logo" i] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+  }
+  #pubLogo img, #pubSlot img, #ctrlPubLogoBox img,
+  #seriesLogo img, #brandSlot img, #ctrlSeriesLogoBox img,
+  #persistentSeriesLogoBox img,
+  .logo-box img, .logo-slot img, .pure-series-logo img, .badge-only-box img {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    border-radius: inherit !important;
+  }
+</style>
+
+  <script src="../assets/js/yusatirun_video_clean.js"></script>
+</body>
+</html>

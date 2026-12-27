@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحميل دروس الكتاب — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 24px clamp(12px, 2.5vw, 24px) 86px; }
+    .up-shell {
+      max-width: 980px; margin: 0 auto;
+      background: #ffffff; border: 3px solid #0f172a; border-radius: 26px;
+      padding: clamp(16px, 2.5vw, 26px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .up-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+      padding-bottom: 12px; border-bottom: 2px solid #e2e8f0;
+    }
+    .up-title { margin: 0; font-size: clamp(18px, 2.3vw, 24px); font-weight: 900; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px;
+    }
+    .card {
+      border: 2px solid #cbd5e1; border-radius: 16px; padding: 14px; background: #f8fafc;
+    }
+    label { display: block; font-weight: 800; font-size: 13px; margin-bottom: 6px; }
+    input[type="number"], input[type="text"], textarea {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1.5px solid #94a3b8; font-family: inherit; font-size: 14px; font-weight: 700;
+      background: #ffffff; color: #0f172a;
+    }
+    .btn-save {
+      padding: 10px 22px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #0284c7; color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-preview {
+      padding: 10px 18px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #fef3c7; color: #0f172a; text-decoration: none; font-size: 14px; font-weight: 900;
+      display: inline-block;
+    }
+    .saved-lessons-list {
+      margin-top: 18px; padding-top: 14px; border-top: 2px solid #e2e8f0;
+    }
+    .lesson-pill {
+      display: inline-block; margin: 4px; padding: 6px 12px;
+      border-radius: 999px; border: 1.5px solid #0284c7; background: #f0f9ff;
+      color: #0369a1; font-size: 12px; font-weight: 800;
+    }
+
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="up-shell">
+    <div class="up-header">
+      <h1 class="up-title" id="bookUploadHeading">تحميل دروس الكتاب</h1>
+      <a class="btn-preview" id="previewLessonsPageLink" href="book_lessons.html">معاينة صفحة الدروس للمشاهد</a>
+    </div>
+
+    <div class="form-grid">
+      <div class="card">
+        <label for="lessonNumInput">رقم الدرس (من ١ إلى ٣٠)</label>
+        <input type="number" id="lessonNumInput" min="1" max="30" value="1" />
+      </div>
+      <div class="card">
+        <label for="lessonTitleInput">عنوان الدرس</label>
+        <input type="text" id="lessonTitleInput" placeholder="مثال: الدرس الأول" />
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="card">
+        <label for="lessonImgInput">صورة الدرس (PNG مرقمة مثل lesson_1.png)</label>
+        <input type="file" id="lessonImgInput" accept="image/png,image/*" />
+        <div id="imgFileHint" style="margin-top:6px; font-size:12px; font-weight:700; color:#475569;"></div>
+      </div>
+      <div class="card">
+        <label for="lessonTextInput">نص الدرس</label>
+        <textarea id="lessonTextInput" rows="3" placeholder="اكتب أو الصق نص الدرس هنا..."></textarea>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="card">
+        <label for="lessonQuestionsInput">أسئلة الدرس (سؤال في كل سطر — حتى ٢٠ سؤالاً)</label>
+        <textarea id="lessonQuestionsInput" rows="4" placeholder="سؤال ١: ...&#10;سؤال ٢: ..."></textarea>
+      </div>
+      <div class="card">
+        <label for="lessonOptionsInput">خيارات الإجابة التفاعلية لكل سؤال (٣ خيارات مفصولة بفاصلة | مثل: خيار أ | خيار ب | خيار ج)</label>
+        <textarea id="lessonOptionsInput" rows="4" placeholder="الخيار الأول | الخيار الثاني | الخيار الثالث"></textarea>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px;">
+      <button class="btn-save" id="saveLessonBtn" type="button">حفظ الدرس ضمن الكتاب</button>
+      <span id="lessonSaveStatus" style="font-weight:800; font-size:13px; color:#15803d;"></span>
+    </div>
+
+    <div class="saved-lessons-list">
+      <div style="font-weight:900; margin-bottom:8px;" id="savedLessonsSummary">الدروس المحفوظة في هذا الكتاب (الحد الأقصى ٣٠):</div>
+      <div id="savedLessonsBadges"></div>
+    </div>
+  </div>
+
+  <a class="yus-back-bottom-left" id="backToSeriesBooksCtrl" href="owner_series_books.html" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const seriesMap = {
+        tamhidi: "التمهيدي", naskh: "النسخ", imla: "الإملاء",
+        qiraa: "القراءة", qawaid: "القواعد", tabir: "التعبير", balagha: "البلاغة"
+      };
+      const params = new URLSearchParams(window.location.search);
+      const sKey = (params.get("series") || "tamhidi").toLowerCase();
+      const bNum = parseInt(params.get("book") || "1", 10) || 1;
+      const sName = seriesMap[sKey] || "السلسلة";
+
+      document.getElementById("bookUploadHeading").textContent = `سلسلة ${sName} — الكتاب ${bNum}: تحميل الدروس`;
+      document.getElementById("backToSeriesBooksCtrl").href = `owner_series_books.html?series=${encodeURIComponent(sKey)}`;
+      document.getElementById("previewLessonsPageLink").href = `book_lessons.html?series=${encodeURIComponent(sKey)}&book=${bNum}&lesson=1`;
+
+      const storageKey = `yusatirun_lessons_${sKey}_b${bNum}`;
+      let pendingImgDataUrl = "";
+
+      function readLessons() {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr.slice(0, 30) : [];
+        } catch (e) { return []; }
+      }
+
+      function writeLessons(arr) {
+        try { localStorage.setItem(storageKey, JSON.stringify(arr.slice(0, 30))); } catch (e) {}
+        renderBadges();
+      }
+
+      function renderBadges() {
+        const list = readLessons();
+        document.getElementById("savedLessonsSummary").textContent =
+          `الدروس المحفوظة في هذا الكتاب (${list.length} من أصل ٣٠):`;
+        const wrap = document.getElementById("savedLessonsBadges");
+        wrap.innerHTML = "";
+        if (!list.length) {
+          wrap.innerHTML = `<span style="font-size:12px; color:#64748b;">لم يتم حفظ دروس بعد.</span>`;
+          return;
+        }
+        list.forEach((l) => {
+          const span = document.createElement("span");
+          span.className = "lesson-pill";
+          span.textContent = `${l.title || ("الدرس " + l.number)} (أسئلة: ${(l.questions || []).length})`;
+          wrap.appendChild(span);
+        });
+      }
+
+      document.getElementById("lessonImgInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        document.getElementById("imgFileHint").textContent = "الملف المختار: " + f.name;
+        const reader = new FileReader();
+        reader.onload = () => { pendingImgDataUrl = String(reader.result || ""); };
+        reader.readAsDataURL(f);
+      });
+
+      document.getElementById("saveLessonBtn").addEventListener("click", () => {
+        const num = Math.min(Math.max(parseInt(document.getElementById("lessonNumInput").value || "1", 10) || 1, 1), 30);
+        const title = (document.getElementById("lessonTitleInput").value || `الدرس ${num}`).trim();
+        const text = document.getElementById("lessonTextInput").value || "";
+        const rawLines = (document.getElementById("lessonQuestionsInput").value || "")
+          .split(/?
+/).map(s => s.trim()).filter(Boolean).slice(0, 20);
+        const optsArr = (document.getElementById("lessonOptionsInput").value || "الخيار الأول | الخيار الثاني | الخيار الثالث")
+          .split("|").map(s => s.trim()).filter(Boolean);
+        const threeOpts = [
+          optsArr[0] || "الخيار الأول",
+          optsArr[1] || "الخيار الثاني",
+          optsArr[2] || "الخيار الثالث"
+        ];
+
+        const questions = rawLines.map(qLine => ({
+          text: qLine,
+          options: threeOpts,
+          correctIndex: 0
+        }));
+
+        const current = readLessons();
+        const filtered = current.filter(item => Number(item.number) !== num);
+        filtered.push({
+          number: num,
+          title,
+          imageUrl: pendingImgDataUrl,
+          text,
+          questions
+        });
+        filtered.sort((a, b) => Number(a.number) - Number(b.number));
+        writeLessons(filtered.slice(0, 30));
+
+        document.getElementById("lessonSaveStatus").textContent = `تم حفظ (${title}) في الكتاب ${bNum}.`;
+      });
+
+      renderBadges();
+    })();
+  </script>
+</body>
+</html>

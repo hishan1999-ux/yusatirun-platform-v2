@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجموعة يسطرون التعليمية — رفع محتوى الكتاب</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a;
+      direction: rtl;
+    }
+    body {
+      padding: 24px clamp(10px, 2vw, 18px) 84px;
+    }
+    .upload-shell {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 24px;
+      padding: clamp(14px, 2.4vw, 26px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .page-title {
+      margin: 0;
+      font-size: clamp(18px, 2.3vw, 24px);
+      font-weight: 900;
+    }
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .field-card {
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .field-label {
+      display: block;
+      font-weight: 900;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #94a3b8;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .slot-box {
+      border: 2px solid #1e293b;
+      border-radius: 18px;
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .slot-title {
+      font-weight: 900;
+      font-size: 15px;
+      color: #0f172a;
+    }
+    .slot-desc {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .preview-area {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      min-height: 120px;
+      padding: 8px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .preview-area img, .preview-area video {
+      max-width: 100%;
+      max-height: 165px;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 2px solid #e2e8f0;
+    }
+    .btn-primary {
+      padding: 10px 22px;
+      border-radius: 12px;
+      border: 2px solid #0f172a;
+      background: #0284c7;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid #0f172a;
+      background: #fef3c7;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .status-msg {
+      font-size: 13px;
+      font-weight: 800;
+      color: #15803d;
+    }
+
+    /* زر الرجوع الموحد والثابت في مكان واحد بجميع الصفحات الداخلية */
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    @media (max-width: 720px) {
+      .controls-row, .slots-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="upload-shell">
+    <div class="page-header">
+      <h1 class="page-title">رفع محتوى الكتاب</h1>
+      <a class="btn-secondary" id="openBookPreviewLink" href="book_view.html?series=tamhidi&book=1">معاينة صفحة الكتاب</a>
+    </div>
+
+    <div class="controls-row">
+      <div class="field-card">
+        <label class="field-label" for="seriesSelect">اختر السلسلة</label>
+        <select id="seriesSelect">
+          <option value="tamhidi">التمهيدي (كتابان)</option>
+          <option value="naskh">النسخ (٦ كتب)</option>
+          <option value="imla">الإملاء (٨ كتب)</option>
+          <option value="qiraa">القراءة (٩ كتب)</option>
+          <option value="tabir">التعبير (٩ كتب)</option>
+          <option value="qawaid">القواعد (٩ كتب)</option>
+          <option value="balagha">البلاغة (٣ كتب)</option>
+        </select>
+      </div>
+
+      <div class="field-card">
+        <label class="field-label" for="bookSelect">اختر رقم الكتاب</label>
+        <select id="bookSelect"></select>
+      </div>
+    </div>
+
+    <div class="field-card" style="margin-bottom:18px;">
+      <label class="field-label" for="customBookTitleInput">عنوان الكتاب / نص مخصص للكتاب (اختياري)</label>
+      <input type="text" id="customBookTitleInput" placeholder="مثال: كتاب التمهيدي الأول — الحروف والصور" />
+    </div>
+
+    <div class="slots-grid">
+      <div class="slot-box">
+        <div>
+          <div class="slot-title">الغلاف الأمامي للكتاب</div>
+          <div class="slot-desc">صورة الغلاف الأمامي (PNG / JPG / WEBP)</div>
+        </div>
+        <input type="file" id="frontCoverInput" accept="image/*" />
+        <div class="preview-area" id="frontCoverPreview">لم يُرفع غلاف أمامي بعد</div>
+      </div>
+
+      <div class="slot-box">
+        <div>
+          <div class="slot-title">الغلاف الخلفي للكتاب</div>
+          <div class="slot-desc">صورة الغلاف الخلفي (PNG / JPG / WEBP)</div>
+        </div>
+        <input type="file" id="backCoverInput" accept="image/*" />
+        <div class="preview-area" id="backCoverPreview">لم يُرفع غلاف خلفي بعد</div>
+      </div>
+
+      <div class="slot-box">
+        <div>
+          <div class="slot-title">فيديو أو صورة الكتاب (حسب الرفع)</div>
+          <div class="slot-desc">ملف فيديو (MP4 / WEBM) أو صورة توضيحية للكتاب</div>
+        </div>
+        <input type="file" id="bookMediaInput" accept="video/*,image/*" />
+        <div class="preview-area" id="bookMediaPreview">لم يُرفع فيديو أو صورة للكتاب بعد</div>
+      </div>
+
+      <div class="slot-box">
+        <div>
+          <div class="slot-title">إعلان / موسمي / دعوة للكتاب (اختياري)</div>
+          <div class="slot-desc">يظهر في صفحة الكتاب فقط إذا أضفت له محتوى أو نصاً</div>
+        </div>
+        <input type="file" id="bookAdFileInput" accept="video/*,image/*" />
+        <input type="text" id="bookAdTextInput" placeholder="أو اكتب نصاً إعلانياً / موسمياً / دعوة..." />
+        <div class="preview-area" id="bookAdPreview">لا يوجد إعلان مضاف لهذا الكتاب</div>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <button class="btn-primary" id="saveBookDataBtn" type="button">حفظ بيانات الكتاب</button>
+      <span class="status-msg" id="saveStatusLabel"></span>
+    </div>
+  </div>
+
+  <a class="yus-back-bottom-left" href="javascript:void(0)" onclick="if (document.referrer && document.referrer !== window.location.href) { history.back(); } else { window.location.href = '../index.html'; }" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const bookCounts = {
+        tamhidi: 2,
+        naskh: 6,
+        imla: 8,
+        qiraa: 9,
+        tabir: 9,
+        qawaid: 9,
+        balagha: 3
+      };
+
+      const seriesSel = document.getElementById("seriesSelect");
+      const bookSel = document.getElementById("bookSelect");
+      const previewLink = document.getElementById("openBookPreviewLink");
+      const statusLabel = document.getElementById("saveStatusLabel");
+
+      const pendingFiles = {
+        front: null,
+        back: null,
+        media: null,
+        adFile: null
+      };
+
+      function populateBooks() {
+        const s = seriesSel.value;
+        const maxB = bookCounts[s] || 2;
+        bookSel.innerHTML = "";
+        for (let i = 1; i <= maxB; i++) {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = `الكتاب ${i}`;
+          bookSel.appendChild(opt);
+        }
+        updatePreviewHref();
+      }
+
+      function updatePreviewHref() {
+        previewLink.href = `book_view.html?series=${encodeURIComponent(seriesSel.value)}&book=${encodeURIComponent(bookSel.value)}`;
+      }
+
+      function renderFilePreview(previewEl, file) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        if (file.type.startsWith("video/")) {
+          previewEl.innerHTML = `<video src="${url}" controls muted playsinline></video>`;
+        } else {
+          previewEl.innerHTML = `<img src="${url}" alt="" />`;
+        }
+      }
+
+      function openDB(cb) {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onupgradeneeded = function (ev) {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) {
+            db.createObjectStore("home_ui_slots", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = function (ev) { cb(ev.target.result); };
+      }
+
+      function putSlot(db, key, record, done) {
+        const tx = db.transaction("home_ui_slots", "readwrite");
+        tx.objectStore("home_ui_slots").put({ key, ...record, updatedAt: Date.now() });
+        tx.oncomplete = () => done && done();
+      }
+
+      document.getElementById("frontCoverInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) { pendingFiles.front = f; renderFilePreview(document.getElementById("frontCoverPreview"), f); }
+      });
+      document.getElementById("backCoverInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) { pendingFiles.back = f; renderFilePreview(document.getElementById("backCoverPreview"), f); }
+      });
+      document.getElementById("bookMediaInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) { pendingFiles.media = f; renderFilePreview(document.getElementById("bookMediaPreview"), f); }
+      });
+      document.getElementById("bookAdFileInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) { pendingFiles.adFile = f; renderFilePreview(document.getElementById("bookAdPreview"), f); }
+      });
+
+      seriesSel.addEventListener("change", populateBooks);
+      bookSel.addEventListener("change", updatePreviewHref);
+
+      document.getElementById("saveBookDataBtn").addEventListener("click", () => {
+        const s = seriesSel.value;
+        const b = bookSel.value;
+        const baseKey = `book_${s}_${b}`;
+        const customTitle = document.getElementById("customBookTitleInput").value.trim();
+        const adText = document.getElementById("bookAdTextInput").value.trim();
+
+        openDB((db) => {
+          const tasks = [];
+          if (customTitle) {
+            tasks.push((next) => putSlot(db, `${baseKey}_title`, { text: customTitle }, next));
+          }
+          if (pendingFiles.front) {
+            const f = pendingFiles.front;
+            tasks.push((next) => putSlot(db, `${baseKey}_front`, { blob: f, fileName: f.name, fileType: f.type }, next));
+          }
+          if (pendingFiles.back) {
+            const f = pendingFiles.back;
+            tasks.push((next) => putSlot(db, `${baseKey}_back`, { blob: f, fileName: f.name, fileType: f.type }, next));
+          }
+          if (pendingFiles.media) {
+            const f = pendingFiles.media;
+            tasks.push((next) => putSlot(db, `${baseKey}_media`, { blob: f, fileName: f.name, fileType: f.type }, next));
+          }
+          if (pendingFiles.adFile) {
+            const f = pendingFiles.adFile;
+            tasks.push((next) => putSlot(db, `${baseKey}_ad`, { blob: f, fileName: f.name, fileType: f.type }, next));
+          } else if (adText) {
+            tasks.push((next) => putSlot(db, `${baseKey}_ad`, { text: adText }, next));
+          }
+
+          let idx = 0;
+          function runNext() {
+            if (idx >= tasks.length) {
+              statusLabel.textContent = `تم حفظ بيانات الكتاب (${s} / كتاب ${b}) بنجاح.`;
+              return;
+            }
+            const fn = tasks[idx++];
+            fn(runNext);
+          }
+          runNext();
+        });
+      });
+
+      populateBooks();
+    })();
+  </script>
+
+<script id="yusUniversalExitBackLock">
+(function () {
+  if (window.__yusUniversalExitBackLocked) return;
+  window.__yusUniversalExitBackLocked = true;
+
+  var STACK_KEY = "yusatirun_platform_exit_trail_v2";
+  var here = window.location.pathname + window.location.search;
+
+  try {
+    var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+    if (!Array.isArray(trail)) trail = [];
+    if (trail[trail.length - 1] !== here) {
+      trail.push(here);
+      sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+    }
+  } catch (e) {}
+
+  function goStepBackOrExit(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+    }
+    try {
+      var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+      if (Array.isArray(trail)) {
+        while (trail.length > 0 && trail[trail.length - 1] === here) {
+          trail.pop();
+        }
+        var prev = trail.pop();
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+        if (prev && prev !== here && prev.indexOf("/index.html") === -1 && !prev.endsWith("/")) {
+          window.location.href = prev;
+          return;
+        }
+      }
+    } catch (e) {}
+    window.location.href = "../index.html";
+  }
+
+  function attachBackListeners() {
+    var candidates = document.querySelectorAll(".yus-back-bottom-left, [aria-label='رجوع'], a, button");
+    candidates.forEach(function (el) {
+      var txt = (el.textContent || "").trim();
+      var aria = (el.getAttribute("aria-label") || "").trim();
+      var isBack = el.classList.contains("yus-back-bottom-left") || aria === "رجوع" || txt === "رجوع" || txt.indexOf("← رجوع") !== -1 || txt.indexOf("رجوع") === 0;
+      if (!isBack) return;
+      if (el.tagName === "A") el.setAttribute("href", "../index.html");
+      el.addEventListener("click", goStepBackOrExit, true);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBackListeners);
+  } else {
+    attachBackListeners();
+  }
+  setTimeout(attachBackListeners, 300);
+})();
+</script>
+
+</body>
+</html>

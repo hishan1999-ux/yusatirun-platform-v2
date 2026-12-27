@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحة تحكم مدير المدرسة — مجموعة يسطرون التعليمية</title>
+  <script src="../js/yusatirun_schools_store.js"></script>
+  <script src="../js/yusatirun_role_router.js?v=20261227a"></script>
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --card: #ffffff;
+      --ink: #1e242b;
+      --muted: #5c6672;
+      --accent: #b85d19;
+      --accent-dark: #8e440e;
+      --accent-soft: #fdf4eb;
+      --border: #e3dcd2;
+      --ok: #146c43;
+      --ok-bg: #e8f5ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Tajawal", "Cairo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .platform-header {
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-badge {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .header-center { text-align: center; flex: 1; }
+    .header-center h1 { margin: 0; font-size: 20px; }
+    .header-center .sub { font-size: 14px; color: var(--accent-dark); font-weight: 700; margin-top: 2px; }
+    .container { max-width: 1260px; margin: 20px auto; padding: 0 16px 48px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .back-link { color: var(--accent-dark); font-weight: 700; text-decoration: none; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    h2, h3 { margin: 0 0 12px; font-size: 17px; color: var(--accent-dark); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cfc6ba;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    button.btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn:hover { background: var(--accent-dark); }
+    button.btn-secondary {
+      background: #eef1f4;
+      color: var(--ink);
+      border: 1px solid #cfd6de;
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .readonly-note {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #b7dfc9;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: right; vertical-align: top; }
+    th { background: #f8f5f0; font-weight: 700; }
+  </style>
+  <link rel="stylesheet" href="../assets/css/yusatirun_video_clean.css" />
+</head>
+<body>
+  <header class="platform-header">
+    <div class="brand-badge">شعار الناشر (يمين)</div>
+    <div class="header-center">
+      <h1 id="principalTopTitle">المدير: — | المدرسة: —</h1>
+      <div class="sub">صفحة تحكم مدير المدرسة — مجموعة يسطرون التعليمية</div>
+    </div>
+    <div class="brand-badge">شعار يسطرون (يسار)</div>
+  </header>
+
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="second_hub.html">← العودة إلى الصفحة الثانية</a>
+      <span class="muted" id="principalMetaInfo"></span>
+    </div>
+
+    <div class="card">
+      <h2>إضافة الأساتذة وإدارة كادر المدرسة</h2>
+      <p class="muted">أضف أساتذة مدرستك لتظهر بطاقاتهم فوراً وتتمكن من توزيعهم في البرنامج الأسبوعي.</p>
+      <div id="principalTeachersCards" class="chips"></div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+      <form onsubmit="handleAddTeacher(event)">
+        <div class="form-row">
+          <div>
+            <label>اسم الأستاذ *</label>
+            <input type="text" id="tName" required placeholder="الاسم الكامل للأستاذ" />
+          </div>
+          <div>
+            <label>جوال الأستاذ *</label>
+            <input type="text" id="tPhone" required placeholder="05xxxxxxxx" />
+          </div>
+          <div>
+            <label>عنوان الأستاذ</label>
+            <input type="text" id="tAddress" placeholder="المدينة / الحي" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>المادة / التخصص</label>
+            <input type="text" id="tSubject" placeholder="مثال: قواعد / إملاء / قراءة" />
+          </div>
+          <div>
+            <label>اسم دخول الأستاذ</label>
+            <input type="text" id="tUsername" placeholder="يُستخدم في دخول الأستاذ" />
+          </div>
+          <div>
+            <label>كلمة مرور الأستاذ</label>
+            <input type="text" id="tPassword" value="1234" />
+          </div>
+        </div>
+        <button type="submit" class="btn">إضافة الأستاذ</button>
+      </form>
+    </div>
+
+    <div id="principalBulkTeacherMount"></div>
+
+    <div class="card">
+      <h3>البرنامج الأسبوعي العام للمدرسة (7 أيام × 8 حصص)</h3>
+      <p class="muted">اختر الأستاذ في كل حصة ليظهر تلقائياً في برنامجه الأسبوعي الخاص.</p>
+      <div id="principalScheduleWrap"></div>
+    </div>
+
+    <div class="card">
+      <h3>اطلاع المدير على السجلات (للاطلاع فقط)</h3>
+      <div class="readonly-note">وضع اطلاع فقط للمدير — الإدخال والتعديل يتم من حساب الأستاذ</div>
+      <div class="chips">
+        <button type="button" class="btn btn-secondary" onclick="renderReadonly('marks')">سجل العلامات</button>
+        <button type="button" class="btn btn-secondary" onclick="renderReadonly('absences')">سجل الغياب</button>
+        <button type="button" class="btn btn-secondary" onclick="renderReadonly('rewards')">سجل المكافآت</button>
+      </div>
+      <div id="principalReadonlyWrap"></div>
+    </div>
+  </div>
+
+  <script src="../js/bulk_templates.js"></script>
+  <script>
+    const Store = window.YusatirunSchoolsStore;
+    let currentSchool = null;
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function ensurePrincipalSchool() {
+      const data = Store.loadData();
+      const sess = Store.getSession() || {};
+      let school = null;
+
+      if (sess.role === "principal" && sess.schoolId) {
+        school = data.schools.find(s => s.id === sess.schoolId);
+      }
+      if (!school && sess.role === "principal" && (sess.schoolName || sess.principalName)) {
+        school = data.schools.find(s =>
+          (sess.schoolName && s.schoolName === sess.schoolName) ||
+          (sess.principalName && s.principalName === sess.principalName)
+        );
+        if (!school) {
+          school = Store.addSchoolWithPrincipal({
+            schoolName: sess.schoolName || "مدرسة المدير",
+            principalName: sess.principalName || "مدير المدرسة",
+            principalPhone: sess.contact || "",
+            principalUsername: sess.principalName || "principal",
+            principalPassword: sess.contact || "1234"
+          });
+        }
+      }
+      if (!school && data.schools.length) {
+        school = data.schools[0];
+      }
+      if (!school) {
+        school = Store.addSchoolWithPrincipal({
+          schoolName: "الغافقي",
+          principalName: "عبدالرحمن",
+          principalUsername: "عبدالرحمن",
+          principalPassword: "1234"
+        });
+      }
+
+      Store.setSession({
+        role: "principal",
+        schoolId: school.id,
+        schoolName: school.schoolName,
+        principalName: school.principalName
+      });
+      currentSchool = school;
+      return school;
+    }
+
+    function renderPrincipalPage() {
+      const school = ensurePrincipalSchool();
+      const data = Store.loadData();
+
+      document.getElementById("principalTopTitle").textContent =
+        `المدير: ${school.principalName || "—"} | المدرسة: ${school.schoolName || "—"}`;
+      document.getElementById("principalMetaInfo").textContent =
+        school.principalPhone ? `جوال المدير: ${school.principalPhone}` : "";
+
+      const teachers = data.teachers.filter(t => t.schoolId === school.id);
+      document.getElementById("principalTeachersCards").innerHTML = teachers.length
+        ? teachers.map(t => `<span class="chip">${esc(t.name)} (${esc(t.subject || "أستاذ")} — ${esc(t.phone || "")})</span>`).join("")
+        : '<span class="muted">لم يُضف أساتذة بعد. استخدم النموذج أدناه لإضافة أول أستاذ.</span>';
+
+      const sched = Store.getSchoolSchedule(school.id);
+      const teacherOptions = `<option value="">— اختر الأستاذ —</option>` +
+        teachers.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+
+      let html = `<table><thead><tr><th>اليوم / الحصة</th>${Store.PERIODS.map(p => `<th>الحصة ${p}</th>`).join("")}</tr></thead><tbody>`;
+      Store.DAYS.forEach(day => {
+        html += `<tr><td><strong>${esc(day)}</strong></td>`;
+        Store.PERIODS.forEach(period => {
+          html += `<td><select onchange="onSchedChange('${school.id}','${day}',${period},this.value)">${teacherOptions}</select></td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+
+      const wrap = document.getElementById("principalScheduleWrap");
+      wrap.innerHTML = html;
+
+      const selects = wrap.querySelectorAll("select");
+      let i = 0;
+      Store.DAYS.forEach(day => {
+        Store.PERIODS.forEach(period => {
+          if (selects[i]) selects[i].value = sched[day][String(period)] || "";
+          i++;
+        });
+      });
+
+      renderReadonly("marks");
+    }
+
+    function onSchedChange(schoolId, day, period, teacherId) {
+      Store.setSchedulePeriod(schoolId, day, period, teacherId);
+    }
+
+    function handleAddTeacher(ev) {
+      ev.preventDefault();
+      if (!currentSchool) return;
+      Store.addTeacher(currentSchool.id, {
+        name: document.getElementById("tName").value,
+        phone: document.getElementById("tPhone").value,
+        address: document.getElementById("tAddress").value,
+        subject: document.getElementById("tSubject").value,
+        username: document.getElementById("tUsername").value,
+        password: document.getElementById("tPassword").value
+      });
+      ev.target.reset();
+      document.getElementById("tPassword").value = "1234";
+      renderPrincipalPage();
+    }
+
+    function renderReadonly(type) {
+      if (!currentSchool) return;
+      const data = Store.loadData();
+      const wrap = document.getElementById("principalReadonlyWrap");
+      const sid = currentSchool.id;
+      const tMap = {};
+      data.teachers.forEach(t => { tMap[t.id] = t.name; });
+
+      if (type === "marks") {
+        const rows = data.marks.filter(r => r.schoolId === sid);
+        wrap.innerHTML = `<table><thead><tr><th>الأستاذ</th><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>العلامة</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>${
+          rows.length ? rows.map(r => `<tr><td>${esc(tMap[r.teacherId] || "—")}</td><td>${esc(r.studentName)}</td><td>${esc(r.grade)}</td><td>${esc(r.examDate)}</td><td>${esc(r.score)}</td><td>${esc(r.teacherNote)}</td></tr>`).join("")
+          : '<tr><td colspan="6" class="muted">لا توجد علامات مسجلة بعد.</td></tr>'
+        }</tbody></table>`;
+      } else if (type === "absences") {
+        const rows = data.absences.filter(r => r.schoolId === sid);
+        wrap.innerHTML = `<table><thead><tr><th>الأستاذ</th><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>${
+          rows.length ? rows.map(r => `<tr><td>${esc(tMap[r.teacherId] || "—")}</td><td>${esc(r.studentName)}</td><td>${esc(r.grade)}</td><td>${esc(r.absenceDate)}</td><td>${esc(r.teacherNote)}</td></tr>`).join("")
+          : '<tr><td colspan="5" class="muted">لا توجد سجلات غياب بعد.</td></tr>'
+        }</tbody></table>`;
+      } else {
+        const rows = data.rewards.filter(r => r.schoolId === sid);
+        wrap.innerHTML = `<table><thead><tr><th>الأستاذ</th><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>${
+          rows.length ? rows.map(r => `<tr><td>${esc(tMap[r.teacherId] || "—")}</td><td>${esc(r.studentName)}</td><td>${esc(r.grade)}</td><td>${esc(r.rewardDate)}</td><td>${esc(r.teacherNote)}</td></tr>`).join("")
+          : '<tr><td colspan="5" class="muted">لا توجد سجلات مكافآت بعد.</td></tr>'
+        }</tbody></table>`;
+      }
+    }
+
+    renderPrincipalPage();
+  </script>
+  <script id="yusPrincipalBulkTeacherMountScript">
+  (function () {
+    var api = window.YusatirunBulkTemplates;
+    var host = document.getElementById("principalBulkTeacherMount");
+    if (!api || typeof api.mount !== "function" || !host) return;
+    api.mount(host, {
+      type: "teachers",
+      role: "principal",
+      getContext: function () {
+        return {
+          role: "principal",
+          schoolId: currentSchool && currentSchool.id,
+          schoolName: currentSchool && currentSchool.schoolName
+        };
+      },
+      onDone: function () {
+        if (typeof renderPrincipalPage === "function") renderPrincipalPage();
+      }
+    });
+  })();
+  </script>
+  <script src="../assets/js/yusatirun_video_clean.js"></script>
+</body>
+</html>

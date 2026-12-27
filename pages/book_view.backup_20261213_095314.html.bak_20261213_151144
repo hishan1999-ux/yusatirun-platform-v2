@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجموعة يسطرون التعليمية — صفحة الكتاب</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a;
+      direction: rtl;
+    }
+    body {
+      padding: clamp(10px, 2vw, 22px) clamp(8px, 2vw, 16px) 44px;
+    }
+    .book-shell {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      border-radius: clamp(18px, 2.5vw, 30px);
+      padding: clamp(12px, 2.2vw, 24px);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    /* شريط الرجوع العلوي */
+    .top-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .back-btn {
+      display: inline-block;
+      padding: 7px 18px;
+      border: 2px solid #1e293b;
+      border-radius: 999px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: clamp(12px, 1.5vw, 14px);
+      text-decoration: none;
+    }
+    .back-btn:hover { background: #e2e8f0; }
+
+    /* الجزء العلوي: عمود يسار (فيديو أو صورة حسب الرفع) + عمود وسط (إعلان اختياري) + عمود يمين (عنوان الكتاب + كتاب 1) */
+    .book-top-layout {
+      display: grid;
+      grid-template-columns: minmax(190px, 280px) minmax(0, 1fr) minmax(160px, 230px);
+      gap: clamp(10px, 1.8vw, 16px);
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .left-upload-box {
+      border: 2px solid #1e293b;
+      border-radius: 24px;
+      min-height: clamp(175px, 24vw, 250px);
+      padding: 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .left-upload-box img, .left-upload-box video {
+      width: 100%;
+      height: 100%;
+      max-height: 235px;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+    }
+    .center-optional-box {
+      border: 2px solid #1e293b;
+      border-radius: 22px;
+      min-height: 135px;
+      padding: 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .center-optional-box img, .center-optional-box video {
+      max-width: 100%;
+      max-height: 155px;
+      border-radius: 12px;
+      display: block;
+    }
+    .right-book-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .book-title-pill {
+      border: 2px solid #1e293b;
+      border-radius: 999px;
+      padding: 8px 18px;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(14px, 1.7vw, 17px);
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .book-number-card {
+      border: 2px solid #1e293b;
+      border-radius: 24px;
+      min-height: 135px;
+      padding: 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .book-number-main {
+      font-size: clamp(18px, 2.2vw, 23px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .book-series-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .hint-text {
+      font-size: clamp(13px, 1.55vw, 15px);
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.45;
+    }
+
+    /* شريط الدروس (أزرار كبسولية متجاوبة حتى 30 درساً بحسب المرفوع) */
+    .lessons-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 4px 0;
+    }
+    .lesson-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      padding: 10px 12px;
+      border: 2px solid #1e293b;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: clamp(12px, 1.45vw, 14px);
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .lesson-pill-btn:hover {
+      transform: translateY(-2px);
+      background: #fef3c7;
+      border-color: #d97706;
+    }
+
+    /* الغلاف الأمامي والغلاف الخلفي للكتاب */
+    .covers-pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(14px, 2.5vw, 28px);
+      margin-bottom: 24px;
+    }
+    .book-cover-frame {
+      border: 2px solid #1e293b;
+      border-radius: 26px;
+      min-height: clamp(220px, 34vw, 340px);
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .book-cover-frame img {
+      max-width: 100%;
+      max-height: 310px;
+      object-fit: contain;
+      border-radius: 12px;
+      display: block;
+    }
+    .cover-title-txt {
+      font-size: clamp(15px, 1.9vw, 19px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    /* الشريط السفلي الاختياري: لا يظهر إن لم يُضف له محتوى */
+    .bottom-optional-pill {
+      border: 2px solid #1e293b;
+      border-radius: 999px;
+      padding: 12px 24px;
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(13px, 1.6vw, 15px);
+      background: #ffffff;
+      color: #0f172a;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* تجاوب الآيباد والجوالات (آيفون / جلاكسي) */
+    @media (max-width: 860px) {
+      .book-top-layout {
+        grid-template-columns: 1fr 1fr;
+      }
+      .left-upload-box {
+        grid-column: 1 / -1;
+        min-height: 165px;
+      }
+    }
+    @media (max-width: 560px) {
+      .book-shell {
+        padding: 10px 8px 18px;
+        border-width: 2px;
+        border-radius: 18px;
+      }
+      .book-top-layout, .covers-pair-grid {
+        grid-template-columns: 1fr;
+      }
+      .book-cover-frame {
+        min-height: 190px;
+        border-radius: 18px;
+      }
+      .bottom-optional-pill {
+        border-radius: 18px;
+      }
+    }
+  
+    /* زر الرجوع الموحد والثابت: أسود + سهم أبيض + كلمة رجوع فوقه في الزاوية السفلية اليسرى */
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="book-shell">
+    <div class="top-back-bar">
+      <a class="back-btn" id="backToSeriesBooks" href="series_books.html">رجوع</a>
+      <a class="back-btn" href="../index.html">الرئيسية</a>
+    </div>
+
+    <!-- الجزء العلوي مطابق للمخطط -->
+    <section class="book-top-layout">
+      <div class="left-upload-box" id="bookUploadSlot">
+        <div class="hint-text">فيديو<br>أو<br>صورة حسب الرفع</div>
+      </div>
+
+      <!-- يظهر فقط إن أُضيف له محتوى -->
+      <div class="center-optional-box" id="bookCenterAdSlot" style="display:none;"></div>
+
+      <div class="right-book-meta">
+        <div class="book-title-pill" id="bookHeadingPill">عنوان الكتاب</div>
+        <div class="book-number-card">
+          <div class="book-number-main" id="bookNumberLabel">كتاب ١</div>
+          <div class="book-series-sub" id="bookSeriesLabel">سلسلة التمهيدي</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- أزرار الدروس المرقمة (حتى 30 درساً بحسب المرفوع) -->
+    <section class="lessons-strip" id="lessonsStrip"></section>
+
+    <!-- الغلاف الأمامي والغلاف الخلفي للكتاب -->
+    <section class="covers-pair-grid">
+      <div class="book-cover-frame" id="frontCoverSlot">
+        <div class="cover-title-txt">الغلاف الأمامي للكتاب</div>
+      </div>
+      <div class="book-cover-frame" id="backCoverSlot">
+        <div class="cover-title-txt">الغلاف الخلفي للكتاب</div>
+      </div>
+    </section>
+
+    <!-- الشريط السفلي الاختياري: يظهر فقط إن أُضيف له محتوى -->
+    <footer class="bottom-optional-pill" id="bookBottomAdSlot" style="display:none;"></footer>
+  </div>
+
+  <script>
+    (function () {
+      const seriesMap = {
+        tamhidi: "التمهيدي",
+        naskh: "النسخ",
+        imla: "الإملاء",
+        qiraa: "القراءة",
+        tabir: "التعبير",
+        qawaid: "القواعد",
+        balagha: "البلاغة"
+      };
+      const arDigits = ["١","٢","٣","٤","٥","٦","٧","٨","٩","١٠","١١","١٢","١٣","١٤","١٥","١٦","١٧","١٨","١٩","٢٠","٢١","٢٢","٢٣","٢٤","٢٥","٢٦","٢٧","٢٨","٢٩","٣٠"];
+
+      const params = new URLSearchParams(window.location.search);
+      const series = (params.get("series") || "tamhidi").toLowerCase();
+      const bookNum = parseInt(params.get("book") || "1", 10) || 1;
+      const sName = seriesMap[series] || "السلسلة";
+      const bookAr = arDigits[bookNum - 1] || String(bookNum);
+
+      document.title = `مجموعة يسطرون التعليمية — ${sName} / كتاب ${bookAr}`;
+      document.getElementById("backToSeriesBooks").href = `series_books.html?series=${encodeURIComponent(series)}`;
+      document.getElementById("bookHeadingPill").textContent = `عنوان الكتاب — ${sName}`;
+      document.getElementById("bookNumberLabel").textContent = `كتاب ${bookAr}`;
+      document.getElementById("bookSeriesLabel").textContent = `سلسلة ${sName}`;
+
+      // عدد الدروس: يعرض الدروس المحمّلة فعلياً حتى 30 درساً (أو 9 أزرار مبدئية كالمخطط قبل التحميل)
+      let loadedLessonsCount = 0;
+      try {
+        const raw = localStorage.getItem(`yusatirun_lessons_${series}_b${bookNum}`);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) loadedLessonsCount = Math.min(arr.length, 30);
+        }
+      } catch (e) {}
+
+      const countToShow = loadedLessonsCount > 0 ? loadedLessonsCount : 9;
+      const strip = document.getElementById("lessonsStrip");
+      strip.innerHTML = "";
+
+      for (let i = 1; i <= countToShow; i++) {
+        const link = document.createElement("a");
+        link.className = "lesson-pill-btn";
+        link.href = `book_lessons.html?series=${encodeURIComponent(series)}&book=${bookNum}&lesson=${i}`;
+        const lAr = arDigits[i - 1] || String(i);
+        link.textContent = i === 1 ? "الدرس الأول" : `الدرس ${lAr}`;
+        strip.appendChild(link);
+      }
+
+      // تحميل المحتوى الاختياري من IndexedDB إن وُجد (ولا يُظهر الصناديق الإعلانية إلا إذا كان لها محتوى)
+      function mountMedia(el, rec) {
+        if (!el || !rec) return false;
+        if (rec.blob) {
+          const url = URL.createObjectURL(rec.blob);
+          const mime = (rec.fileType || rec.blob.type || "").toLowerCase();
+          const name = (rec.fileName || "").toLowerCase();
+          const isVid = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".mov") || name.endsWith(".webm");
+          el.innerHTML = "";
+          if (isVid) {
+            const v = document.createElement("video");
+            v.src = url;
+            v.muted = true;
+            v.loop = true;
+            v.playsInline = true;
+            v.controls = true;
+            el.appendChild(v);
+          } else {
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = "";
+            el.appendChild(img);
+          }
+          return true;
+        }
+        const txt = (rec.text || rec.value || "").trim();
+        if (txt) {
+          el.innerHTML = `<div class="hint-text">${txt}</div>`;
+          return true;
+        }
+        return false;
+      }
+
+      if (window.indexedDB) {
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onsuccess = function (ev) {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) return;
+          const tx = db.transaction("home_ui_slots", "readonly");
+          const getAll = tx.objectStore("home_ui_slots").getAll();
+          getAll.onsuccess = function () {
+            const list = getAll.result || [];
+            const map = {};
+            list.forEach(r => { if (r && r.key) map[r.key] = r; });
+
+            const keyBase = `book_${series}_${bookNum}`;
+            if (map[keyBase + "_media"]) mountMedia(document.getElementById("bookUploadSlot"), map[keyBase + "_media"]);
+            if (map[keyBase + "_front"]) mountMedia(document.getElementById("frontCoverSlot"), map[keyBase + "_front"]);
+            if (map[keyBase + "_back"]) mountMedia(document.getElementById("backCoverSlot"), map[keyBase + "_back"]);
+
+            const midRec = map[keyBase + "_ad"] || map["book_seasonal_ad"];
+            const midBox = document.getElementById("bookCenterAdSlot");
+            if (midRec && mountMedia(midBox, midRec)) midBox.style.display = "flex";
+
+            const botRec = map[keyBase + "_footer"] || map["book_footer_ad"];
+            const botBox = document.getElementById("bookBottomAdSlot");
+            if (botRec && mountMedia(botBox, botRec)) botBox.style.display = "block";
+          };
+        };
+      }
+    })();
+  </script>
+
+  <a class="yus-back-bottom-left" href="javascript:void(0)" onclick="if (document.referrer && document.referrer !== window.location.href) { history.back(); } else { window.location.href = '../index.html'; }" aria-label="رجوع"><span>رجوع</span><span class="yus-back-arrow">←</span></a>
+</body>
+</html>

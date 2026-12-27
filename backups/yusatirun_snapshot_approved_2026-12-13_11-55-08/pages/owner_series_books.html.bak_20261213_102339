@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كتب السلسلة — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 24px clamp(12px, 2.5vw, 24px) 92px; }
+    .sb-shell {
+      max-width: 960px; margin: 0 auto;
+      background: #ffffff; border: 3px solid #0f172a; border-radius: 26px;
+      padding: clamp(16px, 2.5vw, 26px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .sb-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .sb-title {
+      margin: 0; font-size: clamp(19px, 2.3vw, 24px); font-weight: 900;
+    }
+    .add-book-btn {
+      padding: 9px 18px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #334155; color: #ffffff; font-family: inherit;
+      font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .add-book-btn:hover { background: #1e293b; }
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px;
+    }
+    .book-ctrl-card {
+      border: 2.5px solid #0f172a; border-radius: 18px;
+      padding: 20px 14px; min-height: 120px;
+      background: #f8fafc; color: #0f172a;
+      text-decoration: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 6px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .book-ctrl-card:hover { transform: translateY(-2px); background: #fef3c7; border-color: #d97706; }
+    .book-ctrl-name { font-size: 18px; font-weight: 900; }
+    .book-ctrl-sub { font-size: 12px; font-weight: 800; color: #475569; }
+
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="sb-shell">
+    <div class="sb-header">
+      <h1 class="sb-title" id="seriesBooksHeading">كتب السلسلة</h1>
+      <button class="add-book-btn" id="addBookBtn" type="button" style="display:none;">+ إضافة كتاب</button>
+    </div>
+    <div class="books-grid" id="booksListGrid"></div>
+  </div>
+
+  <a class="yus-back-bottom-left" href="owner_series.html" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const meta = {
+        tamhidi: { name: "التمهيدي", count: 2,  dynamic: false },
+        naskh:   { name: "النسخ",    count: 6,  dynamic: false },
+        qiraa:   { name: "القراءة",  count: 9,  dynamic: false },
+        tabir:   { name: "التعبير",  count: 9,  dynamic: false },
+        qawaid:  { name: "القواعد",  count: 9,  dynamic: false },
+        balagha: { name: "البلاغة",  count: 3,  dynamic: false },
+        imla:    { name: "الإملاء",  count: 8,  dynamic: false },
+        adilla:  { name: "الأدلة",   count: 0,  dynamic: true }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const sKey = (params.get("series") || "tamhidi").toLowerCase();
+      const info = meta[sKey] || meta.tamhidi;
+      const customCountKey = `yusatirun_custom_books_count_${sKey}`;
+
+      document.getElementById("seriesBooksHeading").textContent = `سلسلة ${info.name}`;
+
+      function getCount() {
+        if (!info.dynamic) return info.count;
+        try {
+          const v = parseInt(localStorage.getItem(customCountKey) || "0", 10);
+          return isNaN(v) || v < 0 ? 0 : v;
+        } catch (e) { return 0; }
+      }
+
+      function setCount(n) {
+        try { localStorage.setItem(customCountKey, String(n)); } catch (e) {}
+        renderBooks();
+      }
+
+      const addBtn = document.getElementById("addBookBtn");
+      if (info.dynamic) {
+        addBtn.style.display = "inline-block";
+        addBtn.onclick = () => setCount(getCount() + 1);
+      }
+
+      function renderBooks() {
+        const total = getCount();
+        const grid = document.getElementById("booksListGrid");
+        grid.innerHTML = "";
+
+        if (total === 0) {
+          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; font-weight:800; color:#475569;">لا توجد كتب مضافة في «${info.name}» حالياً — اضغط «+ إضافة كتاب» لإضافة كتاب ١، ٢، ٣، ٤...</div>`;
+          return;
+        }
+
+        for (let b = 1; b <= total; b++) {
+          const a = document.createElement("a");
+          a.className = "book-ctrl-card";
+          a.href = `owner_book_lessons_upload.html?series=${encodeURIComponent(sKey)}&book=${b}`;
+          a.innerHTML = `<div class="book-ctrl-name">الكتاب ${b}</div><div class="book-ctrl-sub">تحميل دروس الكتاب ${b}</div>`;
+          grid.appendChild(a);
+        }
+      }
+
+      renderBooks();
+    })();
+  </script>
+</body>
+</html>

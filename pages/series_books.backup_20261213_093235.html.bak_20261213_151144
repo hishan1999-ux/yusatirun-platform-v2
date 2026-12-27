@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحة السلسلة وكتبها — منصة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 52px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .series-box {
+      max-width: 980px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #f97316;
+      border-radius: 30px;
+      padding: 24px 20px 32px;
+    }
+    .series-box.orange { border-color: #f97316; }
+    .series-box.green  { border-color: #16a34a; }
+    .series-box.sky    { border-color: #0ea5e9; }
+    .series-box.red    { border-color: #dc2626; }
+    .series-box.yellow { border-color: #eab308; }
+    .series-box.navy   { border-color: #1e3a8a; }
+    .series-box.gold   { border-color: #d4af37; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .top-series-name {
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .back-btn {
+      border: 2px solid #0f172a;
+      border-radius: 999px;
+      padding: 8px 20px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .media-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .media-card {
+      border: 2px solid #0f172a;
+      border-radius: 20px;
+      padding: 14px;
+      background: #ffffff;
+      text-align: center;
+    }
+    .card-heading {
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .below-video-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      margin: 12px 0 22px;
+      padding: 8px 14px;
+      border-bottom: 2px dashed #cbd5e1;
+    }
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .book-card {
+      border: 2.5px solid #0f172a;
+      border-radius: 22px;
+      padding: 20px 16px;
+      background: #ffffff;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .book-card:hover {
+      background: #f8fafc;
+      transform: translateY(-2px);
+    }
+    .book-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .book-sub {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .upload-mini {
+      width: 100%;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .preview-area {
+      margin-top: 10px;
+    }
+    .preview-area video,
+    .preview-area img {
+      max-width: 100%;
+      max-height: 210px;
+      border-radius: 12px;
+      display: block;
+      margin: 0 auto;
+    }
+  
+    /* زر الرجوع الموحد والثابت: أسود + سهم أبيض + كلمة رجوع فوقه في الزاوية السفلية اليسرى */
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="series-box orange" id="seriesBox">
+    <div class="top-bar">
+      <div class="top-series-name" id="topSeriesTitle">التمهيدي</div>
+      <a href="owner_series.html" class="back-btn">رجوع إلى السلاسل</a>
+    </div>
+
+    <div class="media-row">
+      <div class="media-card">
+        <div class="card-heading">فيديو السلسلة</div>
+        <input type="file" id="seriesVideoInput" class="upload-mini" accept="video/*,image/*" />
+        <div class="preview-area" id="seriesVideoPreview"></div>
+      </div>
+
+      <div class="media-card">
+        <div class="card-heading">الفيديو الإعلاني للسلسلة</div>
+        <input type="file" id="promoVideoInput" class="upload-mini" accept="video/*,image/*" />
+        <div class="preview-area" id="promoVideoPreview"></div>
+      </div>
+    </div>
+
+    <div class="below-video-title" id="belowVideoTitle">سلسلة التمهيدي</div>
+
+    <div class="books-grid" id="booksGrid"></div>
+  </div>
+
+  <script>
+    (function() {
+      const SERIES_CONFIG = {
+        tamhidi: {
+          title: "التمهيدي",
+          tone: "orange",
+          books: [
+            { id: 1, name: "الكتاب الأول — التمهيدي", note: "الانتقال إلى دروس الكتاب الأول" },
+            { id: 2, name: "الكتاب الثاني — التمهيدي", note: "الانتقال إلى دروس الكتاب الثاني" }
+          ]
+        },
+        naskh: {
+          title: "النسخ",
+          tone: "green",
+          books: [
+            { id: 1, name: "الكتاب 1 — النسخ", note: "الانتقال إلى دروس الكتاب" },
+            { id: 2, name: "الكتاب 2 — النسخ", note: "الانتقال إلى دروس الكتاب" },
+            { id: 3, name: "الكتاب 3 — النسخ", note: "الانتقال إلى دروس الكتاب" },
+            { id: 4, name: "الكتاب 4 — النسخ", note: "الانتقال إلى دروس الكتاب" },
+            { id: 5, name: "الكتاب 5 — النسخ", note: "الانتقال إلى دروس الكتاب" },
+            { id: 6, name: "الكتاب 6 — النسخ", note: "الانتقال إلى دروس الكتاب" }
+          ]
+        },
+        imla: {
+          title: "الإملاء",
+          tone: "sky",
+          books: Array.from({ length: 8 }, (_, idx) => ({
+            id: idx + 1,
+            name: "الكتاب " + (idx + 1) + " — الإملاء",
+            note: "الانتقال إلى دروس الكتاب"
+          }))
+        },
+        qiraa: {
+          title: "القراءة",
+          tone: "red",
+          books: Array.from({ length: 9 }, (_, idx) => ({
+            id: idx + 1,
+            name: "الكتاب " + (idx + 1) + " — القراءة",
+            note: "الانتقال إلى دروس الكتاب"
+          }))
+        },
+        tabir: {
+          title: "التعبير",
+          tone: "yellow",
+          books: Array.from({ length: 9 }, (_, idx) => ({
+            id: idx + 1,
+            name: "الكتاب " + (idx + 1) + " — التعبير",
+            note: "الانتقال إلى دروس الكتاب"
+          }))
+        },
+        qawaid: {
+          title: "القواعد",
+          tone: "navy",
+          books: Array.from({ length: 9 }, (_, idx) => ({
+            id: idx + 1,
+            name: "الكتاب " + (idx + 1) + " — القواعد",
+            note: "الانتقال إلى دروس الكتاب"
+          }))
+        },
+        balagha: {
+          title: "البلاغة",
+          tone: "gold",
+          books: Array.from({ length: 3 }, (_, idx) => ({
+            id: idx + 1,
+            name: "الكتاب " + (idx + 1) + " — البلاغة",
+            note: "الانتقال إلى دروس الكتاب"
+          }))
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const sKey = SERIES_CONFIG[params.get("series")] ? params.get("series") : "tamhidi";
+      const cfg = SERIES_CONFIG[sKey];
+
+      const box = document.getElementById("seriesBox");
+      box.className = "series-box " + cfg.tone;
+      document.getElementById("topSeriesTitle").textContent = cfg.title;
+      document.getElementById("belowVideoTitle").textContent = "سلسلة " + cfg.title;
+      document.title = "سلسلة " + cfg.title + " — منصة يسطرون التعليمية";
+
+      function renderFilePreview(file, targetEl) {
+        targetEl.innerHTML = "";
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        if ((file.type || "").startsWith("video/")) {
+          const v = document.createElement("video");
+          v.src = url;
+          v.controls = true;
+          v.playsInline = true;
+          targetEl.appendChild(v);
+        } else {
+          const im = document.createElement("img");
+          im.src = url;
+          targetEl.appendChild(im);
+        }
+      }
+
+      document.getElementById("seriesVideoInput").addEventListener("change", function(e) {
+        renderFilePreview(e.target.files && e.target.files[0], document.getElementById("seriesVideoPreview"));
+      });
+      document.getElementById("promoVideoInput").addEventListener("change", function(e) {
+        renderFilePreview(e.target.files && e.target.files[0], document.getElementById("promoVideoPreview"));
+      });
+
+      const booksGrid = document.getElementById("booksGrid");
+      cfg.books.forEach(function(bk) {
+        const card = document.createElement("div");
+        card.className = "book-card";
+        card.innerHTML =
+          '<div class="book-title">' + bk.name + '</div>' +
+          '<div class="book-sub">' + bk.note + '</div>';
+        card.addEventListener("click", function() {
+          window.location.href = "book_lessons.html?series=" + encodeURIComponent(sKey) + "&book=" + encodeURIComponent(bk.id);
+        });
+        booksGrid.appendChild(card);
+      });
+    })();
+  </script>
+
+  <a class="yus-back-bottom-left" href="javascript:void(0)" onclick="if (document.referrer && document.referrer !== window.location.href) { history.back(); } else { window.location.href = '../index.html'; }" aria-label="رجوع"><span>رجوع</span><span class="yus-back-arrow">←</span></a>
+</body>
+</html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجموعة يسطرون التعليمية — صفحة الدروس</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a;
+      direction: rtl;
+    }
+    body {
+      padding: 54px clamp(8px, 2vw, 16px) 44px;
+    }
+
+    
+    .unified-back-btn:hover { filter: brightness(0.95); }
+
+    .lessons-page-shell {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid var(--s-border, #1e293b);
+      border-radius: clamp(18px, 2.5vw, 30px);
+      padding: clamp(12px, 2.2vw, 24px);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    /* الهيدر العلوي: شعار الناشر يميناً + عنوان السلسلة والكتاب وسطاً + شعار يسطرون يساراً */
+    .top-brand-row {
+      display: grid;
+      grid-template-columns: minmax(84px, 125px) minmax(0, 1fr) minmax(84px, 125px);
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .brand-corner-box {
+      border: 2px solid var(--s-border, #1e293b);
+      border-radius: 18px;
+      min-height: 76px;
+      padding: 6px;
+      background: var(--s-soft, #ffffff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--s-badge, #0f172a);
+      overflow: hidden;
+    }
+    .brand-corner-box img, .brand-corner-box video {
+      max-width: 100%;
+      max-height: 62px;
+      object-fit: contain;
+      display: block;
+    }
+    .series-book-banner {
+      border: 2px solid var(--s-border, #1e293b);
+      border-radius: 12px;
+      padding: 10px 18px;
+      background: var(--s-soft, #ffffff);
+      text-align: center;
+      font-size: clamp(16px, 2.1vw, 22px);
+      font-weight: 900;
+      color: var(--s-badge, #0f172a);
+    }
+
+    /* صف الدروس المرقمة مع غلاف الكتاب الأمامي على اليمين */
+    .lessons-top-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(135px, 180px);
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+    .lessons-pills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+    .lesson-num-btn {
+      min-width: 68px;
+      padding: 10px 10px;
+      border: 2px solid var(--s-border, #1e293b);
+      border-radius: 16px;
+      background: var(--s-soft, #ffffff);
+      color: #0f172a;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: clamp(12px, 1.4vw, 13px);
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .lesson-num-btn:hover { transform: translateY(-1px); }
+    .lesson-num-btn.active {
+      background: var(--s-accent, #0284c7);
+      border-color: var(--s-accent, #0284c7);
+      color: #ffffff;
+    }
+    .front-cover-mini {
+      border: 2px solid var(--s-border, #1e293b);
+      border-radius: 22px;
+      min-height: 136px;
+      padding: 10px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--s-badge, #0f172a);
+      overflow: hidden;
+    }
+    .front-cover-mini img {
+      max-width: 100%;
+      max-height: 130px;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* شريط عنوان الدرس النشط وعنوان الكتاب */
+    .active-lesson-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(130px, 185px);
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .book-sub-pill {
+      border: 2px solid var(--s-border, #1e293b);
+      border-radius: 999px;
+      padding: 8px 18px;
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(13px, 1.6vw, 16px);
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .lesson-current-pill {
+      border: 2px solid var(--s-border, #1e293b);
+      border-radius: 999px;
+      padding: 8px 16px;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(13px, 1.6vw, 15px);
+      background: var(--s-soft, #ffffff);
+      color: var(--s-badge, #0f172a);
+    }
+
+    /* شبكة المحتوى: صف أول (نص الدرس يسار + صورة الدرس يمين) وصف ثانٍ (أجوبة تفاعلية يسار + أسئلة الدرس يمين) */
+    .two-col-section {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+      align-items: stretch;
+    }
+
+    /* نص الدرس وصورة الدرس: بدون إطار ثقيل حسب ما يُحمّل */
+    .frameless-lesson-col {
+      min-height: 210px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+    }
+    .frameless-caption {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--s-badge, #475569);
+      margin-bottom: 8px;
+    }
+    .frameless-body {
+      width: 100%;
+      font-size: clamp(14px, 1.65vw, 16px);
+      font-weight: 700;
+      line-height: 1.75;
+      color: #0f172a;
+    }
+    .frameless-body img {
+      max-width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* أسئلة الدرس والأجوبة التفاعلية */
+    .qa-box-card {
+      border: 2px solid var(--s-border, #1e293b);
+      border-radius: 24px;
+      padding: 16px;
+      background: #ffffff;
+      min-height: 230px;
+      min-width: 0;
+    }
+    .qa-box-title {
+      font-size: 16px;
+      font-weight: 900;
+      text-align: center;
+      color: var(--s-badge, #0f172a);
+      margin-bottom: 12px;
+    }
+    .question-item-row {
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--s-soft, #f8fafc);
+      border: 1px solid #cbd5e1;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .interactive-q-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #fcfcfd;
+    }
+    .interactive-q-prompt {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .options-3-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      gap: 6px;
+    }
+    .opt-choice-btn {
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .opt-choice-btn.selected-correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .opt-choice-btn.selected-wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+    .opt-feedback {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0369a1;
+      min-height: 16px;
+    }
+
+    /* المربع الخامس (الأجوبة التفاعلية) بعرض كامل */
+    .single-box-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .bottom-optional-ad {
+      border: 2px solid var(--s-border, #1e293b);
+      border-radius: 999px;
+      padding: 12px 24px;
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(13px, 1.6vw, 15px);
+      background: var(--s-soft, #ffffff);
+      color: #0f172a;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 820px) {
+      .lessons-top-strip, .active-lesson-bar, .two-col-section {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 560px) {
+      .lessons-page-shell { padding: 10px 8px 18px; border-width: 2px; border-radius: 18px; }
+      .top-brand-row { grid-template-columns: 72px minmax(0, 1fr) 72px; }
+      .bottom-optional-ad { border-radius: 18px; }
+    }
+  
+    /* زر الرجوع الموحد والثابت: أسود + سهم أبيض + كلمة رجوع فوقه في الزاوية السفلية اليسرى */
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+  </style>
+  <link rel="stylesheet" href="../assets/css/yusatirun_video_clean.css" />
+</head>
+<body>
+  
+
+  <div class="lessons-page-shell" id="lessonThemeRoot">
+    <!-- الهيدر العلوي -->
+    <header class="top-brand-row">
+      <div class="brand-corner-box" id="publisherLogoBox">شعار الناشر</div>
+      <div class="series-book-banner" id="seriesBookHeaderTitle">سلسلة الإملاء الكتاب الأول</div>
+      <div class="brand-corner-box" id="yusatirunLogoBox">شعار يسطرون</div>
+    </header>
+
+    <!-- أزرار الدروس المرقمة + غلاف الكتاب الأمامي على اليمين -->
+    <section class="lessons-top-strip">
+      <div class="lessons-pills-grid" id="lessonsButtonsList"></div>
+      <div class="front-cover-mini" id="lessonFrontCoverBox">غلاف الكتاب الأمامي</div>
+    </section>
+
+    <!-- عنوان الكتاب + الدرس النشط -->
+    <div class="active-lesson-bar">
+      <div class="book-sub-pill" id="bookNamePill">عنوان الكتاب</div>
+      <div class="lesson-current-pill" id="activeLessonPill">الدرس الأول</div>
+    </div>
+
+    <!-- المربع ١: صورة الدرس + المربع ٢: نص الدرس -->
+    <section class="two-col-section" id="lessonMediaRow" hidden>
+      <div class="frameless-lesson-col" id="lessonImageCard" hidden>
+        <div class="frameless-caption">١. صورة الدرس</div>
+        <div class="frameless-body" id="lessonImageContent"></div>
+      </div>
+
+      <div class="frameless-lesson-col" id="lessonTextCard" hidden>
+        <div class="frameless-caption">٢. نص الدرس</div>
+        <div class="frameless-body" id="lessonTextContent"></div>
+      </div>
+    </section>
+
+    <!-- المربع ٣: أسئلة الدرس + المربع ٤: فيديو الدرس -->
+    <section class="two-col-section" id="lessonQuestionsRow" hidden>
+      <div class="qa-box-card" id="lessonQuestionsCard" hidden>
+        <div class="qa-box-title">٣. أسئلة الدرس</div>
+        <div id="lessonQuestionsArea"></div>
+      </div>
+
+      <div class="qa-box-card" id="lessonVideoCard" hidden>
+        <div class="qa-box-title">٤. فيديو الدرس</div>
+        <div id="lessonVideoContent"></div>
+      </div>
+    </section>
+
+    <!-- المربع ٥: الأجوبة التفاعلية -->
+    <section class="single-box-row" id="lessonAnswersRow" hidden>
+      <div class="qa-box-card" id="lessonAnswersCard" hidden>
+        <div class="qa-box-title">٥. الأجوبة التفاعلية</div>
+        <div id="interactiveAnswersArea"></div>
+      </div>
+    </section>
+
+    <!-- شريط سفلي اختياري: لا يظهر إن لم يُضف له محتوى -->
+    <footer class="bottom-optional-ad" id="lessonBottomAdBox" hidden></footer>
+  </div>
+
+  <script src="../assets/js/yusatirun_book_bridge.js?v=20261226b"></script>
+  <script>
+    (function () {
+      const seriesThemes = {
+        tamhidi: { name: "التمهيدي", accent: "#ea580c", soft: "#fff7ed", border: "#f97316", badgeText: "#9a3412" },
+        naskh:   { name: "النسخ",    accent: "#15803d", soft: "#f0fdf4", border: "#16a34a", badgeText: "#166534" },
+        imla:    { name: "الإملاء",  accent: "#0284c7", soft: "#f0f9ff", border: "#0ea5e9", badgeText: "#0369a1" },
+        qiraa:   { name: "القراءة",  accent: "#dc2626", soft: "#fef2f2", border: "#ef4444", badgeText: "#991b1b" },
+        tabir:   { name: "التعبير",  accent: "#ca8a04", soft: "#fefce8", border: "#eab308", badgeText: "#854d0e" },
+        qawaid:  { name: "القواعد",  accent: "#1e3a8a", soft: "#eff6ff", border: "#1e40af", badgeText: "#1e3a8a" },
+        balagha: { name: "البلاغة",  accent: "#b45309", soft: "#fffbeb", border: "#d97706", badgeText: "#92400e" },
+        adilla:  { name: "الأدلة",   accent: "#475569", soft: "#f1f5f9", border: "#64748b", badgeText: "#334155" }
+      };
+      const ordBooks = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع"];
+      const arDigits = ["١","٢","٣","٤","٥","٦","٧","٨","٩","١٠","١١","١٢","١٣","١٤","١٥","١٦","١٧","١٨","١٩","٢٠","٢١","٢٢","٢٣","٢٤","٢٥","٢٦","٢٧","٢٨","٢٩","٣٠"];
+
+      const params = new URLSearchParams(window.location.search);
+      const series = (params.get("series") || "tamhidi").toLowerCase();
+      const bookNum = parseInt(params.get("book") || "1", 10) || 1;
+      const requestedLesson = parseInt(params.get("lesson") || "1", 10) || 1;
+      const th = seriesThemes[series] || seriesThemes.tamhidi;
+      const bookOrd = ordBooks[bookNum - 1] || String(bookNum);
+
+      const root = document.getElementById("lessonThemeRoot");
+      root.style.setProperty("--s-accent", th.accent);
+      root.style.setProperty("--s-soft", th.soft);
+      root.style.setProperty("--s-border", th.border);
+      root.style.setProperty("--s-badge", th.badgeText);
+
+      document.title = `مجموعة يسطرون التعليمية — سلسلة ${th.name} الكتاب ${bookOrd}`;
+      document.getElementById("seriesBookHeaderTitle").textContent = `سلسلة ${th.name} الكتاب ${bookOrd}`;
+      document.getElementById("bookNamePill").textContent = `الكتاب ${bookOrd} — ${th.name}`;
+
+      const B = window.YusatirunBookBridge;
+      if (!B) return;
+
+      function setBoxHidden(el, hide) {
+        if (!el) return;
+        el.hidden = !!hide;
+        el.style.display = hide ? "none" : "";
+      }
+
+      function renderMediaInto(content, rec) {
+        if (!content) return false;
+        content.innerHTML = "";
+        if (!rec) return false;
+        try {
+          const ok = !!B.renderMedia(content, rec, true);
+          if (!ok) content.innerHTML = "";
+          return ok;
+        } catch (_) {
+          content.innerHTML = "";
+          return false;
+        }
+      }
+
+      // ١. صورة الدرس (تظهر فقط عند وجود محتوى)
+      function renderImageBox(les) {
+        const ok = renderMediaInto(document.getElementById("lessonImageContent"), les.imageRec);
+        setBoxHidden(document.getElementById("lessonImageCard"), !ok);
+        return ok;
+      }
+
+      // ٢. نص الدرس (صورة نص أو نص مكتوب — وتظهر فقط عند وجود محتوى)
+      function renderTextBox(les) {
+        const content = document.getElementById("lessonTextContent");
+        let ok = renderMediaInto(content, les.textRec);
+        if (!ok && content) {
+          const txt = String(les.text || "").trim();
+          if (txt) { content.textContent = txt; ok = true; }
+        }
+        setBoxHidden(document.getElementById("lessonTextCard"), !ok);
+        return ok;
+      }
+
+      // ٣. أسئلة الدرس (صورة أو نص — وتظهر فقط عند وجود محتوى)
+      function renderQuestionsBox(les) {
+        const content = document.getElementById("lessonQuestionsArea");
+        let ok = renderMediaInto(content, les.questionRec);
+        if (!ok && content) {
+          content.innerHTML = "";
+          const fromLegacy = (les.questionTexts || []).filter((t) => String(t || "").trim());
+          const list = (fromLegacy.length ? fromLegacy : (les.questions || []).map((q) => q && q.text))
+            .filter((t) => String(t || "").trim()).slice(0, 20);
+          list.forEach((qText, idx) => {
+            const row = document.createElement("div");
+            row.className = "question-item-row";
+            row.textContent = `${arDigits[idx] || (idx + 1)}. ${String(qText).trim()}`;
+            content.appendChild(row);
+          });
+          ok = list.length > 0;
+        }
+        setBoxHidden(document.getElementById("lessonQuestionsCard"), !ok);
+        return ok;
+      }
+
+      // ٤. فيديو الدرس (يظهر فقط عند رفعه)
+      function renderVideoBox(les) {
+        const ok = renderMediaInto(document.getElementById("lessonVideoContent"), les.videoRec);
+        setBoxHidden(document.getElementById("lessonVideoCard"), !ok);
+        return ok;
+      }
+
+      // ٥. الأجوبة التفاعلية (تظهر فقط عند وجود أسئلة بخيارات)
+      function renderAnswersBox(les) {
+        const content = document.getElementById("interactiveAnswersArea");
+        if (!content) return false;
+        content.innerHTML = "";
+        let cards = 0;
+        const list = (les.questions || []).slice(0, 20);
+        list.forEach((qObj, qIdx) => {
+          const opts = (Array.isArray(qObj.options) ? qObj.options : []).slice(0, 4).map((o) => String(o == null ? "" : o));
+          if (!opts.length) return;
+          cards++;
+          const card = document.createElement("div");
+          card.className = "interactive-q-card";
+          const prompt = document.createElement("div");
+          prompt.className = "interactive-q-prompt";
+          prompt.textContent = `أجب عن السؤال ${arDigits[qIdx] || (qIdx + 1)}:`;
+          card.appendChild(prompt);
+          const optsRow = document.createElement("div");
+          optsRow.className = "options-3-row";
+          const fb = document.createElement("div");
+          fb.className = "opt-feedback";
+          opts.forEach((optLabel, oIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-choice-btn";
+            btn.textContent = optLabel;
+            btn.onclick = () => {
+              optsRow.querySelectorAll(".opt-choice-btn").forEach((b) => b.classList.remove("selected-correct", "selected-wrong"));
+              if (oIdx === Number(qObj.correctIndex || 0)) {
+                btn.classList.add("selected-correct");
+                fb.style.color = "#15803d";
+                fb.textContent = "إجابة صحيحة وموفقة";
+              } else {
+                btn.classList.add("selected-wrong");
+                fb.style.color = "#b91c1c";
+                fb.textContent = "جرّب خياراً آخر";
+              }
+            };
+            optsRow.appendChild(btn);
+          });
+          card.appendChild(optsRow);
+          card.appendChild(fb);
+          content.appendChild(card);
+        });
+        setBoxHidden(document.getElementById("lessonAnswersCard"), cards === 0);
+        return cards > 0;
+      }
+
+      function renderLessonAt(list, idx) {
+        const safeIdx = Math.min(Math.max(idx, 0), list.length - 1);
+        const les = list[safeIdx];
+        if (!les) return;
+        const num = les.number;
+        const label = les.title || ("الدرس " + num);
+
+        document.querySelectorAll(".lesson-num-btn").forEach((b, i) => b.classList.toggle("active", i === safeIdx));
+        document.getElementById("activeLessonPill").textContent = label;
+
+        const imgOk = renderImageBox(les);
+        const txtOk = renderTextBox(les);
+        const qOk = renderQuestionsBox(les);
+        const vidOk = renderVideoBox(les);
+        const ansOk = renderAnswersBox(les);
+
+        // إخفاء أي صف لا يحتوي مربعاً ظاهراً (لا إطار ولا مساحة فارغة)
+        setBoxHidden(document.getElementById("lessonMediaRow"), !(imgOk || txtOk));
+        setBoxHidden(document.getElementById("lessonQuestionsRow"), !(qOk || vidOk));
+        setBoxHidden(document.getElementById("lessonAnswersRow"), !ansOk);
+      }
+
+      B.load(series, bookNum).then((data) => {
+        B.renderMedia(document.getElementById("publisherLogoBox"), data.pubLogo);
+        B.renderMedia(document.getElementById("yusatirunLogoBox"), data.seriesLogo);
+        B.renderMedia(document.getElementById("lessonFrontCoverBox"), data.frontCover);
+
+        let customTitle = "";
+        try { customTitle = (localStorage.getItem("yusatirun_book_meta_" + series + "_" + bookNum) || ""); } catch (e) {}
+        try { customTitle = (JSON.parse(customTitle || "{}").title || "").trim(); } catch (e) { customTitle = ""; }
+        if (customTitle) {
+          document.getElementById("seriesBookHeaderTitle").textContent = customTitle;
+          document.title = customTitle;
+        } else if (data.bookTitle && data.bookTitle.text) {
+          document.getElementById("seriesBookHeaderTitle").textContent = data.bookTitle.text;
+          document.title = data.bookTitle.text;
+        }
+
+        const lessons = (Array.isArray(data.lessons) ? data.lessons : []).slice(0, 30);
+        const container = document.getElementById("lessonsButtonsList");
+        container.innerHTML = "";
+        if (!lessons.length) {
+          container.innerHTML = '<div style="font-size:13px;font-weight:800;color:#64748b;">تعذّر تحميل قائمة الدروس.</div>';
+          return;
+        }
+        lessons.forEach((les, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "lesson-num-btn";
+          b.textContent = les.title || ("الدرس " + arDigits[les.number - 1] + " / " + les.number);
+          b.onclick = () => renderLessonAt(lessons, idx);
+          container.appendChild(b);
+        });
+        const initialIdx = Math.min(Math.max(requestedLesson - 1, 0), lessons.length - 1);
+        renderLessonAt(lessons, initialIdx);
+
+        // إعلان سفلي اختياري للدرس فقط (لا يظهر إن لم يوجد)
+        const footerRec = data.map["lesson_" + series + "_" + bookNum + "_footer"] || data.map["lesson_bottom_ad"];
+        const botBox = document.getElementById("lessonBottomAdBox");
+        if (footerRec && B.renderMedia(botBox, footerRec)) setBoxHidden(botBox, false);
+        else setBoxHidden(botBox, true);
+      });
+    })();
+  </script>
+
+  <a class="yus-back-bottom-left" href="javascript:void(0)" onclick="if (document.referrer && document.referrer !== window.location.href) { history.back(); } else { window.location.href = '../index.html'; }" aria-label="رجوع"><span>رجوع</span><span class="yus-back-arrow">←</span></a>
+
+<script id="yusUniversalExitBackLock">
+(function () {
+  if (window.__yusUniversalExitBackLocked) return;
+  window.__yusUniversalExitBackLocked = true;
+
+  var STACK_KEY = "yusatirun_platform_exit_trail_v2";
+  var here = window.location.pathname + window.location.search;
+
+  try {
+    var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+    if (!Array.isArray(trail)) trail = [];
+    if (trail[trail.length - 1] !== here) {
+      trail.push(here);
+      sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+    }
+  } catch (e) {}
+
+  function goStepBackOrExit(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+    }
+    try {
+      var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+      if (Array.isArray(trail)) {
+        while (trail.length > 0 && trail[trail.length - 1] === here) {
+          trail.pop();
+        }
+        var prev = trail.pop();
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+        if (prev && prev !== here && prev.indexOf("/index.html") === -1 && !prev.endsWith("/")) {
+          window.location.href = prev;
+          return;
+        }
+      }
+    } catch (e) {}
+    window.location.href = "../index.html";
+  }
+
+  function attachBackListeners() {
+    var candidates = document.querySelectorAll(".yus-back-bottom-left, [aria-label='رجوع'], a, button");
+    candidates.forEach(function (el) {
+      var txt = (el.textContent || "").trim();
+      var aria = (el.getAttribute("aria-label") || "").trim();
+      var isBack = el.classList.contains("yus-back-bottom-left") || aria === "رجوع" || txt === "رجوع" || txt.indexOf("← رجوع") !== -1 || txt.indexOf("رجوع") === 0;
+      if (!isBack) return;
+      if (el.tagName === "A") el.setAttribute("href", "../index.html");
+      el.addEventListener("click", goStepBackOrExit, true);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBackListeners);
+  } else {
+    attachBackListeners();
+  }
+  setTimeout(attachBackListeners, 300);
+})();
+</script>
+
+
+<style id="yusPureWhiteLogosEverywhere">
+  #pubLogo, #pubSlot, #ctrlPubLogoBox,
+  #seriesLogo, #brandSlot, #ctrlSeriesLogoBox,
+  #persistentSeriesLogoBox,
+  .logo-box, .logo-slot, .pure-series-logo, .badge-only-box,
+  img[id*="logo" i], img[id*="Logo" i], img[class*="logo" i], img[class*="Logo" i] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+  }
+  #pubLogo img, #pubSlot img, #ctrlPubLogoBox img,
+  #seriesLogo img, #brandSlot img, #ctrlSeriesLogoBox img,
+  #persistentSeriesLogoBox img,
+  .logo-box img, .logo-slot img, .pure-series-logo img, .badge-only-box img {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    border-radius: inherit !important;
+  }
+</style>
+
+  <script src="../assets/js/yusatirun_video_clean.js"></script>
+</body>
+</html>

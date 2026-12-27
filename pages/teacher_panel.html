@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحة الأستاذ — مجموعة يسطرون التعليمية</title>
+  <script src="../js/yusatirun_schools_store.js"></script>
+  <script src="../js/yusatirun_role_router.js?v=20261227a"></script>
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --card: #ffffff;
+      --ink: #1e242b;
+      --muted: #5c6672;
+      --accent: #b85d19;
+      --accent-dark: #8e440e;
+      --accent-soft: #fdf4eb;
+      --border: #e3dcd2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Tajawal", "Cairo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .platform-header {
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-badge {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .header-center { text-align: center; flex: 1; }
+    .header-center h1 { margin: 0; font-size: 20px; }
+    .header-center .sub { font-size: 14px; color: var(--accent-dark); font-weight: 700; margin-top: 2px; }
+    .container { max-width: 1340px; margin: 20px auto; padding: 0 16px 48px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .back-link { color: var(--accent-dark); font-weight: 700; text-decoration: none; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    h2, h3 { margin: 0 0 10px; font-size: 17px; color: var(--accent-dark); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    input, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cfc6ba;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 66px; resize: vertical; }
+    button.btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn:hover { background: var(--accent-dark); }
+    button.btn-outline {
+      background: #fff;
+      color: var(--accent-dark);
+      border: 1px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn-outline:hover { background: var(--accent-soft); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: right; vertical-align: top; white-space: nowrap; }
+    th { background: #f8f5f0; font-weight: 700; }
+    .status-msg { font-size: 13px; font-weight: 700; color: var(--accent-dark); }
+  </style>
+  <link rel="stylesheet" href="../assets/css/yusatirun_video_clean.css" />
+</head>
+<body>
+  <header class="platform-header">
+    <div class="brand-badge">شعار الناشر (يمين)</div>
+    <div class="header-center">
+      <h1 id="teacherTopTitle">الأستاذ: —</h1>
+      <div class="sub" id="teacherTopSub">صفحة الأستاذ — مجموعة يسطرون التعليمية</div>
+    </div>
+    <div class="brand-badge">شعار يسطرون (يسار)</div>
+  </header>
+
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="second_hub.html">← العودة إلى الصفحة الثانية</a>
+      <span class="muted" id="teacherMetaInfo"></span>
+    </div>
+
+    <!-- 1. سجل الطلاب -->
+    <div class="card">
+      <h3>1. سجل الطلاب (تحميل القالب الفارغ، تعبئته ورفعه + إضافة فردية)</h3>
+      <p class="muted">
+        حمّل القالب الفارغ بضغطة زر، عبّئه على جهازك (الرقم التسلسلي، اسم الطالب، الاسم الثلاثي، صف الطالب، رقم الجوال، العنوان، ثم المواد: نسخ، إملاء، قراءة، تعبير، قواعد، بلاغة)، ثم ارفعه هنا — كما يمكنك إضافة طالب أو اثنين أو ثلاثة يدوياً.
+      </p>
+
+      <div class="toolbar">
+        <div style="min-width:190px;"><label style="margin-bottom:2px;">الصف المسمّى للقالب</label><input type="text" id="tplGradeInput" placeholder="مثال: الرابع الابتدائي" style="padding:6px 9px;font-size:13px;" /></div>
+        <button type="button" class="btn-outline" onclick="downloadStudentsTemplate()">⬇ تحميل قالب سجل الطلاب (Excel/CSV)</button>
+        <label class="btn" style="margin:0;cursor:pointer;">
+          ⬆ رفع جدول الطلاب بعد تعبئته
+          <input type="file" id="studentsFileInput" accept=".csv,.txt,.xlsx,.xls" style="display:none;" onchange="handleStudentsFileUpload(event)" />
+        </label>
+        <span id="studentsUploadStatus" class="status-msg"></span>
+      </div>
+
+      <form onsubmit="handleAddStudent(event)">
+        <div class="form-row">
+          <div><label>اسم الطالب *</label><input type="text" id="stName" required placeholder="مثال: سيف" /></div>
+          <div><label>الاسم الثلاثي</label><input type="text" id="stFullName" placeholder="الاسم الثلاثي للطالب" /></div>
+          <div><label>صف الطالب</label><input type="text" id="stGrade" placeholder="مثال: الرابع الابتدائي" /></div>
+          <div><label>رقم الجوال (إن وجد)</label><input type="text" id="stPhone" placeholder="05xxxxxxxx" /></div>
+          <div><label>العنوان (إن وجد)</label><input type="text" id="stAddress" placeholder="الحي / المدينة" /></div>
+        </div>
+        <div class="form-row">
+          <div><label>نسخ</label><input type="text" id="st_naskh" placeholder="تقييم / ملاحظة" /></div>
+          <div><label>إملاء</label><input type="text" id="st_imla" placeholder="تقييم / ملاحظة" /></div>
+          <div><label>قراءة</label><input type="text" id="st_qiraa" placeholder="تقييم / ملاحظة" /></div>
+          <div><label>تعبير</label><input type="text" id="st_tabir" placeholder="تقييم / ملاحظة" /></div>
+          <div><label>قواعد</label><input type="text" id="st_qawaid" placeholder="تقييم / ملاحظة" /></div>
+          <div><label>بلاغة</label><input type="text" id="st_balagha" placeholder="تقييم / ملاحظة" /></div>
+        </div>
+        <button type="submit" class="btn">إضافة طالب إلى السجل</button>
+      </form>
+
+      <div class="table-scroll" id="teacherStudentsWrap"></div>
+    </div>
+
+    <div id="teacherBulkStudentMount"></div>
+
+    <!-- 4. سجل المكافآت -->
+    <div class="card">
+      <h3>4. سجل المكافآت + ملاحظات الأستاذ (تحميل القالب الفارغ، تعبئته ورفعه + إضافة فردية)</h3>
+      <p class="muted">
+        حمّل قالب المكافآت الفارغ وعبّئه ثم ارفعه لتظهر المكافآت في صفحتك، أو أضف مكافأة لطالب واحد أو اثنين يدوياً.
+      </p>
+
+      <div class="toolbar">
+        <button type="button" class="btn-outline" onclick="downloadRewardsTemplate()">⬇ تحميل قالب سجل المكافآت (Excel/CSV)</button>
+        <label class="btn" style="margin:0;cursor:pointer;">
+          ⬆ رفع جدول المكافآت بعد تعبئته
+          <input type="file" id="rewardsFileInput" accept=".csv,.txt,.xlsx,.xls" style="display:none;" onchange="handleRewardsFileUpload(event)" />
+        </label>
+        <span id="rewardsUploadStatus" class="status-msg"></span>
+      </div>
+
+      <form onsubmit="handleAddReward(event)">
+        <div class="form-row">
+          <div><label>اسم الطالب *</label><input type="text" id="rwStudent" required /></div>
+          <div><label>الاسم الثلاثي</label><input type="text" id="rwFullName" /></div>
+          <div><label>صف الطالب</label><input type="text" id="rwGrade" /></div>
+          <div><label>المادة / السلسلة</label><input type="text" id="rwSubject" placeholder="نسخ / إملاء / قراءة / تعبير / قواعد / بلاغة" /></div>
+          <div><label>المكافأة *</label><input type="text" id="rwReward" required placeholder="مثال: شهادة تميز / نجمة" /></div>
+          <div><label>التاريخ</label><input type="date" id="rwDate" /></div>
+        </div>
+        <div>
+          <label>ملاحظات الأستاذ</label>
+          <textarea id="rwNote" placeholder="اكتب تفاصيل المكافأة وملاحظة الأستاذ..."></textarea>
+        </div>
+        <br />
+        <button type="submit" class="btn">حفظ المكافأة والملاحظة</button>
+      </form>
+
+      <div class="table-scroll" id="teacherRewardsWrap"></div>
+    </div>
+
+    <!-- 2. سجل العلامات -->
+    <div class="card">
+      <h3>2. سجل العلامات + ملاحظات الأستاذ</h3>
+      <form onsubmit="handleAddMark(event)">
+        <div class="form-row">
+          <div><label>اسم الطالب *</label><input type="text" id="mkStudent" required /></div>
+          <div><label>الصف</label><input type="text" id="mkGrade" /></div>
+          <div><label>تاريخ الاختبار</label><input type="date" id="mkDate" /></div>
+          <div><label>العلامة *</label><input type="text" id="mkScore" required placeholder="مثال: 19/20" /></div>
+        </div>
+        <div><label>ملاحظات يسجلها الأستاذ</label><textarea id="mkNote" placeholder="اكتب ملاحظتك حول أداء الطالب..."></textarea></div>
+        <br />
+        <button type="submit" class="btn">حفظ العلامة والملاحظة</button>
+      </form>
+      <div class="table-scroll" id="teacherMarksWrap"></div>
+    </div>
+
+    <!-- 3. الغياب + 5. البرنامج الأسبوعي -->
+    <div class="grid-2">
+      <div class="card">
+        <h3>3. سجل الغياب + ملاحظات الأستاذ</h3>
+        <form onsubmit="handleAddAbsence(event)">
+          <div class="form-row">
+            <div><label>اسم الطالب *</label><input type="text" id="abStudent" required /></div>
+            <div><label>الصف</label><input type="text" id="abGrade" /></div>
+            <div><label>تاريخ الغياب</label><input type="date" id="abDate" /></div>
+          </div>
+          <div><label>سبب الغياب / ملاحظات يسجلها الأستاذ</label><textarea id="abNote" placeholder="اكتب سبب الغياب وملاحظة الأستاذ..."></textarea></div>
+          <br />
+          <button type="submit" class="btn">حفظ الغياب والملاحظة</button>
+        </form>
+        <div class="table-scroll" id="teacherAbsencesWrap"></div>
+      </div>
+
+      <div class="card">
+        <h3>5. البرنامج الأسبوعي الخاص بالأستاذ</h3>
+        <p class="muted">الحصص المسندة إليك تلقائياً من جدول المدرسة الأسبوعي.</p>
+        <div class="table-scroll" id="teacherScheduleWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const Store = window.YusatirunSchoolsStore;
+    let currentTeacher = null;
+
+    const STUDENT_HEADERS = [
+      "الرقم التسلسلي",
+      "اسم الطالب",
+      "الاسم الثلاثي",
+      "صف الطالب",
+      "رقم الجوال",
+      "العنوان",
+      "نسخ",
+      "إملاء",
+      "قراءة",
+      "تعبير",
+      "قواعد",
+      "بلاغة"
+    ];
+
+    const REWARD_HEADERS = [
+      "الرقم التسلسلي",
+      "اسم الطالب",
+      "الاسم الثلاثي",
+      "صف الطالب",
+      "التاريخ",
+      "المادة",
+      "المكافأة",
+      "ملاحظات الأستاذ"
+    ];
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function csvCell(v) {
+      const s = String(v ?? "");
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function getTeacherHeaderMeta() {
+      const t = currentTeacher || {};
+      const data = Store.loadData();
+      const school = (data.schools || []).find(s => s.id === t.schoolId) || {};
+      const myStudents = (data.students || []).filter(s => s.teacherId === t.id);
+      const typedGrade = (document.getElementById("tplGradeInput")?.value || "").trim()
+        || (document.getElementById("stGrade")?.value || "").trim()
+        || (myStudents.find(s => s.grade)?.grade || "");
+      return {
+        teacherName: t.name || "",
+        phone: t.phone || "",
+        address: t.address || "",
+        grade: typedGrade,
+        schoolName: school.schoolName || ""
+      };
+    }
+
+    function downloadCsv(filename, hiddenLogoLabel, headers, sampleRows) {
+      const meta = getTeacherHeaderMeta();
+      const whiteBannerRows = [
+        ["#FFFFFF", hiddenLogoLabel, "شعار الناشر (يمين)", "شعار يسطرون (يسار)"],
+        ["#FFFFFF", "بيان جدول طلاب الأستاذ", "", ""],
+        ["الأستاذ:", meta.teacherName, "الجوال:", meta.phone],
+        ["العنوان:", meta.address, "الصف:", meta.grade],
+        ["المدرسة:", meta.schoolName, "", ""],
+        ["", "", "", ""]
+      ];
+      const lines = [
+        ...whiteBannerRows.map(r => r.map(csvCell).join(",")),
+        headers.map(csvCell).join(","),
+        ...sampleRows.map(r => r.map(csvCell).join(","))
+      ];
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadStudentsTemplate() {
+      const meta = getTeacherHeaderMeta();
+      const gradeVal = meta.grade || "";
+      downloadCsv("قالب_سجل_الطلاب_يسطرون.csv", "مجموعة يسطرون التعليمية", STUDENT_HEADERS, [
+        ["1", "", "", gradeVal, "", "", "", "", "", "", "", ""],
+        ["2", "", "", gradeVal, "", "", "", "", "", "", "", ""],
+        ["3", "", "", gradeVal, "", "", "", "", "", "", "", ""]
+      ]);
+      document.getElementById("studentsUploadStatus").textContent = "تم تحميل قالب الطلاب متضمناً بياناتك والمدرسة والصف.";
+    }
+
+    function downloadRewardsTemplate() {
+      const meta = getTeacherHeaderMeta();
+      const gradeVal = meta.grade || "";
+      downloadCsv("قالب_سجل_المكافآت_يسطرون.csv", "مجموعة يسطرون التعليمية", REWARD_HEADERS, [
+        ["1", "", "", gradeVal, "", "", "", ""],
+        ["2", "", "", gradeVal, "", "", "", ""],
+        ["3", "", "", gradeVal, "", "", "", ""]
+      ]);
+      document.getElementById("rewardsUploadStatus").textContent = "تم تحميل قالب المكافآت متضمناً بياناتك والمدرسة والصف.";
+    }
+
+    function parseCsvRows(text) {
+      const clean = text.replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let cur = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cur += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === "," || ch === ";") {
+            row.push(cur.trim());
+            cur = "";
+          } else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && next === "\n") i++;
+            row.push(cur.trim());
+            if (row.some(c => c !== "")) rows.push(row);
+            row = [];
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+      }
+      if (cur.length || row.length) {
+        row.push(cur.trim());
+        if (row.some(c => c !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function handleStudentsFileUpload(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file || !currentTeacher) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const rows = parseCsvRows(String(e.target.result || ""));
+        if (!rows.length) return;
+
+        let startIdx = 0;
+        for (let k = 0; k < Math.min(rows.length, 12); k++) {
+          const joined = rows[k].join(" ");
+          if (joined.includes("اسم الطالب") || joined.includes("الرقم التسلسلي")) {
+            startIdx = k + 1;
+            break;
+          }
+        }
+
+        let addedCount = 0;
+        for (let i = startIdx; i < rows.length; i++) {
+          const r = rows[i];
+          const serial = r[0] || String(addedCount + 1);
+          const studentName = r[1] || "";
+          const fullName = r[2] || "";
+          const grade = r[3] || "";
+          const phone = r[4] || "";
+          const address = r[5] || "";
+          const subjects = {
+            naskh: r[6] || "",
+            imla: r[7] || "",
+            qiraa: r[8] || "",
+            tabir: r[9] || "",
+            qawaid: r[10] || "",
+            balagha: r[11] || ""
+          };
+          const displayName = studentName || fullName;
+          if (!displayName) continue;
+
+          const st = Store.addStudent(currentTeacher.schoolId, currentTeacher.id, {
+            name: displayName,
+            grade: grade,
+            notes: address || ""
+          });
+
+          const data = Store.loadData();
+          const target = data.students.find(x => x.id === st.id);
+          if (target) {
+            target.serial = serial;
+            target.fullName = fullName || displayName;
+            target.phone = phone;
+            target.address = address;
+            target.subjects = subjects;
+            Store.saveData(data);
+          }
+          addedCount++;
+        }
+
+        document.getElementById("studentsUploadStatus").textContent = `تم رفع ${addedCount} طالب/طالبة بنجاح.`;
+        ev.target.value = "";
+        renderTeacherPage();
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function handleRewardsFileUpload(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file || !currentTeacher) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const rows = parseCsvRows(String(e.target.result || ""));
+        if (!rows.length) return;
+
+        let startIdx = 0;
+        for (let k = 0; k < Math.min(rows.length, 12); k++) {
+          const joined = rows[k].join(" ");
+          if (joined.includes("اسم الطالب") || joined.includes("المكافأة")) {
+            startIdx = k + 1;
+            break;
+          }
+        }
+
+        let addedCount = 0;
+        for (let i = startIdx; i < rows.length; i++) {
+          const r = rows[i];
+          const serial = r[0] || String(addedCount + 1);
+          const studentName = r[1] || r[2] || "";
+          const fullName = r[2] || studentName;
+          const grade = r[3] || "";
+          const dateVal = r[4] || new Date().toISOString().slice(0, 10);
+          const subject = r[5] || "";
+          const reward = r[6] || "";
+          const note = r[7] || "";
+          if (!studentName && !reward) continue;
+
+          const combinedNote = [
+            reward ? `المكافأة: ${reward}` : "",
+            note
+          ].filter(Boolean).join(" — ");
+
+          const rw = Store.addReward(currentTeacher.schoolId, currentTeacher.id, {
+            studentName: studentName || fullName,
+            grade: grade,
+            rewardDate: dateVal,
+            teacherNote: combinedNote
+          });
+
+          const data = Store.loadData();
+          const target = data.rewards.find(x => x.id === rw.id);
+          if (target) {
+            target.serial = serial;
+            target.fullName = fullName;
+            target.subject = subject;
+            target.rewardTitle = reward;
+            Store.saveData(data);
+          }
+          addedCount++;
+        }
+
+        document.getElementById("rewardsUploadStatus").textContent = `تم رفع ${addedCount} سجل مكافأة بنجاح.`;
+        ev.target.value = "";
+        renderTeacherPage();
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function ensureTeacher() {
+      const data = Store.loadData();
+      const sess = Store.getSession() || {};
+      let teacher = null;
+
+      if (sess.role === "teacher" && sess.teacherId) {
+        teacher = data.teachers.find(t => t.id === sess.teacherId);
+      }
+      if (!teacher && sess.role === "teacher" && sess.teacherName) {
+        teacher = data.teachers.find(t =>
+          t.name === sess.teacherName ||
+          (sess.schoolName && data.schools.some(s => s.id === t.schoolId && s.schoolName === sess.schoolName) && t.name.includes(sess.teacherName))
+        );
+      }
+      if (!teacher && data.teachers.length) {
+        teacher = data.teachers[0];
+      }
+      if (!teacher) {
+        const schoolId = (data.schools[0] && data.schools[0].id) || Store.addSchoolWithPrincipal({
+          schoolName: "الغافقي",
+          principalName: "عبدالرحمن",
+          principalUsername: "عبدالرحمن",
+          principalPassword: "1234"
+        }).id;
+        teacher = Store.addTeacher(schoolId, {
+          name: sess.teacherName || "كمال",
+          phone: sess.contact || "",
+          subject: "قواعد",
+          username: sess.teacherName || "كمال",
+          password: sess.contact || "1234"
+        });
+      }
+
+      Store.setSession({
+        role: "teacher",
+        teacherId: teacher.id,
+        schoolId: teacher.schoolId,
+        teacherName: teacher.name
+      });
+      currentTeacher = teacher;
+      return teacher;
+    }
+
+    function renderTeacherPage() {
+      const t = ensureTeacher();
+      const data = Store.loadData();
+      const school = data.schools.find(s => s.id === t.schoolId);
+
+      document.getElementById("teacherTopTitle").textContent = `الأستاذ: ${t.name}`;
+      document.getElementById("teacherTopSub").textContent =
+        `${school ? "المدرسة: " + school.schoolName + " — " : ""}التخصص: ${t.subject || "أستاذ"}`;
+      document.getElementById("teacherMetaInfo").textContent =
+        `الجوال: ${t.phone || "—"} | العنوان: ${t.address || "—"}`;
+
+      const myStudents = data.students.filter(s => s.teacherId === t.id);
+      document.getElementById("teacherStudentsWrap").innerHTML =
+        `<table><thead><tr>
+          <th>#</th><th>اسم الطالب</th><th>الاسم الثلاثي</th><th>صف الطالب</th>
+          <th>رقم الجوال</th><th>العنوان</th><th>نسخ</th><th>إملاء</th>
+          <th>قراءة</th><th>تعبير</th><th>قواعد</th><th>بلاغة</th>
+        </tr></thead><tbody>` +
+        (myStudents.length ? myStudents.map((s, idx) => {
+          const sub = s.subjects || {};
+          return `<tr>
+            <td>${esc(s.serial || (idx + 1))}</td>
+            <td>${esc(s.name)}</td>
+            <td>${esc(s.fullName || s.name)}</td>
+            <td>${esc(s.grade)}</td>
+            <td>${esc(s.phone || "—")}</td>
+            <td>${esc(s.address || s.notes || "—")}</td>
+            <td>${esc(sub.naskh || "—")}</td>
+            <td>${esc(sub.imla || "—")}</td>
+            <td>${esc(sub.qiraa || "—")}</td>
+            <td>${esc(sub.tabir || "—")}</td>
+            <td>${esc(sub.qawaid || "—")}</td>
+            <td>${esc(sub.balagha || "—")}</td>
+          </tr>`;
+        }).join("") : `<tr><td colspan="12" class="muted">لا يوجد طلاب مضافون في سجلك بعد.</td></tr>`) +
+        `</tbody></table>`;
+
+      const myRwd = data.rewards.filter(r => r.teacherId === t.id);
+      document.getElementById("teacherRewardsWrap").innerHTML =
+        `<table><thead><tr>
+          <th>#</th><th>اسم الطالب</th><th>الاسم الثلاثي</th><th>صف الطالب</th>
+          <th>التاريخ</th><th>المادة</th><th>المكافأة</th><th>ملاحظات الأستاذ</th>
+        </tr></thead><tbody>` +
+        (myRwd.length ? myRwd.map((r, idx) => `<tr>
+          <td>${esc(r.serial || (idx + 1))}</td>
+          <td>${esc(r.studentName)}</td>
+          <td>${esc(r.fullName || r.studentName)}</td>
+          <td>${esc(r.grade)}</td>
+          <td>${esc(r.rewardDate)}</td>
+          <td>${esc(r.subject || "—")}</td>
+          <td>${esc(r.rewardTitle || "—")}</td>
+          <td>${esc(r.teacherNote)}</td>
+        </tr>`).join("") : `<tr><td colspan="8" class="muted">لا توجد سجلات مكافآت بعد.</td></tr>`) +
+        `</tbody></table>`;
+
+      const myPeriods = Store.getTeacherSchedule(t.schoolId, t.id);
+      document.getElementById("teacherScheduleWrap").innerHTML =
+        `<table><thead><tr><th>اليوم</th><th>الحصة</th></tr></thead><tbody>` +
+        (myPeriods.length ? myPeriods.map(p =>
+          `<tr><td>${esc(p.day)}</td><td>الحصة ${p.period}</td></tr>`
+        ).join("") : `<tr><td colspan="2" class="muted">لم يُسند إليك حصص في جدول المدير بعد.</td></tr>`) +
+        `</tbody></table>`;
+
+      const myMarks = data.marks.filter(m => m.teacherId === t.id);
+      document.getElementById("teacherMarksWrap").innerHTML =
+        `<table><thead><tr><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>العلامة</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>` +
+        (myMarks.length ? myMarks.map(m =>
+          `<tr><td>${esc(m.studentName)}</td><td>${esc(m.grade)}</td><td>${esc(m.examDate)}</td><td>${esc(m.score)}</td><td>${esc(m.teacherNote)}</td></tr>`
+        ).join("") : `<tr><td colspan="5" class="muted">لا توجد علامات مسجلة بعد.</td></tr>`) +
+        `</tbody></table>`;
+
+      const myAbs = data.absences.filter(a => a.teacherId === t.id);
+      document.getElementById("teacherAbsencesWrap").innerHTML =
+        `<table><thead><tr><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>` +
+        (myAbs.length ? myAbs.map(a =>
+          `<tr><td>${esc(a.studentName)}</td><td>${esc(a.grade)}</td><td>${esc(a.absenceDate)}</td><td>${esc(a.teacherNote)}</td></tr>`
+        ).join("") : `<tr><td colspan="4" class="muted">لا توجد سجلات غياب مسجلة بعد.</td></tr>`) +
+        `</tbody></table>`;
+    }
+
+    function handleAddStudent(ev) {
+      ev.preventDefault();
+      if (!currentTeacher) return;
+      const data = Store.loadData();
+      const count = data.students.filter(s => s.teacherId === currentTeacher.id).length + 1;
+      const name = document.getElementById("stName").value.trim();
+      const fullName = document.getElementById("stFullName").value.trim() || name;
+      const grade = document.getElementById("stGrade").value.trim();
+      const phone = document.getElementById("stPhone").value.trim();
+      const address = document.getElementById("stAddress").value.trim();
+      const subjects = {
+        naskh: document.getElementById("st_naskh").value.trim(),
+        imla: document.getElementById("st_imla").value.trim(),
+        qiraa: document.getElementById("st_qiraa").value.trim(),
+        tabir: document.getElementById("st_tabir").value.trim(),
+        qawaid: document.getElementById("st_qawaid").value.trim(),
+        balagha: document.getElementById("st_balagha").value.trim()
+      };
+
+      const st = Store.addStudent(currentTeacher.schoolId, currentTeacher.id, {
+        name: name,
+        grade: grade,
+        notes: address || ""
+      });
+      const updated = Store.loadData();
+      const target = updated.students.find(x => x.id === st.id);
+      if (target) {
+        target.serial = String(count);
+        target.fullName = fullName;
+        target.phone = phone;
+        target.address = address;
+        target.subjects = subjects;
+        Store.saveData(updated);
+      }
+
+      ev.target.reset();
+      renderTeacherPage();
+    }
+
+    function handleAddReward(ev) {
+      ev.preventDefault();
+      if (!currentTeacher) return;
+      const data = Store.loadData();
+      const count = data.rewards.filter(r => r.teacherId === currentTeacher.id).length + 1;
+      const studentName = document.getElementById("rwStudent").value.trim();
+      const fullName = document.getElementById("rwFullName").value.trim() || studentName;
+      const grade = document.getElementById("rwGrade").value.trim();
+      const subject = document.getElementById("rwSubject").value.trim();
+      const rewardTitle = document.getElementById("rwReward").value.trim();
+      const rewardDate = document.getElementById("rwDate").value || new Date().toISOString().slice(0, 10);
+      const note = document.getElementById("rwNote").value.trim();
+      const combined = [rewardTitle ? `المكافأة: ${rewardTitle}` : "", note].filter(Boolean).join(" — ");
+
+      const rw = Store.addReward(currentTeacher.schoolId, currentTeacher.id, {
+        studentName: studentName,
+        grade: grade,
+        rewardDate: rewardDate,
+        teacherNote: combined
+      });
+      const updated = Store.loadData();
+      const target = updated.rewards.find(x => x.id === rw.id);
+      if (target) {
+        target.serial = String(count);
+        target.fullName = fullName;
+        target.subject = subject;
+        target.rewardTitle = rewardTitle;
+        Store.saveData(updated);
+      }
+
+      ev.target.reset();
+      renderTeacherPage();
+    }
+
+    function handleAddMark(ev) {
+      ev.preventDefault();
+      if (!currentTeacher) return;
+      Store.addMark(currentTeacher.schoolId, currentTeacher.id, {
+        studentName: document.getElementById("mkStudent").value,
+        grade: document.getElementById("mkGrade").value,
+        examDate: document.getElementById("mkDate").value,
+        score: document.getElementById("mkScore").value,
+        teacherNote: document.getElementById("mkNote").value
+      });
+      ev.target.reset();
+      renderTeacherPage();
+    }
+
+    function handleAddAbsence(ev) {
+      ev.preventDefault();
+      if (!currentTeacher) return;
+      Store.addAbsence(currentTeacher.schoolId, currentTeacher.id, {
+        studentName: document.getElementById("abStudent").value,
+        grade: document.getElementById("abGrade").value,
+        absenceDate: document.getElementById("abDate").value,
+        teacherNote: document.getElementById("abNote").value
+      });
+      ev.target.reset();
+      renderTeacherPage();
+    }
+
+    renderTeacherPage();
+  </script>
+  <script src="../js/bulk_templates.js"></script>
+  <script id="yusTeacherBulkStudentMountScript">
+  (function () {
+    var api = window.YusatirunBulkTemplates;
+    var host = document.getElementById("teacherBulkStudentMount");
+    if (!api || typeof api.mount !== "function" || !host) return;
+    api.mount(host, {
+      type: "students",
+      role: "teacher",
+      getContext: function () {
+        var schoolName = "";
+        try {
+          var data = Store.loadData();
+          var school = (data.schools || []).find(function (s) {
+            return s && s.id === (currentTeacher && currentTeacher.schoolId);
+          });
+          schoolName = school ? (school.schoolName || "") : "";
+        } catch (e) {}
+        return {
+          role: "teacher",
+          schoolId: currentTeacher && currentTeacher.schoolId,
+          schoolName: schoolName,
+          teacherId: currentTeacher && currentTeacher.id,
+          teacherName: currentTeacher && currentTeacher.name
+        };
+      },
+      onDone: function () {
+        if (typeof renderTeacherPage === "function") renderTeacherPage();
+      }
+    });
+  })();
+  </script>
+  <script src="../js/yusatirun_teacher_quick_tools.js"></script>
+  <script src="../js/yusatirun_activity_ledger.js"></script>
+  <script src="../assets/js/yusatirun_video_clean.js"></script>
+</body>
+</html>

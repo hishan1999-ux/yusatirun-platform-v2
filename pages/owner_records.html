@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المتابعة والتفاعل — الزوار، الطلاب، النتائج، الرسائل، والاقتراحات</title>
+  <script src="../js/yusatirun_schools_store.js"></script>
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --card: #ffffff;
+      --ink: #1e242b;
+      --muted: #5c6672;
+      --accent: #b85d19;
+      --accent-dark: #8e440e;
+      --accent-soft: #fdf4eb;
+      --border: #e3dcd2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Tajawal", "Cairo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .platform-header {
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-badge {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 20px auto;
+      padding: 0 16px 48px;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; color: var(--accent-dark); }
+    h1 { font-size: 20px; color: var(--ink); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 16px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cfc6ba;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 64px; resize: vertical; }
+    button.btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn:hover { background: var(--accent-dark); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: right;
+      vertical-align: top;
+    }
+    th { background: #f8f5f0; font-weight: 700; }
+  </style>
+  <script src="../js/yusatirun_owner_guard.js"></script>
+  <link rel="stylesheet" href="../assets/css/yusatirun_video_clean.css" />
+</head>
+<body>
+  <header class="platform-header">
+    <div class="brand-badge">شعار الناشر (يمين)</div>
+    <div>
+      <h1>المتابعة والتفاعل — النتائج، الرسائل، الزوار، والاقتراحات</h1>
+      <div class="muted">مجموعة يسطرون التعليمية — لوحة الداشبورد</div>
+    </div>
+    <div class="brand-badge">شعار يسطرون (يسار)</div>
+  </header>
+
+  <div class="container">
+    <a class="back-link" href="owner_dashboard.html">← العودة إلى لوحة الداشبورد</a>
+
+    <div class="card">
+      <h2>نتائج الطلاب وسجلات المتابعة من المدارس</h2>
+      <p class="muted">تعرض هذه الجداول الطلاب والعلامات المسجلة من حسابات الأساتذة والمدارس.</p>
+      <div id="studentsSummaryWrap"></div>
+      <div id="marksSummaryWrap"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>رسائل الزوار</h3>
+        <form onsubmit="addMessage(event)">
+          <div class="form-row">
+            <div>
+              <label>اسم الزائر / ولي الأمر *</label>
+              <input type="text" id="msgSender" required />
+            </div>
+            <div>
+              <label>وسيلة التواصل / الصفة</label>
+              <input type="text" id="msgRole" placeholder="ولي أمر / زائر" />
+            </div>
+          </div>
+          <div>
+            <label>نص الرسالة *</label>
+            <textarea id="msgBody" required></textarea>
+          </div>
+          <br />
+          <button type="submit" class="btn">إضافة رسالة</button>
+        </form>
+        <div id="messagesWrap"></div>
+      </div>
+
+      <div class="card">
+        <h3>الاقتراحات والملاحظات</h3>
+        <form onsubmit="addSuggestion(event)">
+          <div class="form-row">
+            <div>
+              <label>مقدم الاقتراح *</label>
+              <input type="text" id="sugAuthor" required />
+            </div>
+            <div>
+              <label>القسم / السلسلة</label>
+              <input type="text" id="sugTopic" placeholder="مثال: القراءة / النسخ / المنصة" />
+            </div>
+          </div>
+          <div>
+            <label>نص الاقتراح *</label>
+            <textarea id="sugBody" required></textarea>
+          </div>
+          <br />
+          <button type="submit" class="btn">إضافة اقتراح</button>
+        </form>
+        <div id="suggestionsWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const Store = window.YusatirunSchoolsStore;
+    const EXTRA_KEY = "yusatirun_records_extra_v1";
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function loadExtra() {
+      try {
+        const d = JSON.parse(localStorage.getItem(EXTRA_KEY) || "{}");
+        return {
+          messages: Array.isArray(d.messages) ? d.messages : [],
+          suggestions: Array.isArray(d.suggestions) ? d.suggestions : []
+        };
+      } catch (e) {
+        return { messages: [], suggestions: [] };
+      }
+    }
+
+    function saveExtra(d) {
+      localStorage.setItem(EXTRA_KEY, JSON.stringify(d));
+    }
+
+    function addMessage(ev) {
+      ev.preventDefault();
+      const d = loadExtra();
+      d.messages.unshift({
+        sender: document.getElementById("msgSender").value.trim(),
+        role: document.getElementById("msgRole").value.trim(),
+        body: document.getElementById("msgBody").value.trim(),
+        date: new Date().toLocaleDateString("ar-SA")
+      });
+      saveExtra(d);
+      ev.target.reset();
+      renderAll();
+    }
+
+    function addSuggestion(ev) {
+      ev.preventDefault();
+      const d = loadExtra();
+      d.suggestions.unshift({
+        author: document.getElementById("sugAuthor").value.trim(),
+        topic: document.getElementById("sugTopic").value.trim(),
+        body: document.getElementById("sugBody").value.trim(),
+        date: new Date().toLocaleDateString("ar-SA")
+      });
+      saveExtra(d);
+      ev.target.reset();
+      renderAll();
+    }
+
+    function renderAll() {
+      const data = Store.loadData();
+      const extra = loadExtra();
+
+      const schoolMap = {};
+      data.schools.forEach(s => { schoolMap[s.id] = s.schoolName; });
+      const teacherMap = {};
+      data.teachers.forEach(t => { teacherMap[t.id] = t.name; });
+
+      document.getElementById("studentsSummaryWrap").innerHTML =
+        `<h3>سجل الطلاب (${data.students.length})</h3>` +
+        `<table><thead><tr><th>الطالب</th><th>الصف</th><th>المدرسة</th><th>الأستاذ</th><th>ملاحظة</th></tr></thead><tbody>` +
+        (data.students.length ? data.students.map(st =>
+          `<tr><td>${esc(st.name)}</td><td>${esc(st.grade)}</td><td>${esc(schoolMap[st.schoolId] || "—")}</td><td>${esc(teacherMap[st.teacherId] || "—")}</td><td>${esc(st.notes)}</td></tr>`
+        ).join("") : `<tr><td colspan="5" class="muted">لا توجد سجلات طلاب بعد.</td></tr>`) +
+        `</tbody></table>`;
+
+      document.getElementById("marksSummaryWrap").innerHTML =
+        `<h3>نتائج الطلاب / العلامات (${data.marks.length})</h3>` +
+        `<table><thead><tr><th>الطالب</th><th>الصف</th><th>التاريخ</th><th>العلامة</th><th>الأستاذ</th><th>ملاحظات الأستاذ</th></tr></thead><tbody>` +
+        (data.marks.length ? data.marks.map(m =>
+          `<tr><td>${esc(m.studentName)}</td><td>${esc(m.grade)}</td><td>${esc(m.examDate)}</td><td>${esc(m.score)}</td><td>${esc(teacherMap[m.teacherId] || "—")}</td><td>${esc(m.teacherNote)}</td></tr>`
+        ).join("") : `<tr><td colspan="6" class="muted">لا توجد نتائج وعلامات مسجلة بعد.</td></tr>`) +
+        `</tbody></table>`;
+
+      document.getElementById("messagesWrap").innerHTML =
+        `<table><thead><tr><th>المرسل</th><th>الصفة</th><th>الرسالة</th><th>التاريخ</th></tr></thead><tbody>` +
+        (extra.messages.length ? extra.messages.map(x =>
+          `<tr><td>${esc(x.sender)}</td><td>${esc(x.role)}</td><td>${esc(x.body)}</td><td>${esc(x.date)}</td></tr>`
+        ).join("") : `<tr><td colspan="4" class="muted">لا توجد رسائل زوار بعد.</td></tr>`) +
+        `</tbody></table>`;
+
+      document.getElementById("suggestionsWrap").innerHTML =
+        `<table><thead><tr><th>المقترح</th><th>القسم</th><th>الاقتراح</th><th>التاريخ</th></tr></thead><tbody>` +
+        (extra.suggestions.length ? extra.suggestions.map(x =>
+          `<tr><td>${esc(x.author)}</td><td>${esc(x.topic)}</td><td>${esc(x.body)}</td><td>${esc(x.date)}</td></tr>`
+        ).join("") : `<tr><td colspan="4" class="muted">لا توجد اقتراحات بعد.</td></tr>`) +
+        `</tbody></table>`;
+    }
+
+    renderAll();
+  </script>
+  <script src="../js/yusatirun_activity_ledger.js"></script>
+  <script src="../js/yusatirun_top_inbox_boards.js"></script>
+<script id="yusHideLegacyMsgCardsV17">
+(function () {
+  function hideLegacyCards() {
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, label, div, span"));
+    headings.forEach(el => {
+      if (el.closest("#yusTopThreeBoardsHost, #yusOwnerFullMovementSuite")) return;
+      const t = (el.textContent || "").trim();
+      if (t === "الاقتراحات والملاحظات" || t === "رسائل الزوار") {
+        const card = el.closest("section, article, .card, .panel, .box, form") || el.parentElement;
+        if (card && !card.id.includes("yusTopThreeBoardsHost") && !card.id.includes("yusOwnerFullMovementSuite")) {
+          const cardText = card.textContent || "";
+          if (cardText.includes("إضافة اقتراح") || cardText.includes("اضافة اقتراح") || cardText.includes("إضافة رسالة") || cardText.includes("اضافة رسالة")) {
+            card.style.display = "none";
+          }
+        }
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", hideLegacyCards);
+  } else {
+    hideLegacyCards();
+  }
+  setTimeout(hideLegacyCards, 150);
+  setTimeout(hideLegacyCards, 500);
+})();
+</script>
+  <script src="../assets/js/yusatirun_video_clean.js"></script>
+</body>
+</html>

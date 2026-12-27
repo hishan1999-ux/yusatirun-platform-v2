@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التحكم بالصفحة الثانية — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: linear-gradient(160deg, #f8fafc 0%, #eff6ff 55%, #fffbeb 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 24px clamp(12px, 2.5vw, 24px) 96px; }
+    .ctrl-shell {
+      max-width: 1080px; margin: 0 auto;
+      background: #ffffff; border: 3px solid #0f172a; border-radius: 28px;
+      padding: clamp(16px, 2.5vw, 26px);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+    }
+    .ctrl-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 18px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .ctrl-title { margin: 0; font-size: clamp(18px, 2.3vw, 24px); font-weight: 900; }
+    .btn-preview {
+      padding: 10px 18px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #fef3c7; color: #0f172a; text-decoration: none;
+      font-size: 14px; font-weight: 900;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card {
+      border: 2px solid #cbd5e1; border-radius: 18px; padding: 14px; background: #f8fafc;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .card-title { font-size: 14px; font-weight: 900; color: #0f172a; }
+    label { font-size: 12px; font-weight: 800; color: #334155; }
+    input[type="text"], input[type="color"] {
+      width: 100%; padding: 8px 10px; border-radius: 10px;
+      border: 1.5px solid #94a3b8; font-family: inherit; font-size: 13px; font-weight: 700;
+      background: #ffffff;
+    }
+    input[type="color"] { height: 40px; padding: 3px; cursor: pointer; }
+    .btn-primary {
+      padding: 11px 24px; border-radius: 12px; border: 2px solid #0f172a;
+      background: #0284c7; color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-danger-soft {
+      padding: 6px 12px; border-radius: 9px; border: 1.5px solid #dc2626;
+      background: #fef2f2; color: #b91c1c; font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; align-self: flex-start;
+    }
+    .st-msg { font-size: 13px; font-weight: 900; color: #15803d; }
+
+    .yus-back-bottom-left {
+      position: fixed; bottom: 16px; left: 16px; z-index: 9999;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-width: 64px; padding: 8px 14px; border-radius: 14px;
+      background: #000000; color: #ffffff; border: 2px solid #ffffff;
+      text-decoration: none; font-weight: 900; font-size: 13px; line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .yus-back-arrow { font-size: 16px; line-height: 1; color: #ffffff; font-weight: 900; }
+
+    @media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="ctrl-shell">
+    <div class="ctrl-head">
+      <h1 class="ctrl-title">التحكم بالصفحة الثانية (بوابة الدخول والسلاسل)</h1>
+      <a class="btn-preview" href="second_hub.html">معاينة الصفحة الثانية</a>
+    </div>
+
+    <!-- الشعارات وعنوان الوسط -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">شعار الناشر (الصفحة الثانية)</div>
+        <input type="file" id="hubPubLogoFile" accept="image/*" />
+        <div id="hubPubLogoStatus" style="font-size:12px; font-weight:800; color:#0369a1;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">شعار يسطرون (الصفحة الثانية)</div>
+        <input type="file" id="hubBrandLogoFile" accept="image/*" />
+        <div id="hubBrandLogoStatus" style="font-size:12px; font-weight:800; color:#0369a1;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">عنوان / نص الوسط</div>
+        <label for="hubCenterTitleInput">النص الظاهر في الشريط الأوسط</label>
+        <input type="text" id="hubCenterTitleInput" placeholder="نص أو صورة لشعار مجموعة يسطرون" />
+        <label for="hubCenterImgFile">أو صورة للشريط الأوسط</label>
+        <input type="file" id="hubCenterImgFile" accept="image/*" />
+      </div>
+    </div>
+
+    <!-- ألوان الأزرار (مثل لون دخول مدير المدرسة) -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">لون زر دخول مدير المدرسة</div>
+        <input type="color" id="principalBtnColor" value="#1d4ed8" />
+      </div>
+      <div class="card">
+        <div class="card-title">لون زر دخول الأستاذ</div>
+        <input type="color" id="teacherBtnColor" value="#0284c7" />
+      </div>
+      <div class="card">
+        <div class="card-title">لون أزرار الطالب / ولي الأمر / الزائر</div>
+        <input type="color" id="subRoleBtnColor" value="#0d9488" />
+      </div>
+    </div>
+
+    <!-- خانات الفيديوهات / الإعلانات / البوستات التسع (يمكن استبدال أي خانة مثل فيديو النسخ بإعلان أو بوست) -->
+    <h2 style="font-size:17px; font-weight:900; margin:10px 0 12px;">
+      بطاقات الشبكة (فيديو / إعلان / بوست — يمكنك استبدال أي خانة مثل فيديو النسخ بإعلان أو بوست)
+    </h2>
+    <div class="grid-3" id="hubSlotsEditor"></div>
+
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px;">
+      <button class="btn-primary" id="saveSecondHubCtrlBtn" type="button">حفظ إعدادات الصفحة الثانية</button>
+      <span class="st-msg" id="saveSecondHubCtrlMsg"></span>
+    </div>
+  </div>
+
+  <a class="yus-back-bottom-left" href="owner_dashboard.html" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const slotDefs = [
+        { id: "slot_0", defaultLabel: "التمهيدي", defaultHref: "series_books.html?series=tamhidi" },
+        { id: "slot_1", defaultLabel: "النسخ", defaultHref: "series_books.html?series=naskh" },
+        { id: "slot_2", defaultLabel: "الإملاء", defaultHref: "series_books.html?series=imla" },
+        { id: "slot_3", defaultLabel: "القراءة", defaultHref: "series_books.html?series=qiraa" },
+        { id: "slot_4", defaultLabel: "القواعد", defaultHref: "series_books.html?series=qawaid" },
+        { id: "slot_5", defaultLabel: "التعبير", defaultHref: "series_books.html?series=tabir" },
+        { id: "slot_6", defaultLabel: "فيديو / إعلان", defaultHref: "" },
+        { id: "slot_7", defaultLabel: "البلاغة", defaultHref: "series_books.html?series=balagha" },
+        { id: "slot_8", defaultLabel: "فيديو / إعلان", defaultHref: "" }
+      ];
+
+      const gridEl = document.getElementById("hubSlotsEditor");
+      slotDefs.forEach((s) => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <div class="card-title">${s.defaultLabel}</div>
+          <label>العنوان (مثلاً: إعلان جديد، بوست، أو فيديو النسخ)</label>
+          <input type="text" data-slot-label="${s.id}" value="${s.defaultLabel}" />
+          <label>رفع فيديو أو صورة (إعلان / بوست / فيديو)</label>
+          <input type="file" data-slot-file="${s.id}" accept="video/*,image/*" />
+          <label>رابط عند الضغط (اختياري)</label>
+          <input type="text" data-slot-href="${s.id}" value="${s.defaultHref}" placeholder="مثال: series_books.html?series=naskh أو اتركه فارغاً" />
+          <button type="button" class="btn-danger-soft" data-slot-clear="${s.id}">إلغاء الملف المرفوع / إعادة الافتراضي</button>
+          <div style="font-size:11px; font-weight:800; color:#0369a1;" data-slot-status="${s.id}"></div>
+        `;
+        gridEl.appendChild(div);
+      });
+
+      function openDB(cb) {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) {
+            db.createObjectStore("home_ui_slots", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = (ev) => cb(ev.target.result);
+      }
+
+      function putSlot(key, payload, done) {
+        openDB((db) => {
+          const tx = db.transaction("home_ui_slots", "readwrite");
+          tx.objectStore("home_ui_slots").put(Object.assign({ key, updatedAt: Date.now() }, payload));
+          tx.oncomplete = () => done && done();
+        });
+      }
+
+      // تحميل الإعدادات المحفوظة
+      try {
+        const rawCfg = localStorage.getItem("yusatirun_second_hub_config");
+        if (rawCfg) {
+          const cfg = JSON.parse(rawCfg);
+          if (cfg.centerTitle) document.getElementById("hubCenterTitleInput").value = cfg.centerTitle;
+          if (cfg.principalColor) document.getElementById("principalBtnColor").value = cfg.principalColor;
+          if (cfg.teacherColor) document.getElementById("teacherBtnColor").value = cfg.teacherColor;
+          if (cfg.subRoleColor) document.getElementById("subRoleBtnColor").value = cfg.subRoleColor;
+          if (cfg.slots) {
+            slotDefs.forEach((s) => {
+              const info = cfg.slots[s.id];
+              if (!info) return;
+              const lblIn = document.querySelector(`[data-slot-label="${s.id}"]`);
+              const hrIn = document.querySelector(`[data-slot-href="${s.id}"]`);
+              if (lblIn && typeof info.label === "string") lblIn.value = info.label;
+              if (hrIn && typeof info.href === "string") hrIn.value = info.href;
+            });
+          }
+        }
+      } catch (e) {}
+
+      openDB((db) => {
+        const tx = db.transaction("home_ui_slots", "readonly");
+        const st = tx.objectStore("home_ui_slots");
+        st.get("second_hub_publisher_logo").onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            document.getElementById("hubPubLogoStatus").textContent = "محفوظ: " + (e.target.result.fileName || "شعار الناشر");
+          }
+        };
+        st.get("second_hub_brand_logo").onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            document.getElementById("hubBrandLogoStatus").textContent = "محفوظ: " + (e.target.result.fileName || "شعار يسطرون");
+          }
+        };
+        slotDefs.forEach((s) => {
+          st.get("second_hub_" + s.id).onsuccess = (e) => {
+            const stEl = document.querySelector(`[data-slot-status="${s.id}"]`);
+            if (stEl && e.target.result && e.target.result.blob) {
+              stEl.textContent = "ملف محفوظ: " + (e.target.result.fileName || "وسيط");
+            }
+          };
+        });
+      });
+
+      document.getElementById("hubPubLogoFile").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        putSlot("second_hub_publisher_logo", { blob: f, fileName: f.name, fileType: f.type }, () => {
+          document.getElementById("hubPubLogoStatus").textContent = "تم حفظ: " + f.name;
+        });
+      });
+
+      document.getElementById("hubBrandLogoFile").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        putSlot("second_hub_brand_logo", { blob: f, fileName: f.name, fileType: f.type }, () => {
+          document.getElementById("hubBrandLogoStatus").textContent = "تم حفظ: " + f.name;
+        });
+      });
+
+      document.getElementById("hubCenterImgFile").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        putSlot("second_hub_center_img", { blob: f, fileName: f.name, fileType: f.type });
+      });
+
+      slotDefs.forEach((s) => {
+        const fin = document.querySelector(`[data-slot-file="${s.id}"]`);
+        const stEl = document.querySelector(`[data-slot-status="${s.id}"]`);
+        const clrBtn = document.querySelector(`[data-slot-clear="${s.id}"]`);
+
+        fin.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          putSlot("second_hub_" + s.id, { blob: f, fileName: f.name, fileType: f.type }, () => {
+            if (stEl) stEl.textContent = "تم حفظ: " + f.name;
+          });
+        });
+
+        clrBtn.addEventListener("click", () => {
+          putSlot("second_hub_" + s.id, { blob: null, fileName: "", fileType: "" }, () => {
+            if (stEl) stEl.textContent = "تم إلغاء الملف المرفوع.";
+          });
+        });
+      });
+
+      document.getElementById("saveSecondHubCtrlBtn").addEventListener("click", () => {
+        const slotsObj = {};
+        slotDefs.forEach((s) => {
+          const lbl = document.querySelector(`[data-slot-label="${s.id}"]`)?.value ?? s.defaultLabel;
+          const hr = document.querySelector(`[data-slot-href="${s.id}"]`)?.value ?? s.defaultHref;
+          slotsObj[s.id] = { label: lbl, href: hr };
+        });
+
+        const cfg = {
+          centerTitle: document.getElementById("hubCenterTitleInput").value.trim(),
+          principalColor: document.getElementById("principalBtnColor").value,
+          teacherColor: document.getElementById("teacherBtnColor").value,
+          subRoleColor: document.getElementById("subRoleBtnColor").value,
+          slots: slotsObj
+        };
+
+        try {
+          localStorage.setItem("yusatirun_second_hub_config", JSON.stringify(cfg));
+        } catch (e) {}
+
+        document.getElementById("saveSecondHubCtrlMsg").textContent = "تم حفظ إعدادات الصفحة الثانية بنجاح.";
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a;
+      direction: rtl;
+    }
+    body {
+      padding: clamp(10px, 2.2vw, 24px) clamp(8px, 2vw, 16px) 44px;
+    }
+
+    /* الإطار الخارجي المعتمد */
+    .main-shell {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      border-radius: clamp(18px, 2.5vw, 32px);
+      padding: clamp(12px, 2.2vw, 22px);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    /* زر تسجيل الدخول العلوي */
+    .login-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .login-btn {
+      display: inline-block;
+      padding: 6px 32px;
+      border: 2px solid #1e293b;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: clamp(14px, 1.8vw, 18px);
+      font-weight: 800;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+    .login-btn:hover {
+      background: #f1f5f9;
+    }
+
+    /* الصف العلوي: لوغو الناشر يميناً + مخطوطة يسطرون والبرومو وسطاً + لوغو المجموعة يساراً */
+    .top-header-grid {
+      display: grid;
+      grid-template-columns: minmax(78px, 125px) minmax(0, 1fr) minmax(78px, 125px);
+      align-items: start;
+      gap: clamp(8px, 1.8vw, 16px);
+      margin-bottom: 14px;
+    }
+    .corner-logo {
+      border: 1.5px solid #94a3b8;
+      border-radius: 16px;
+      padding: 6px;
+      min-height: clamp(74px, 11vw, 105px);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .corner-logo img, .corner-logo video {
+      max-width: 100%;
+      max-height: clamp(64px, 9.5vw, 92px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .center-masthead {
+      border: 1.5px solid #94a3b8;
+      border-radius: 18px;
+      padding: clamp(8px, 1.5vw, 14px) clamp(10px, 2vw, 18px) 10px;
+      background: #ffffff;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .masthead-media {
+      min-height: clamp(68px, 12vw, 115px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .masthead-media img, .masthead-media video {
+      max-width: 100%;
+      max-height: clamp(68px, 12vw, 115px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .promo-tagline {
+      margin-top: 6px;
+      font-size: clamp(12px, 1.65vw, 16px);
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.4;
+    }
+
+    /* التوزيع المعتمد بـ 3 أعمدة طولية متدرجة */
+    .staggered-columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(10px, 1.8vw, 18px);
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .col-track {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.8vw, 16px);
+      min-width: 0;
+    }
+    /* العمود الأوسط يبدأ أعلى قليلاً من البطاقات الجانبية وتحت شخصيتي سطور وسطورة */
+    .col-side {
+      padding-top: 4px;
+    }
+    .col-center {
+      padding-top: 0;
+    }
+
+    .character-stage {
+      min-height: clamp(115px, 18vw, 175px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .character-stage img, .character-stage video {
+      max-width: 100%;
+      max-height: clamp(115px, 18vw, 175px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* البطاقات الملونة للسلاسل السبع */
+    .series-box {
+      background: #ffffff;
+      border-width: 2.5px;
+      border-style: solid;
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: clamp(150px, 24vw, 245px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .series-box.tamhidi { border-color: #f59e0b; } /* ذهبي برتقالي */
+    .series-box.naskh   { border-color: #16a34a; } /* أخضر */
+    .series-box.imla    { border-color: #38bdf8; } /* أزرق سماوي */
+    .series-box.qiraa   { border-color: #ef4444; } /* أحمر */
+    .series-box.tabir   { border-color: #eab308; } /* ذهبي */
+    .series-box.qawaid  { border-color: #0284c7; } /* أزرق */
+    .series-box.balagha { border-color: #eab308; } /* ذهبي */
+
+    .series-box video, .series-box img {
+      width: 100%;
+      height: 100%;
+      min-height: clamp(150px, 24vw, 245px);
+      object-fit: cover;
+      display: block;
+    }
+
+    .placeholder-card {
+      padding: 14px 10px;
+      text-align: center;
+      color: #475569;
+    }
+    .placeholder-card .ph-title {
+      font-size: clamp(14px, 1.7vw, 17px);
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .placeholder-card .ph-sub {
+      font-size: clamp(11px, 1.3vw, 13px);
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    /* شريط الرسالة الإعلانية السفلي */
+    .bottom-promo-bar {
+      border: 2.5px solid #1e293b;
+      border-radius: 12px;
+      padding: clamp(10px, 1.8vw, 16px);
+      text-align: center;
+      font-size: clamp(16px, 2.2vw, 24px);
+      font-weight: 800;
+      color: #0f172a;
+      background: #ffffff;
+      width: 92%;
+      margin: 0 auto;
+    }
+    .bottom-promo-bar img, .bottom-promo-bar video {
+      max-width: 100%;
+      max-height: 220px;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+
+    /* تجاوب الآيباد والتابلت */
+    @media (max-width: 900px) {
+      .staggered-columns {
+        gap: 10px;
+      }
+      .series-box, .series-box video, .series-box img {
+        min-height: 175px;
+      }
+    }
+
+    /* تجاوب الجوالات (آيفون / جلاكسي) مع الحفاظ على نفس روح التوزيع والوضوح */
+    @media (max-width: 600px) {
+      .main-shell {
+        padding: 10px 8px 16px;
+        border-width: 2px;
+        border-radius: 18px;
+      }
+      .top-header-grid {
+        grid-template-columns: 64px minmax(0, 1fr) 64px;
+        gap: 6px;
+      }
+      .corner-logo {
+        min-height: 58px;
+        padding: 4px;
+        border-radius: 10px;
+      }
+      .corner-logo img, .corner-logo video {
+        max-height: 50px;
+      }
+      .staggered-columns {
+        gap: 7px;
+      }
+      .col-track {
+        gap: 8px;
+      }
+      .character-stage, .character-stage img, .character-stage video {
+        min-height: 95px;
+        max-height: 95px;
+      }
+      .series-box, .series-box video, .series-box img {
+        min-height: 125px;
+        border-radius: 12px;
+        border-width: 2px;
+      }
+      .bottom-promo-bar {
+        width: 100%;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-shell">
+    <!-- زر تسجيل الدخول -->
+    <div class="login-row">
+      <a class="login-btn" href="pages/login.html">تسجيل الدخول</a>
+    </div>
+
+    <!-- الهيدر العلوي: لوغو الناشر يمين + مخطوطة يسطرون والبرومو وسط + لوغو المجموعة يسار -->
+    <header class="top-header-grid">
+      <div class="corner-logo" id="slot-publisher-logo"></div>
+
+      <div class="center-masthead">
+        <div class="masthead-media" id="slot-group-ad">
+          <strong style="font-size:20px;">مجموعة يسطرون التعليمية</strong>
+        </div>
+        <div class="promo-tagline" id="slot-tagline">السلسلة الأشمل والأجمل لتقوية اللغة العربية</div>
+      </div>
+
+      <div class="corner-logo" id="slot-group-logo"></div>
+    </header>
+
+    <!-- شبكة الـ 3 أعمدة المتدرجة المطابقة لتوزيعك المعتمد -->
+    <main class="staggered-columns">
+      <!-- العمود الأيمن: سطور -> النسخ -> التعبير -->
+      <div class="col-track col-side">
+        <div class="character-stage" id="slot-sattour"></div>
+        <div class="series-box naskh" id="box-naskh">
+          <div class="placeholder-card"><div class="ph-title">سلسلة النسخ</div></div>
+        </div>
+        <div class="series-box tabir" id="box-tabir">
+          <div class="placeholder-card"><div class="ph-title">سلسلة التعبير</div></div>
+        </div>
+      </div>
+
+      <!-- العمود الأوسط: التمهيدي -> الإملاء -> القواعد -->
+      <div class="col-track col-center">
+        <div class="series-box tamhidi" id="box-tamhidi">
+          <div class="placeholder-card"><div class="ph-title">مرحلة ما قبل المدرسة (٤-٥) سنوات</div></div>
+        </div>
+        <div class="series-box imla" id="box-imla">
+          <div class="placeholder-card"><div class="ph-title">سلسلة الإملاء</div></div>
+        </div>
+        <div class="series-box qawaid" id="box-qawaid">
+          <div class="placeholder-card"><div class="ph-title">سلسلة القواعد</div></div>
+        </div>
+      </div>
+
+      <!-- العمود الأيسر: سطورة -> القراءة -> البلاغة -->
+      <div class="col-track col-side">
+        <div class="character-stage" id="slot-sattoura"></div>
+        <div class="series-box qiraa" id="box-qiraa">
+          <div class="placeholder-card"><div class="ph-title">سلسلة القراءة</div></div>
+        </div>
+        <div class="series-box balagha" id="box-balagha">
+          <div class="placeholder-card">
+            <div class="ph-title">سلسلة البلاغة</div>
+            <div class="ph-sub">الإطار ذهبي<br>فيديو أو صورة</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- الرسالة الإعلانية في الأسفل -->
+    <footer class="bottom-promo-bar" id="slot-promo">الرسالة الإعلانية</footer>
+  </div>
+
+  <script>
+    (function () {
+      function buildMedia(rec) {
+        if (!rec) return null;
+        if (rec.blob) {
+          const url = URL.createObjectURL(rec.blob);
+          const mime = (rec.fileType || rec.blob.type || "").toLowerCase();
+          const name = (rec.fileName || "").toLowerCase();
+          const isVid = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".mov") || name.endsWith(".webm");
+          if (isVid) {
+            const v = document.createElement("video");
+            v.src = url;
+            v.muted = true;
+            v.autoplay = true;
+            v.loop = true;
+            v.playsInline = true;
+            v.play().catch(() => {});
+            return v;
+          }
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = rec.fileName || "";
+          return img;
+        }
+        const txt = rec.text || rec.value || rec.title;
+        if (txt) {
+          const div = document.createElement("div");
+          div.textContent = txt;
+          return div;
+        }
+        return null;
+      }
+
+      function fillBox(el, rec) {
+        if (!el || !rec) return;
+        const node = buildMedia(rec);
+        if (!node) return;
+        el.innerHTML = "";
+        el.appendChild(node);
+      }
+
+      function initFromIndexedDB() {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onsuccess = function (ev) {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) return;
+          const tx = db.transaction("home_ui_slots", "readonly");
+          const getAll = tx.objectStore("home_ui_slots").getAll();
+          getAll.onsuccess = function () {
+            const list = getAll.result || [];
+            const map = {};
+            list.forEach(item => {
+              if (item && item.key) map[item.key] = item;
+            });
+
+            // شعار الناشر يميناً ولوغو المجموعة يساراً
+            const pubRec = map["logo"] || map["publisher_logo"];
+            const grpLogoRec = map["group_logo"] || map["yusatirun_logo"] || map["logo"];
+            if (pubRec) fillBox(document.getElementById("slot-publisher-logo"), pubRec);
+            if (grpLogoRec) fillBox(document.getElementById("slot-group-logo"), grpLogoRec);
+
+            // مخطوطة المجموعة والبرومو في المنتصف
+            if (map["group_ad"]) fillBox(document.getElementById("slot-group-ad"), map["group_ad"]);
+            if (map["tagline"] || map["subtitle"]) {
+              fillBox(document.getElementById("slot-tagline"), map["tagline"] || map["subtitle"]);
+            }
+
+            // الشخصيتان: سطور يميناً وسطورة يساراً
+            if (map["sattour"]) fillBox(document.getElementById("slot-sattour"), map["sattour"]);
+            if (map["sattoura"]) fillBox(document.getElementById("slot-sattoura"), map["sattoura"]);
+
+            // السلاسل السبع داخل أعمدتها الملونة
+            const slugs = ["tamhidi", "naskh", "imla", "qiraa", "tabir", "qawaid", "balagha"];
+            slugs.forEach(slug => {
+              const rec = map["series_" + slug] || map[slug] || list.find(r => r && r.key && r.key.includes(slug));
+              if (rec) {
+                fillBox(document.getElementById("box-" + slug), rec);
+              }
+            });
+
+            // الرسالة الإعلانية في الأسفل
+            if (map["promo"]) fillBox(document.getElementById("slot-promo"), map["promo"]);
+          };
+        };
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initFromIndexedDB);
+      } else {
+        initFromIndexedDB();
+      }
+    })();
+  </script>
+
+<script>
+(function () {
+  const mapBoxes = [
+    { id: "box-tamhidi", slug: "tamhidi", title: "التمهيدي" },
+    { id: "box-naskh",   slug: "naskh",   title: "النسخ" },
+    { id: "box-imla",    slug: "imla",    title: "الإملاء" },
+    { id: "box-qiraa",   slug: "qiraa",   title: "القراءة" },
+    { id: "box-tabir",   slug: "tabir",   title: "التعبير" },
+    { id: "box-qawaid",  slug: "qawaid",  title: "القواعد" },
+    { id: "box-balagha", slug: "balagha", title: "البلاغة" }
+  ];
+
+  function bindSeriesClicks() {
+    mapBoxes.forEach(item => {
+      const el = document.getElementById(item.id);
+      if (!el || el.dataset.boundStage2 === "1") return;
+      el.dataset.boundStage2 = "1";
+      el.style.cursor = "pointer";
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.title = "فتح " + item.title;
+
+      const go = () => {
+        try {
+          sessionStorage.setItem("yusatirun_selected_series", item.slug);
+          sessionStorage.setItem("yusatirun_selected_title", item.title);
+        } catch (e) {}
+        window.location.href = "pages/series_view.html?series=" + encodeURIComponent(item.slug);
+      };
+
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          go();
+        }
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(bindSeriesClicks, 150));
+  } else {
+    setTimeout(bindSeriesClicks, 150);
+  }
+})();
+</script>
+
+</body>
+</html>

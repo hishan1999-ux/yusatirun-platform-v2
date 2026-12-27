@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجموعة يسطرون التعليمية — السلسلة والكتب</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a;
+      direction: rtl;
+    }
+    body {
+      padding: clamp(10px, 2vw, 22px) clamp(8px, 2vw, 16px) 44px;
+    }
+    .series-page-shell {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      border-radius: clamp(18px, 2.5vw, 30px);
+      padding: clamp(12px, 2.2vw, 24px);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    /* شريط علوي للرجوع والانتقال للصفحة الثانية */
+    .top-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .nav-pill-btn {
+      display: inline-block;
+      padding: 7px 16px;
+      border: 2px solid #1e293b;
+      border-radius: 999px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: clamp(12px, 1.5vw, 14px);
+      text-decoration: none;
+    }
+    .nav-pill-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* التخطيط العلوي حسب المخطط: عمود جانبي كبير + عمود وسط (إعلان/شرح) + شارة السلسلة */
+    .top-showcase-grid {
+      display: grid;
+      grid-template-columns: minmax(180px, 270px) minmax(0, 1fr) minmax(150px, 230px);
+      gap: clamp(10px, 1.8vw, 16px);
+      align-items: start;
+      margin-bottom: 22px;
+    }
+    .uploaded-hero-box {
+      border: 2px solid #1e293b;
+      border-radius: 22px;
+      min-height: clamp(170px, 24vw, 250px);
+      padding: 10px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .uploaded-hero-box img, .uploaded-hero-box video {
+      width: 100%;
+      height: 100%;
+      max-height: 235px;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+    }
+    .center-column-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .optional-promo-box {
+      border: 2px solid #1e293b;
+      border-radius: 20px;
+      padding: 12px;
+      min-height: 112px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .optional-promo-box img, .optional-promo-box video {
+      max-width: 100%;
+      max-height: 140px;
+      border-radius: 12px;
+      display: block;
+    }
+    .about-series-pill {
+      align-self: flex-start;
+      border: 2px solid #1e293b;
+      border-radius: 999px;
+      padding: 8px 24px;
+      background: #ffffff;
+      font-weight: 800;
+      font-size: clamp(13px, 1.6vw, 16px);
+      color: #0f172a;
+    }
+    .right-series-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .series-name-pill {
+      border: 2px solid #1e293b;
+      border-radius: 999px;
+      padding: 8px 18px;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(14px, 1.8vw, 18px);
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .series-media-box {
+      border: 2px solid #1e293b;
+      border-radius: 22px;
+      min-height: 132px;
+      padding: 8px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .series-media-box img, .series-media-box video {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 14px;
+      display: block;
+    }
+    .box-hint {
+      font-size: clamp(12px, 1.45vw, 14px);
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    /* شبكة الكتب (4 أعمدة في الشاشات المتوسطة والكبيرة لتطابق المخطط) */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.7vw, 16px);
+      margin-bottom: 22px;
+    }
+    .book-card {
+      border: 2px solid #1e293b;
+      border-radius: 20px;
+      min-height: clamp(120px, 17vw, 165px);
+      padding: 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      min-width: 0;
+    }
+    .book-card:hover {
+      transform: translateY(-2px);
+      background: #f8fafc;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+    .book-num {
+      font-size: clamp(15px, 1.9vw, 19px);
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .book-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    /* الشريط السفلي الاختياري: لا يظهر إن لم يُضف له محتوى */
+    .footer-optional-bar {
+      border: 2px solid #1e293b;
+      border-radius: 999px;
+      padding: 12px 24px;
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(13px, 1.6vw, 15px);
+      background: #ffffff;
+      color: #0f172a;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* تجاوب الآيباد والجوالات (آيفون / جلاكسي) */
+    @media (max-width: 860px) {
+      .top-showcase-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .uploaded-hero-box {
+        grid-column: 1 / -1;
+        min-height: 165px;
+      }
+      .books-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      .series-page-shell {
+        padding: 10px 8px 18px;
+        border-width: 2px;
+        border-radius: 18px;
+      }
+      .top-showcase-grid {
+        grid-template-columns: 1fr;
+      }
+      .books-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .book-card {
+        min-height: 105px;
+        border-radius: 14px;
+      }
+      .footer-optional-bar {
+        border-radius: 18px;
+      }
+    }
+  
+    /* زر الرجوع الموحد والثابت: أسود + سهم أبيض + كلمة رجوع فوقه في الزاوية السفلية اليسرى */
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="series-page-shell">
+    <div class="top-nav-row">
+      <a class="nav-pill-btn" href="../index.html">الصفحة الرئيسية</a>
+      <a class="nav-pill-btn" href="series_view.html">العودة للسلاسل</a>
+    </div>
+
+    <section class="top-showcase-grid">
+      <!-- فيديو أو صورة حسب الرفع -->
+      <div class="uploaded-hero-box" id="heroUploadedSlot">
+        <div class="box-hint">فيديو أو صورة<br>حسب الرفع</div>
+      </div>
+
+      <!-- العمود الأوسط: إعلان/موسمي/دعوة (يُخفى إن لم يُضف شيء) + شرح عن السلسلة -->
+      <div class="center-column-stack">
+        <div class="optional-promo-box" id="midOptionalSlot" style="display:none;"></div>
+        <div class="about-series-pill" id="seriesAboutPill">شرح عن السلسلة</div>
+      </div>
+
+      <!-- الجانب الأيمن: اسم السلسلة + فيديو أو صورة السلسلة -->
+      <div class="right-series-stack">
+        <div class="series-name-pill" id="seriesTitlePill">سلسلة الإملاء</div>
+        <div class="series-media-box" id="seriesMediaSlot">
+          <div class="box-hint">فيديو أو صورة السلسلة</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- شبكة الكتب حسب عدد كتب كل سلسلة -->
+    <section class="books-grid" id="booksGrid"></section>
+
+    <!-- الشريط السفلي الاختياري (يُخفى إن لم يُضف له محتوى) -->
+    <footer class="footer-optional-bar" id="footerOptionalSlot" style="display:none;"></footer>
+  </div>
+
+  <script>
+    (function () {
+      const seriesConfig = {
+        tamhidi: { title: "سلسلة التمهيدي", books: 2, about: "شرح عن سلسلة التمهيدي (مرحلة ما قبل المدرسة)" },
+        naskh:   { title: "سلسلة النسخ",   books: 6, about: "شرح عن سلسلة النسخ (ستة كتب)" },
+        imla:    { title: "سلسلة الإملاء",  books: 8, about: "شرح عن سلسلة الإملاء (ثمانية كتب)" },
+        qiraa:   { title: "سلسلة القراءة", books: 9, about: "شرح عن سلسلة القراءة (تسعة كتب)" },
+        tabir:   { title: "سلسلة التعبير", books: 9, about: "شرح عن سلسلة التعبير (تسعة كتب)" },
+        qawaid:  { title: "سلسلة القواعد", books: 9, about: "شرح عن سلسلة القواعد (تسعة كتب)" },
+        balagha: { title: "سلسلة البلاغة", books: 3, about: "شرح عن سلسلة البلاغة (ثلاثة كتب)" }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      let slug = (params.get("series") || "").toLowerCase();
+      try {
+        if (!slug) slug = (sessionStorage.getItem("yusatirun_selected_series") || "").toLowerCase();
+      } catch (e) {}
+
+      const cfg = seriesConfig[slug] || seriesConfig.imla;
+      const activeSlug = seriesConfig[slug] ? slug : "imla";
+
+      document.title = "مجموعة يسطرون التعليمية — " + cfg.title;
+      document.getElementById("seriesTitlePill").textContent = cfg.title;
+      document.getElementById("seriesAboutPill").textContent = cfg.about;
+
+      // بناء بطاقات الكتب بالعدد الصحيح لكل سلسلة
+      const booksGrid = document.getElementById("booksGrid");
+      booksGrid.innerHTML = "";
+      for (let i = 1; i <= cfg.books; i++) {
+        const card = document.createElement("div");
+        card.className = "book-card";
+        card.innerHTML = `<div class="book-num">كتاب ${i}</div><div class="book-sub">الدروس والأسئلة التفاعلية</div>`;
+        card.addEventListener("click", () => {
+          window.location.href = `book_view.html?series=${encodeURIComponent(activeSlug)}&book=${i}`;
+        });
+        booksGrid.appendChild(card);
+      }
+
+      // تحميل وسائط السلسلة من IndexedDB إن وُجدت
+      function attachRecordMedia(container, rec, labelText) {
+        if (!container || !rec) return false;
+        if (rec.blob) {
+          const url = URL.createObjectURL(rec.blob);
+          const mime = (rec.fileType || rec.blob.type || "").toLowerCase();
+          const name = (rec.fileName || "").toLowerCase();
+          const isVid = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".mov") || name.endsWith(".webm");
+          container.innerHTML = "";
+          if (isVid) {
+            const v = document.createElement("video");
+            v.src = url;
+            v.muted = true;
+            v.loop = true;
+            v.playsInline = true;
+            v.controls = true;
+            container.appendChild(v);
+          } else {
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = labelText || "";
+            container.appendChild(img);
+          }
+          return true;
+        }
+        const txt = (rec.text || rec.value || "").trim();
+        if (txt) {
+          container.innerHTML = `<div class="box-hint">${txt}</div>`;
+          return true;
+        }
+        return false;
+      }
+
+      if (window.indexedDB) {
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onsuccess = function (ev) {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) return;
+          const tx = db.transaction("home_ui_slots", "readonly");
+          const getAll = tx.objectStore("home_ui_slots").getAll();
+          getAll.onsuccess = function () {
+            const list = getAll.result || [];
+            const map = {};
+            list.forEach(r => { if (r && r.key) map[r.key] = r; });
+
+            const seriesRec = map["series_" + activeSlug] || map[activeSlug] || list.find(r => r && r.key && r.key.includes(activeSlug));
+            if (seriesRec) {
+              attachRecordMedia(document.getElementById("seriesMediaSlot"), seriesRec, cfg.title);
+              attachRecordMedia(document.getElementById("heroUploadedSlot"), seriesRec, cfg.title);
+            }
+
+            // الصندوق الأوسط الاختياري والشريط السفلي الاختياري: يظهران فقط إذا كان لهما محتوى مرفوع
+            const midRec = map["series_" + activeSlug + "_ad"] || map["seasonal_ad"];
+            const midBox = document.getElementById("midOptionalSlot");
+            if (midRec && attachRecordMedia(midBox, midRec, "إعلان")) {
+              midBox.style.display = "flex";
+            }
+
+            const footRec = map["series_" + activeSlug + "_footer"] || map["footer_ad"];
+            const footBox = document.getElementById("footerOptionalSlot");
+            if (footRec && attachRecordMedia(footBox, footRec, "إعلان سفلي")) {
+              footBox.style.display = "block";
+            }
+          };
+        };
+      }
+    })();
+  </script>
+
+  <a class="yus-back-bottom-left" href="javascript:void(0)" onclick="if (document.referrer && document.referrer !== window.location.href) { history.back(); } else { window.location.href = '../index.html'; }" aria-label="رجوع"><span>رجوع</span><span class="yus-back-arrow">←</span></a>
+
+<script id="yusUniversalExitBackLock">
+(function () {
+  if (window.__yusUniversalExitBackLocked) return;
+  window.__yusUniversalExitBackLocked = true;
+
+  var STACK_KEY = "yusatirun_platform_exit_trail_v2";
+  var here = window.location.pathname + window.location.search;
+
+  try {
+    var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+    if (!Array.isArray(trail)) trail = [];
+    if (trail[trail.length - 1] !== here) {
+      trail.push(here);
+      sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+    }
+  } catch (e) {}
+
+  function goStepBackOrExit(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+    }
+    try {
+      var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+      if (Array.isArray(trail)) {
+        while (trail.length > 0 && trail[trail.length - 1] === here) {
+          trail.pop();
+        }
+        var prev = trail.pop();
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+        if (prev && prev !== here && prev.indexOf("/index.html") === -1 && !prev.endsWith("/")) {
+          window.location.href = prev;
+          return;
+        }
+      }
+    } catch (e) {}
+    window.location.href = "../index.html";
+  }
+
+  function attachBackListeners() {
+    var candidates = document.querySelectorAll(".yus-back-bottom-left, [aria-label='رجوع'], a, button");
+    candidates.forEach(function (el) {
+      var txt = (el.textContent || "").trim();
+      var aria = (el.getAttribute("aria-label") || "").trim();
+      var isBack = el.classList.contains("yus-back-bottom-left") || aria === "رجوع" || txt === "رجوع" || txt.indexOf("← رجوع") !== -1 || txt.indexOf("رجوع") === 0;
+      if (!isBack) return;
+      if (el.tagName === "A") el.setAttribute("href", "../index.html");
+      el.addEventListener("click", goStepBackOrExit, true);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBackListeners);
+  } else {
+    attachBackListeners();
+  }
+  setTimeout(attachBackListeners, 300);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحة الكتاب — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: #fff7ed;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 22px clamp(12px, 2.5vw, 24px) 96px; }
+    .book-shell {
+      max-width: 960px; margin: 0 auto;
+      background: #ffffff; border: 3px solid var(--b-accent, #ea580c);
+      border-radius: 28px; padding: clamp(16px, 2.5vw, 26px);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+    }
+    .book-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 18px;
+      border-bottom: 2px solid #fed7aa;
+    }
+    .orange-series-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 16px;
+      background: var(--b-accent, #ea580c); color: #ffffff;
+      font-weight: 900; font-size: 13px;
+    }
+    .orange-series-tag img { max-height: 36px; border-radius: 8px; background: #ffffff; padding: 2px; }
+    .covers-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px;
+    }
+    .cover-box {
+      border: 2.5px dashed var(--b-accent, #ea580c); border-radius: 20px;
+      padding: 16px; background: #fffaf5; text-align: center; min-height: 200px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    .cover-box img { max-width: 100%; max-height: 220px; border-radius: 12px; }
+    .yus-back-bottom-left {
+      position: fixed; bottom: 16px; left: 16px; z-index: 9999;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-width: 64px; padding: 8px 14px; border-radius: 14px;
+      background: #000000; color: #ffffff; border: 2px solid #ffffff;
+      text-decoration: none; font-weight: 900; font-size: 13px; line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .yus-back-arrow { font-size: 16px; line-height: 1; color: #ffffff; font-weight: 900; }
+    @media (max-width: 720px) { .covers-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="book-shell">
+    <div class="book-top">
+      <div>
+        <h1 style="margin:0; font-size:22px; font-weight:900;" id="bookHeading">كتاب التمهيدي</h1>
+        <div style="font-size:13px; font-weight:700; color:#475569; margin-top:4px;">معاينة غلافي الكتاب والدروس</div>
+      </div>
+      <div class="orange-series-tag" id="persistentSeriesLogoBox">
+        <span id="persistentSeriesText">يسطرون · التمهيدي</span>
+      </div>
+    </div>
+
+    <div class="covers-grid">
+      <div class="cover-box" id="frontCoverBox">
+        <div style="font-weight:900;">الكفر الأمامي</div>
+        <input type="file" accept="image/*" id="frontCoverInput" />
+      </div>
+      <div class="cover-box" id="backCoverBox">
+        <div style="font-weight:900;">الكفر الخلفي</div>
+        <input type="file" accept="image/*" id="backCoverInput" />
+      </div>
+    </div>
+  </div>
+
+  <a class="yus-back-bottom-left" id="bookBackLink" href="series_view.html?series=tamhidi" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const p = new URLSearchParams(window.location.search);
+      const sKey = p.get("series") || "tamhidi";
+      const bookNum = p.get("book") || "1";
+      const accent = p.get("accent") || "#ea580c";
+
+      document.documentElement.style.setProperty("--b-accent", accent);
+      document.getElementById("bookHeading").textContent = "الكتاب " + bookNum + " — " + (sKey === "tamhidi" ? "سلسلة التمهيدي" : sKey);
+      document.getElementById("bookBackLink").href = "series_view.html?series=" + encodeURIComponent(sKey);
+
+      let badgeInfo = { label: "يسطرون · التمهيدي", accent: "#ea580c" };
+      try {
+        const raw = localStorage.getItem("yusatirun_active_series_badge");
+        if (raw) badgeInfo = Object.assign(badgeInfo, JSON.parse(raw));
+      } catch (e) {}
+
+      const tag = document.getElementById("persistentSeriesLogoBox");
+      tag.style.background = badgeInfo.accent || accent;
+      document.getElementById("persistentSeriesText").textContent = badgeInfo.label;
+
+      if (window.indexedDB) {
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onsuccess = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) return;
+          const st = db.transaction("home_ui_slots", "readonly").objectStore("home_ui_slots");
+          st.get("series_logo_" + sKey).onsuccess = (e) => {
+            if (e.target.result && e.target.result.blob) {
+              const img = document.createElement("img");
+              img.src = URL.createObjectURL(e.target.result.blob);
+              img.alt = badgeInfo.label;
+              tag.prepend(img);
+            }
+          };
+          ["front", "back"].forEach((side) => {
+            st.get(`book_${side}_${sKey}_${bookNum}`).onsuccess = (e) => {
+              if (e.target.result && e.target.result.blob) {
+                const box = document.getElementById(side + "CoverBox");
+                const img = document.createElement("img");
+                img.src = URL.createObjectURL(e.target.result.blob);
+                box.appendChild(img);
+              }
+            };
+          });
+        };
+      }
+
+      function bindCover(inputId, side) {
+        document.getElementById(inputId).addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f || !window.indexedDB) return;
+          const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+          req.onsuccess = (ev) => {
+            const db = ev.target.result;
+            const tx = db.transaction("home_ui_slots", "readwrite");
+            tx.objectStore("home_ui_slots").put({ key: `book_${side}_${sKey}_${bookNum}`, blob: f, fileName: f.name, fileType: f.type, updatedAt: Date.now() });
+            tx.oncomplete = () => {
+              const box = document.getElementById(side + "CoverBox");
+              const old = box.querySelector("img");
+              if (old) old.remove();
+              const img = document.createElement("img");
+              img.src = URL.createObjectURL(f);
+              box.appendChild(img);
+            };
+          };
+        });
+      }
+      bindCover("frontCoverInput", "front");
+      bindCover("backCoverInput", "back");
+    })();
+  </script>
+</body>
+</html>

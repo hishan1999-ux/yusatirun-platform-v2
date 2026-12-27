@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سلسلة — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 24px clamp(10px, 2vw, 18px) 92px; }
+    .series-view-shell {
+      width: 100%; max-width: 1040px; margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid var(--sc, #0ea5e9);
+      border-radius: 30px;
+      padding: clamp(14px, 2.4vw, 26px);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    /* كل الإطارات بلون السلسلة حصراً */
+    .s-header-grid {
+      display: grid;
+      grid-template-columns: minmax(84px, 125px) minmax(0, 1fr) minmax(84px, 125px);
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .publisher-logo-card {
+      border: 2px solid var(--sc, #0ea5e9); border-radius: 20px;
+      min-height: 78px; padding: 6px; background: var(--sb, #ffffff);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 13px; font-weight: 900; color: var(--st, #0f172a); overflow: hidden;
+    }
+    .series-title-box {
+      border: 2px solid var(--sc, #0ea5e9); border-radius: 8px;
+      padding: 10px 18px; background: var(--sb, #ffffff); text-align: center;
+      font-size: clamp(17px, 2.2vw, 22px); font-weight: 900; color: var(--st, #0f172a);
+    }
+    .yusatirun-colored-logo {
+      border: 2.5px solid var(--sc, #0ea5e9);
+      border-radius: 20px;
+      min-height: 78px; padding: 6px;
+      background: var(--sb, #f0f9ff);
+      color: var(--st, #0369a1);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 13px; font-weight: 900; overflow: hidden;
+    }
+    .publisher-logo-card img, .publisher-logo-card video,
+    .yusatirun-colored-logo img, .yusatirun-colored-logo video {
+      max-width: 100%; max-height: 64px; object-fit: contain; display: block;
+    }
+
+    .s-top-layout {
+      display: grid;
+      grid-template-columns: minmax(190px, 280px) minmax(0, 1fr) minmax(170px, 235px);
+      gap: 14px; align-items: start; margin-bottom: 20px;
+    }
+    .s-left-media {
+      border: 2px solid var(--sc, #0ea5e9); border-radius: 24px;
+      min-height: 210px; padding: 12px; background: var(--sb, #ffffff);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 15px; font-weight: 800; line-height: 1.5; color: var(--st, #0f172a); overflow: hidden;
+    }
+    .s-mid-optional-ad {
+      border: 2px solid var(--sc, #0ea5e9); border-radius: 22px;
+      min-height: 135px; padding: 12px; background: var(--sb, #ffffff);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 14px; font-weight: 800; line-height: 1.45; color: var(--st, #0f172a);
+    }
+    .s-right-stack {
+      display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    }
+    .s-series-media-box {
+      border: 2px solid var(--sc, #0ea5e9); border-radius: 22px;
+      min-height: 125px; padding: 10px; background: var(--sb, #ffffff);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 14px; font-weight: 800; line-height: 1.4; color: var(--st, #0f172a); overflow: hidden;
+    }
+    .s-about-pill {
+      border: 2px solid var(--sc, #0ea5e9); border-radius: 999px;
+      padding: 8px 16px; text-align: center; background: var(--sb, #ffffff);
+      font-size: 14px; font-weight: 900; color: var(--st, #0f172a);
+    }
+    .s-left-media img, .s-left-media video,
+    .s-mid-optional-ad img, .s-mid-optional-ad video,
+    .s-series-media-box img, .s-series-media-box video {
+      max-width: 100%; max-height: 195px; object-fit: contain; border-radius: 12px; display: block;
+    }
+
+    .s-books-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .s-book-card {
+      border: 2px solid var(--sc, #0ea5e9); border-radius: 22px;
+      min-height: 128px; padding: 14px;
+      background: var(--sb, #ffffff); color: var(--st, #0f172a); text-decoration: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 4px;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .s-book-card:hover { transform: translateY(-2px); filter: brightness(0.97); }
+    .s-book-main { font-size: 18px; font-weight: 900; }
+    .s-book-sub { font-size: 12px; font-weight: 700; color: #334155; }
+
+    .s-bottom-optional-ad {
+      border: 2px solid var(--sc, #0ea5e9); border-radius: 999px;
+      padding: 12px 22px; text-align: center; background: var(--sb, #ffffff);
+      font-size: 14px; font-weight: 800; line-height: 1.45; color: var(--st, #0f172a);
+      max-width: 760px; margin: 0 auto;
+    }
+
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    @media (max-width: 860px) {
+      .s-top-layout { grid-template-columns: 1fr; }
+      .s-books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .s-header-grid { grid-template-columns: 72px minmax(0, 1fr) 72px; }
+      .s-books-grid { grid-template-columns: 1fr; }
+      .s-bottom-optional-ad { border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="series-view-shell" id="seriesViewShell">
+    <header class="s-header-grid">
+      <div class="publisher-logo-card" id="pubLogoSlot">شعار الناشر</div>
+      <div class="series-title-box" id="seriesHeadingBox">سلسلة الإملاء</div>
+      <div class="yusatirun-colored-logo" id="yusLogoSlot">شعار السلسلة</div>
+    </header>
+
+    <section class="s-top-layout">
+      <div class="s-left-media" id="seriesPromoMediaSlot">فيديو<br>أو<br>صورة حسب الرفع</div>
+      <div class="s-mid-optional-ad" id="seriesMidAdSlot" style="display:none;"></div>
+      <div class="s-right-stack">
+        <div class="s-series-media-box" id="seriesMainMediaSlot">فيديو<br>أو<br>صورة السلسلة</div>
+        <div class="s-about-pill" id="seriesAboutPill">شرح عن السلسلة</div>
+      </div>
+    </section>
+
+    <section class="s-books-grid" id="seriesBooksCards"></section>
+
+    <footer class="s-bottom-optional-ad" id="seriesBottomAdSlot" style="display:none;"></footer>
+  </div>
+
+  <a class="yus-back-bottom-left" href="series_view.html" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const themes = {
+        tamhidi: { name: "التمهيدي", count: 2,  dynamic: false, c: "#f97316", b: "#fff7ed", t: "#9a3412" },
+        naskh:   { name: "النسخ",    count: 6,  dynamic: false, c: "#16a34a", b: "#f0fdf4", t: "#166534" },
+        imla:    { name: "الإملاء",  count: 8,  dynamic: false, c: "#0ea5e9", b: "#f0f9ff", t: "#0369a1" },
+        qiraa:   { name: "القراءة",  count: 9,  dynamic: false, c: "#ef4444", b: "#fef2f2", t: "#991b1b" },
+        tabir:   { name: "التعبير",  count: 9,  dynamic: false, c: "#eab308", b: "#fefce8", t: "#854d0e" },
+        qawaid:  { name: "القواعد",  count: 9,  dynamic: false, c: "#1e40af", b: "#eff6ff", t: "#1e3a8a" },
+        balagha: { name: "البلاغة",  count: 3,  dynamic: false, c: "#d97706", b: "#fffbeb", t: "#92400e" },
+        adilla:  { name: "الأدلة",   count: 0,  dynamic: true,  c: "#64748b", b: "#f1f5f9", t: "#334155" }
+      };
+      const arDigits = ["١","٢","٣","٤","٥","٦","٧","٨","٩"];
+
+      const params = new URLSearchParams(window.location.search);
+      const sKey = (params.get("series") || "imla").toLowerCase();
+      const th = themes[sKey] || themes.imla;
+
+      let displayName = th.name;
+      try {
+        const cn = (localStorage.getItem(`yusatirun_series_custom_name_${sKey}`) || "").trim();
+        if (cn) displayName = cn;
+      } catch (e) {}
+
+      const shell = document.getElementById("seriesViewShell");
+      shell.style.setProperty("--sc", th.c);
+      shell.style.setProperty("--sb", th.b);
+      shell.style.setProperty("--st", th.t);
+
+      document.title = `سلسلة ${displayName} — مجموعة يسطرون التعليمية`;
+      document.getElementById("seriesHeadingBox").textContent = `سلسلة ${displayName}`;
+      document.getElementById("yusLogoSlot").textContent = `شعار ${displayName}`;
+
+      let totalBooks = th.count;
+      if (th.dynamic) {
+        try {
+          totalBooks = Math.max(parseInt(localStorage.getItem(`yusatirun_custom_books_count_${sKey}`) || "0", 10) || 0, 0);
+        } catch (e) { totalBooks = 0; }
+      }
+
+      const grid = document.getElementById("seriesBooksCards");
+      grid.innerHTML = "";
+      for (let b = 1; b <= totalBooks; b++) {
+        const a = document.createElement("a");
+        a.className = "s-book-card";
+        a.href = `book_view.html?series=${encodeURIComponent(sKey)}&book=${b}`;
+        a.innerHTML = `<div class="s-book-main">كتاب ${arDigits[b - 1] || b}</div><div class="s-book-sub">سلسلة ${displayName}</div>`;
+        grid.appendChild(a);
+      }
+
+      function mountRec(el, rec) {
+        if (!el || !rec) return false;
+        if (rec.blob) {
+          const url = URL.createObjectURL(rec.blob);
+          const mime = (rec.fileType || rec.blob.type || "").toLowerCase();
+          const name = (rec.fileName || "").toLowerCase();
+          const isVid = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".mov") || name.endsWith(".webm");
+          el.innerHTML = "";
+          if (isVid) {
+            const v = document.createElement("video");
+            v.src = url; v.muted = true; v.loop = true; v.playsInline = true; v.controls = true;
+            el.appendChild(v);
+          } else {
+            const img = document.createElement("img");
+            img.src = url; img.alt = "";
+            el.appendChild(img);
+          }
+          return true;
+        }
+        const txt = (rec.text || rec.value || "").trim();
+        if (txt) {
+          el.textContent = txt;
+          return true;
+        }
+        return false;
+      }
+
+      if (window.indexedDB) {
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onsuccess = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) return;
+          const tx = db.transaction("home_ui_slots", "readonly");
+          const getAll = tx.objectStore("home_ui_slots").getAll();
+          getAll.onsuccess = () => {
+            const map = {};
+            (getAll.result || []).forEach(r => { if (r && r.key) map[r.key] = r; });
+            if (map["logo"]) mountRec(document.getElementById("pubLogoSlot"), map["logo"]);
+            if (map[`series_${sKey}_logo`]) mountRec(document.getElementById("yusLogoSlot"), map[`series_${sKey}_logo`]);
+            if (map[`series_${sKey}_promo_ad`]) mountRec(document.getElementById("seriesPromoMediaSlot"), map[`series_${sKey}_promo_ad`]);
+            if (map[`series_${sKey}_main_media`]) mountRec(document.getElementById("seriesMainMediaSlot"), map[`series_${sKey}_main_media`]);
+            if (map[`series_${sKey}_about`]) mountRec(document.getElementById("seriesAboutPill"), map[`series_${sKey}_about`]);
+
+            const midBox = document.getElementById("seriesMidAdSlot");
+            if (map[`series_${sKey}_mid_ad`] && mountRec(midBox, map[`series_${sKey}_mid_ad`])) {
+              midBox.style.display = "flex";
+            }
+            const botRec = map[`series_${sKey}_motivational_ad`] || map[`series_${sKey}_bottom_ad`];
+            const botBox = document.getElementById("seriesBottomAdSlot");
+            if (botRec && mountRec(botBox, botRec)) {
+              botBox.style.display = "block";
+            }
+          };
+        };
+      }
+    })();
+  
+      // عرض الشعار الجاهز الخاص بالسلسلة (<series>_logo) كما هو دون أي تلوين برمجي
+      (function mountFixedSeriesLogo() {
+        const seriesNames = {
+          tamhidi: "التمهيدي",
+          naskh:   "النسخ",
+          imla:    "الإملاء",
+          qiraa:   "القراءة",
+          tabir:   "التعبير",
+          qawaid:  "القواعد",
+          balagha: "البلاغة",
+          adilla:  "الأدلة"
+        };
+        const params = new URLSearchParams(window.location.search);
+        const sKey = (params.get("series") || "tamhidi").toLowerCase();
+        let sLabel = seriesNames[sKey] || sKey;
+        try {
+          const custom = (localStorage.getItem(`yusatirun_series_custom_name_${sKey}`) || "").trim();
+          if (custom) sLabel = custom;
+        } catch (e) {}
+
+        const targets = [
+          document.getElementById("yusLogoSlot"),
+          document.getElementById("yusatirunLogoBox"),
+          document.getElementById("seriesLogoSlot")
+        ].filter(Boolean);
+
+        targets.forEach((el) => {
+          el.style.background = "transparent";
+          el.style.color = "#0f172a";
+          if (!el.querySelector("img, video")) {
+            el.textContent = `${sKey}_logo`;
+          }
+        });
+
+        if (!window.indexedDB) return;
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onsuccess = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) return;
+          const tx = db.transaction("home_ui_slots", "readonly");
+          const store = tx.objectStore("home_ui_slots");
+          const rPrimary = store.get(`${sKey}_logo`);
+          rPrimary.onsuccess = () => {
+            const rec = rPrimary.result;
+            if (rec && rec.blob) {
+              const url = URL.createObjectURL(rec.blob);
+              targets.forEach((el) => {
+                el.style.background = "transparent";
+                el.innerHTML = `<img src="${url}" alt="${sKey}_logo (${sLabel})" style="max-width:100%; max-height:66px; object-fit:contain; display:block;" />`;
+              });
+              return;
+            }
+            const rFallback = store.get(`series_${sKey}_logo`);
+            rFallback.onsuccess = () => {
+              const rec2 = rFallback.result;
+              if (!rec2 || !rec2.blob) return;
+              const url2 = URL.createObjectURL(rec2.blob);
+              targets.forEach((el) => {
+                el.style.background = "transparent";
+                el.innerHTML = `<img src="${url2}" alt="${sKey}_logo (${sLabel})" style="max-width:100%; max-height:66px; object-fit:contain; display:block;" />`;
+              });
+            };
+          };
+        };
+      })();
+
+  </script>
+
+<script>
+(function applyRoleBrowseOnlyPermissions() {
+  if (window.__yusRoleBrowsePermissionsApplied) return;
+  window.__yusRoleBrowsePermissionsApplied = true;
+
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  const activeRole = readJson("yusatirun_active_session", null);
+  const roleName = activeRole && activeRole.role ? activeRole.role : "visitor";
+  const isReadOnlyRole = (roleName === "visitor" || roleName === "student" || roleName === "parent");
+
+  function lockEditingControls() {
+    if (!isReadOnlyRole) return;
+
+    document.querySelectorAll("button, a, input[type='button'], input[type='submit']").forEach((el) => {
+      const txt = (el.textContent || el.value || "").trim();
+      const isEditAction =
+        el.hasAttribute("data-edit") ||
+        el.hasAttribute("data-delete") ||
+        el.hasAttribute("data-add") ||
+        /إضافة|حذف|تعديل|تحرير|رفع|تثبيت|إدارة|لوحة المالك|داشبورد/.test(txt);
+
+      if (isEditAction && !el.closest(".yus-back-bottom-left")) {
+        el.style.display = "none";
+      }
+    });
+
+    document.querySelectorAll("[contenteditable='true']").forEach((el) => {
+      el.setAttribute("contenteditable", "false");
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", lockEditingControls);
+  } else {
+    lockEditingControls();
+  }
+  setTimeout(lockEditingControls, 400);
+})();
+</script>
+
+
+<script id="yusSyncMediaAndSteppedBack">
+(function () {
+  if (window.__yusSyncMediaAndSteppedBackDone) return;
+  window.__yusSyncMediaAndSteppedBackDone = true;
+
+  var params = new URLSearchParams(window.location.search);
+  var sKey = params.get("series") || "tamhidi";
+
+  // تسجيل مسار الزيارة للرجوع خطوة بخطوة وصولاً إلى index.html
+  try {
+    var stackKey = "yusatirun_nav_stack_v1";
+    var stack = JSON.parse(sessionStorage.getItem(stackKey) || "[]");
+    var here = window.location.pathname + window.location.search;
+    if (stack[stack.length - 1] !== here) {
+      stack.push(here);
+      sessionStorage.setItem(stackKey, JSON.stringify(stack));
+    }
+  } catch (e) {}
+
+  function renderBlob(container, rec) {
+    if (!container || !rec || !rec.blob) return;
+    var url = URL.createObjectURL(rec.blob);
+    var mime = rec.fileType || (rec.blob && rec.blob.type) || "";
+    if (mime.indexOf("video/") === 0) {
+      container.innerHTML = '<video src="' + url + '" autoplay muted loop playsinline controls style="width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;"></video>';
+    } else {
+      container.innerHTML = '<img src="' + url + '" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:12px;display:block;" />';
+    }
+  }
+
+  function hydrateAllSlots(db) {
+    if (!db || !db.objectStoreNames.contains("home_ui_slots")) return;
+    var tx = db.transaction("home_ui_slots", "readonly");
+    var st = tx.objectStore("home_ui_slots");
+    var req = st.getAll();
+    req.onsuccess = function () {
+      var rows = req.result || [];
+      var map = {};
+      rows.forEach(function (r) {
+        if (r && r.key && r.blob) map[r.key] = r;
+      });
+
+      var logoRec = map["series_logo_" + sKey] || map[sKey + "_logo"] || map["second_hub_brand_logo"];
+      var heroRec = map["series_hero_promo_" + sKey] || map["series_promo_" + sKey] || map[sKey + "_promo"];
+      var mediaRec = map["series_media_" + sKey] || map["series_cover_" + sKey] || map[sKey + "_media"];
+      var cover1Rec = map["book_cover_" + sKey + "_1"] || map[sKey + "_book_1_cover"] || map["series_" + sKey + "_book_1_cover"];
+      var cover2Rec = map["book_cover_" + sKey + "_2"] || map[sKey + "_book_2_cover"] || map["series_" + sKey + "_book_2_cover"];
+
+      // تعبئة الصناديق المطابقة بالمعرفات أو النصوص
+      var targets = Array.prototype.slice.call(document.querySelectorAll("div, section, figure, a"));
+      targets.forEach(function (el) {
+        var id = (el.id || "").toLowerCase();
+        var txt = (el.textContent || "").trim();
+        if (id.indexOf("logo") !== -1 && id.indexOf("pub") === -1 && logoRec && !el.querySelector("img,video")) {
+          renderBlob(el, logoRec);
+        } else if ((id.indexOf("hero") !== -1 || id.indexOf("promo") !== -1 || txt.indexOf("فيديو أو صورة حسب الرفع") !== -1) && heroRec && !el.querySelector("img,video")) {
+          renderBlob(el, heroRec);
+        } else if ((id.indexOf("media") !== -1 || txt.indexOf("فيديو أو صورة السلسلة") !== -1) && mediaRec && !el.querySelector("img,video")) {
+          renderBlob(el, mediaRec);
+        } else if ((id.indexOf("book_1") !== -1 || id.indexOf("b1") !== -1) && cover1Rec && !el.querySelector("img,video")) {
+          renderBlob(el, cover1Rec);
+        } else if ((id.indexOf("book_2") !== -1 || id.indexOf("b2") !== -1) && cover2Rec && !el.querySelector("img,video")) {
+          renderBlob(el, cover2Rec);
+        }
+      });
+
+      // تعبئة شرح السلسلة إن وُجد في localStorage
+      try {
+        var meta = JSON.parse(localStorage.getItem("yusatirun_series_meta_" + sKey) || "{}");
+        if (meta && meta.about) {
+          targets.forEach(function (el) {
+            if (!el.children.length && (el.textContent || "").trim() === "شرح عن السلسلة") {
+              el.textContent = meta.about;
+            }
+          });
+        }
+      } catch (e) {}
+    };
+  }
+
+  if (window.indexedDB) {
+    var openReq = indexedDB.open("YusatirunPlatformV2DB", 3);
+    openReq.onsuccess = function (ev) { hydrateAllSlots(ev.target.result); };
+  }
+
+  // ضبط زر الرجوع ليرجع تدريجياً حتى الصفحة الرئيسية المحمية ../index.html
+  function bindSteppedBack() {
+    var backEl = document.querySelector(".yus-back-bottom-left, [aria-label='رجوع'], a[href*='second_hub.html'], a[href*='owner_dashboard.html']");
+    if (!backEl) return;
+    backEl.setAttribute("href", "../index.html");
+    backEl.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      try {
+        var stackKey = "yusatirun_nav_stack_v1";
+        var stack = JSON.parse(sessionStorage.getItem(stackKey) || "[]");
+        var here = window.location.pathname + window.location.search;
+        if (stack[stack.length - 1] === here) stack.pop();
+        var prev = stack.pop();
+        sessionStorage.setItem(stackKey, JSON.stringify(stack));
+        if (prev && prev !== here) {
+          window.location.href = prev;
+          return;
+        }
+      } catch (e) {}
+      window.location.href = "../index.html";
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindSteppedBack);
+  } else {
+    bindSteppedBack();
+  }
+})();
+</script>
+
+</body>
+</html>

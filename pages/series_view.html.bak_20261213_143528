@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحة السلسلة — مجموعة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: var(--page-bg, linear-gradient(160deg, #fff7ed 0%, #ffedd5 55%, #fffbeb 100%));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #0f172a; direction: rtl;
+    }
+    body { padding: 22px clamp(12px, 2.5vw, 24px) 96px; }
+
+    .blueprint-wrap {
+      max-width: 1020px; margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid var(--accent, #ea580c);
+      border-radius: 30px;
+      padding: clamp(16px, 2.5vw, 26px);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+    }
+
+    .top-bar {
+      display: grid;
+      grid-template-columns: 122px 1fr 122px;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .pill-box {
+      min-height: 78px;
+      border: 2.5px solid var(--accent, #ea580c);
+      border-radius: 22px;
+      background: var(--soft, #ffedd5);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 8px 10px; text-align: center;
+      font-weight: 900; font-size: 13px; color: #0f172a;
+      overflow: hidden;
+    }
+    .pill-box img { max-width: 100%; max-height: 60px; object-fit: contain; display: block; }
+    .series-logo-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 12px;
+      background: var(--accent, #ea580c); color: #ffffff;
+      font-weight: 900; font-size: 13px; line-height: 1.25;
+    }
+
+    .series-banner {
+      min-height: 78px;
+      border: 2.5px solid var(--accent, #ea580c);
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--soft, #ffedd5) 0%, #ffffff 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px 14px; gap: 8px;
+    }
+    .series-main-title { margin: 0; font-size: clamp(20px, 2.5vw, 26px); font-weight: 900; }
+
+    .series-nav-strip {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;
+    }
+    .s-nav-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 36px; padding: 4px 12px; border-radius: 12px;
+      text-decoration: none; border: 2px solid var(--accent, #ea580c);
+      background: #ffffff; color: #0f172a; font-size: 12px; font-weight: 900;
+      overflow: hidden;
+    }
+    .s-nav-btn.active { background: var(--accent, #ea580c); color: #ffffff; }
+    .s-nav-btn img, .s-nav-btn video {
+      max-height: 34px; max-width: 96px; border-radius: 6px; object-fit: contain; display: block;
+    }
+
+    .hero-split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      margin-bottom: 22px;
+      align-items: stretch;
+    }
+    .side-stack { display: flex; flex-direction: column; gap: 12px; }
+    .side-card {
+      border: 2.5px solid var(--accent, #ea580c);
+      border-radius: 22px;
+      background: #ffffff;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; min-height: 92px; overflow: hidden;
+    }
+    .side-card.tinted { background: var(--soft, #ffedd5); }
+    .side-card video, .side-card img {
+      max-width: 100%; max-height: 135px; border-radius: 12px; display: block;
+    }
+    .about-pill {
+      border: 2.5px solid var(--accent, #ea580c);
+      border-radius: 999px;
+      background: #ffffff;
+      padding: 10px 18px;
+      text-align: center;
+      font-size: 14px; font-weight: 800; color: #0f172a;
+    }
+    .hero-main-box {
+      min-height: 250px;
+      border: 2.5px solid var(--accent, #ea580c);
+      border-radius: 28px;
+      background: var(--soft, #ffedd5);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 14px; text-align: center; gap: 10px; overflow: hidden;
+    }
+    .hero-main-box video, .hero-main-box img {
+      max-width: 100%; max-height: 235px; border-radius: 16px; display: block;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .book-tile {
+      border: 2.5px solid var(--accent, #ea580c);
+      border-radius: 24px;
+      background: #ffffff;
+      padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      min-height: 185px;
+    }
+    .book-cover-frame {
+      flex: 1; min-height: 120px; border-radius: 16px;
+      background: var(--soft, #ffedd5);
+      display: flex; align-items: center; justify-content: center;
+      padding: 8px; text-align: center; font-weight: 900; font-size: 16px;
+      overflow: hidden;
+    }
+    .book-cover-frame img { max-width: 100%; max-height: 135px; border-radius: 10px; object-fit: contain; }
+    .book-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .book-open-btn {
+      padding: 7px 14px; border-radius: 10px; background: var(--accent, #ea580c);
+      color: #ffffff; text-decoration: none; font-size: 12px; font-weight: 900;
+    }
+    .book-upload-btn {
+      padding: 6px 11px; border-radius: 10px; border: 1.5px solid var(--accent, #ea580c);
+      background: #ffffff; color: #0f172a; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    .bottom-promo-pill {
+      border: 2.5px solid var(--accent, #ea580c);
+      border-radius: 999px;
+      background: var(--soft, #ffedd5);
+      padding: 14px 22px;
+      text-align: center;
+      font-weight: 900; font-size: 14px;
+      max-width: 760px; margin: 0 auto 10px;
+      overflow: hidden;
+    }
+    .bottom-promo-pill video, .bottom-promo-pill img {
+      max-width: 100%; max-height: 150px; border-radius: 14px; display: block; margin: 0 auto;
+    }
+
+    .yus-back-bottom-left {
+      position: fixed; bottom: 16px; left: 16px; z-index: 9999;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-width: 64px; padding: 8px 14px; border-radius: 14px;
+      background: #000000; color: #ffffff; border: 2px solid #ffffff;
+      text-decoration: none; font-weight: 900; font-size: 13px; line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .yus-back-arrow { font-size: 16px; line-height: 1; color: #ffffff; font-weight: 900; }
+
+    @media (max-width: 860px) { .hero-split { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .top-bar { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="blueprint-wrap" id="seriesBlueprint">
+    <div class="top-bar">
+      <div class="pill-box" id="pubLogoBox">شعار الناشر</div>
+
+      <div class="series-banner">
+        <h1 class="series-main-title" id="seriesTitleEl">سلسلة التمهيدي</h1>
+        <div class="series-nav-strip" id="seriesNavStrip"></div>
+      </div>
+
+      <div class="pill-box" id="seriesBrandLogoBox">
+        <span class="series-logo-pill" id="seriesLogoFallback">يسطرون · التمهيدي</span>
+      </div>
+    </div>
+
+    <div class="hero-split">
+      <div class="side-stack">
+        <div class="side-card tinted" id="seriesMediaCard">
+          <div style="font-weight:900; font-size:14px;">فيديو أو صورة السلسلة</div>
+        </div>
+
+        <div class="side-card" id="optionalTopPromoCard" style="display:none;"></div>
+
+        <div class="about-pill" id="seriesAboutEl">من هنا تبدأ التمهيدي — كتابان تأسيسيان</div>
+      </div>
+
+      <div class="hero-main-box" id="heroPromoBox">
+        <div style="font-size:18px; font-weight:900;">فيديو أو صورة حسب الرفع</div>
+      </div>
+    </div>
+
+    <div class="books-grid" id="booksGrid"></div>
+
+    <div class="bottom-promo-pill" id="optionalBottomPromoCard" style="display:none;"></div>
+  </div>
+
+  <a class="yus-back-bottom-left" href="second_hub.html" aria-label="رجوع">
+    <span>رجوع</span>
+    <span class="yus-back-arrow">←</span>
+  </a>
+
+  <script>
+    (function () {
+      const defaults = {
+        tamhidi: { name: "سلسلة التمهيدي", short: "التمهيدي", badge: "يسطرون · التمهيدي", about: "من هنا تبدأ التمهيدي — كتابان تأسيسيان", accent: "#ea580c", soft: "#ffedd5", bg: "linear-gradient(160deg,#fff7ed 0%,#ffedd5 55%,#fffbeb 100%)", count: 2 },
+        naskh:   { name: "سلسلة النسخ",   short: "النسخ",   badge: "يسطرون · النسخ",   about: "شرح عن السلسلة", accent: "#15803d", soft: "#dcfce7", bg: "linear-gradient(160deg,#f8fafc 0%,#f0fdf4 55%,#dcfce7 100%)", count: 6 },
+        imla:    { name: "سلسلة الإملاء",  short: "الإملاء",  badge: "يسطرون · الإملاء",  about: "شرح عن السلسلة", accent: "#0284c7", soft: "#e0f2fe", bg: "linear-gradient(160deg,#f8fafc 0%,#e0f2fe 55%,#f0f9ff 100%)", count: 8 },
+        qiraa:   { name: "سلسلة القراءة", short: "القراءة", badge: "يسطرون · القراءة", about: "شرح عن السلسلة", accent: "#dc2626", soft: "#fee2e2", bg: "linear-gradient(160deg,#f8fafc 0%,#fef2f2 55%,#fee2e2 100%)", count: 9 },
+        qawaid:  { name: "سلسلة القواعد", short: "القواعد", badge: "يسطرون · القواعد", about: "شرح عن السلسلة", accent: "#1e3a8a", soft: "#dbeafe", bg: "linear-gradient(160deg,#f8fafc 0%,#eff6ff 55%,#dbeafe 100%)", count: 9 },
+        tabir:   { name: "سلسلة التعبير", short: "التعبير", badge: "يسطرون · التعبير", about: "شرح عن السلسلة", accent: "#ca8a04", soft: "#fef9c3", bg: "linear-gradient(160deg,#f8fafc 0%,#fefce8 55%,#fef9c3 100%)", count: 9 },
+        balagha: { name: "سلسلة البلاغة", short: "البلاغة", badge: "يسطرون · البلاغة", about: "شرح عن السلسلة", accent: "#b45309", soft: "#fef3c7", bg: "linear-gradient(160deg,#f8fafc 0%,#fffbeb 55%,#fef3c7 100%)", count: 3 }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const sKey = defaults[params.get("series")] ? params.get("series") : "tamhidi";
+      const def = defaults[sKey];
+
+      let savedMeta = {};
+      try {
+        savedMeta = JSON.parse(localStorage.getItem("yusatirun_series_meta_" + sKey) || "{}");
+      } catch (e) {}
+
+      const accent = savedMeta.accent || def.accent;
+      const soft = savedMeta.soft || def.soft;
+      const aboutText = savedMeta.about || def.about;
+
+      document.documentElement.style.setProperty("--accent", accent);
+      document.documentElement.style.setProperty("--soft", soft);
+      document.documentElement.style.setProperty("--page-bg", savedMeta.bg || def.bg);
+
+      document.getElementById("seriesTitleEl").textContent = def.name;
+      document.title = def.name + " — مجموعة يسطرون التعليمية";
+      document.getElementById("seriesAboutEl").textContent = aboutText;
+
+      const fb = document.getElementById("seriesLogoFallback");
+      if (fb) {
+        fb.textContent = def.badge;
+        fb.style.background = accent;
+      }
+
+      try {
+        localStorage.setItem("yusatirun_active_series_badge", JSON.stringify({
+          series: sKey,
+          label: def.badge,
+          accent: accent,
+          soft: soft
+        }));
+      } catch (e) {}
+
+      const navStrip = document.getElementById("seriesNavStrip");
+      Object.keys(defaults).forEach((k) => {
+        const a = document.createElement("a");
+        a.className = "s-nav-btn" + (k === sKey ? " active" : "");
+        a.href = "series_view.html?series=" + encodeURIComponent(k);
+        a.id = "navBtn_" + k;
+        a.textContent = defaults[k].short;
+        navStrip.appendChild(a);
+      });
+
+      function openDB(cb) {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open("YusatirunPlatformV2DB", 3);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains("home_ui_slots")) {
+            db.createObjectStore("home_ui_slots", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = (ev) => cb(ev.target.result);
+      }
+
+      function putSlot(key, payload, done) {
+        openDB((db) => {
+          const tx = db.transaction("home_ui_slots", "readwrite");
+          tx.objectStore("home_ui_slots").put(Object.assign({ key, updatedAt: Date.now() }, payload));
+          tx.oncomplete = () => done && done();
+        });
+      }
+
+      function renderMediaInto(el, rec, emptyHideEl) {
+        if (!rec || !rec.blob) {
+          if (emptyHideEl) emptyHideEl.style.display = "none";
+          return;
+        }
+        if (emptyHideEl) emptyHideEl.style.display = "";
+        const url = URL.createObjectURL(rec.blob);
+        if ((rec.fileType || "").startsWith("video/")) {
+          el.innerHTML = `<video src="${url}" autoplay muted loop playsinline controls></video>`;
+        } else {
+          el.innerHTML = `<img src="${url}" alt="" />`;
+        }
+      }
+
+      const booksGrid = document.getElementById("booksGrid");
+      for (let i = 1; i <= def.count; i++) {
+        const bKey = `${sKey}_book_${i}`;
+        const card = document.createElement("div");
+        card.className = "book-tile";
+        card.innerHTML = `
+          <div class="book-cover-frame" id="bframe_${bKey}">كتاب ${i}</div>
+          <div class="book-footer">
+            <a class="book-open-btn" href="book_view.html?series=${encodeURIComponent(sKey)}&book=${i}&accent=${encodeURIComponent(accent)}">فتح الكتاب</a>
+            
+          </div>
+        `;
+        booksGrid.appendChild(card);
+
+        card.querySelector(`[data-bcover="${bKey}"]`).addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          putSlot("book_cover_" + bKey, { blob: f, fileName: f.name, fileType: f.type }, () => {
+            const box = document.getElementById("bframe_" + bKey);
+            if (box) box.innerHTML = `<img src="${URL.createObjectURL(f)}" alt="كتاب ${i}" />`;
+          });
+        });
+      }
+
+      openDB((db) => {
+        const tx = db.transaction("home_ui_slots", "readonly");
+        const st = tx.objectStore("home_ui_slots");
+
+        st.get("second_hub_publisher_logo").onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(document.getElementById("pubLogoBox"), e.target.result);
+          }
+        };
+        st.get("series_logo_" + sKey).onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(document.getElementById("seriesBrandLogoBox"), e.target.result);
+          }
+        };
+        st.get("series_hero_promo_" + sKey).onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(document.getElementById("heroPromoBox"), e.target.result);
+          }
+        };
+        st.get("series_media_" + sKey).onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(document.getElementById("seriesMediaCard"), e.target.result);
+          }
+        };
+        const topCard = document.getElementById("optionalTopPromoCard");
+        st.get("series_top_promo_" + sKey).onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(topCard, e.target.result, topCard);
+          } else {
+            topCard.style.display = "none";
+          }
+        };
+        const botCard = document.getElementById("optionalBottomPromoCard");
+        st.get("series_bottom_promo_" + sKey).onsuccess = (e) => {
+          if (e.target.result && e.target.result.blob) {
+            renderMediaInto(botCard, e.target.result, botCard);
+          } else {
+            botCard.style.display = "none";
+          }
+        };
+
+        // عرض GIF أو فيديو أو صورة مرفوعة لكل زر سلسلة في شريط التنقل
+        Object.keys(defaults).forEach((nk) => {
+          st.get("series_nav_btn_" + nk).onsuccess = (e) => {
+            const rec = e.target.result;
+            const btnEl = document.getElementById("navBtn_" + nk);
+            if (rec && rec.blob && btnEl) {
+              const url = URL.createObjectURL(rec.blob);
+              if ((rec.fileType || "").startsWith("video/")) {
+                btnEl.innerHTML = `<video src="${url}" autoplay muted loop playsinline></video>`;
+              } else {
+                btnEl.innerHTML = `<img src="${url}" alt="${defaults[nk].short}" />`;
+              }
+            }
+          };
+        });
+
+        for (let i = 1; i <= def.count; i++) {
+          const bKey = `${sKey}_book_${i}`;
+          st.get("book_cover_" + bKey).onsuccess = (e) => {
+            const box = document.getElementById("bframe_" + bKey);
+            if (e.target.result && e.target.result.blob && box) {
+              box.innerHTML = `<img src="${URL.createObjectURL(e.target.result.blob)}" alt="كتاب ${i}" />`;
+            }
+          };
+        }
+      });
+    })();
+  </script>
+
+<script id="yusSyncMediaAndSteppedBack">
+(function () {
+  if (window.__yusSyncMediaAndSteppedBackDone) return;
+  window.__yusSyncMediaAndSteppedBackDone = true;
+
+  var params = new URLSearchParams(window.location.search);
+  var sKey = params.get("series") || "tamhidi";
+
+  // تسجيل مسار الزيارة للرجوع خطوة بخطوة وصولاً إلى index.html
+  try {
+    var stackKey = "yusatirun_nav_stack_v1";
+    var stack = JSON.parse(sessionStorage.getItem(stackKey) || "[]");
+    var here = window.location.pathname + window.location.search;
+    if (stack[stack.length - 1] !== here) {
+      stack.push(here);
+      sessionStorage.setItem(stackKey, JSON.stringify(stack));
+    }
+  } catch (e) {}
+
+  function renderBlob(container, rec) {
+    if (!container || !rec || !rec.blob) return;
+    var url = URL.createObjectURL(rec.blob);
+    var mime = rec.fileType || (rec.blob && rec.blob.type) || "";
+    if (mime.indexOf("video/") === 0) {
+      container.innerHTML = '<video src="' + url + '" autoplay muted loop playsinline controls style="width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;"></video>';
+    } else {
+      container.innerHTML = '<img src="' + url + '" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:12px;display:block;" />';
+    }
+  }
+
+  function hydrateAllSlots(db) {
+    if (!db || !db.objectStoreNames.contains("home_ui_slots")) return;
+    var tx = db.transaction("home_ui_slots", "readonly");
+    var st = tx.objectStore("home_ui_slots");
+    var req = st.getAll();
+    req.onsuccess = function () {
+      var rows = req.result || [];
+      var map = {};
+      rows.forEach(function (r) {
+        if (r && r.key && r.blob) map[r.key] = r;
+      });
+
+      var logoRec = map["series_logo_" + sKey] || map[sKey + "_logo"] || map["second_hub_brand_logo"];
+      var heroRec = map["series_hero_promo_" + sKey] || map["series_promo_" + sKey] || map[sKey + "_promo"];
+      var mediaRec = map["series_media_" + sKey] || map["series_cover_" + sKey] || map[sKey + "_media"];
+      var cover1Rec = map["book_cover_" + sKey + "_1"] || map[sKey + "_book_1_cover"] || map["series_" + sKey + "_book_1_cover"];
+      var cover2Rec = map["book_cover_" + sKey + "_2"] || map[sKey + "_book_2_cover"] || map["series_" + sKey + "_book_2_cover"];
+
+      // تعبئة الصناديق المطابقة بالمعرفات أو النصوص
+      var targets = Array.prototype.slice.call(document.querySelectorAll("div, section, figure, a"));
+      targets.forEach(function (el) {
+        var id = (el.id || "").toLowerCase();
+        var txt = (el.textContent || "").trim();
+        if (id.indexOf("logo") !== -1 && id.indexOf("pub") === -1 && logoRec && !el.querySelector("img,video")) {
+          renderBlob(el, logoRec);
+        } else if ((id.indexOf("hero") !== -1 || id.indexOf("promo") !== -1 || txt.indexOf("فيديو أو صورة حسب الرفع") !== -1) && heroRec && !el.querySelector("img,video")) {
+          renderBlob(el, heroRec);
+        } else if ((id.indexOf("media") !== -1 || txt.indexOf("فيديو أو صورة السلسلة") !== -1) && mediaRec && !el.querySelector("img,video")) {
+          renderBlob(el, mediaRec);
+        } else if ((id.indexOf("book_1") !== -1 || id.indexOf("b1") !== -1) && cover1Rec && !el.querySelector("img,video")) {
+          renderBlob(el, cover1Rec);
+        } else if ((id.indexOf("book_2") !== -1 || id.indexOf("b2") !== -1) && cover2Rec && !el.querySelector("img,video")) {
+          renderBlob(el, cover2Rec);
+        }
+      });
+
+      // تعبئة شرح السلسلة إن وُجد في localStorage
+      try {
+        var meta = JSON.parse(localStorage.getItem("yusatirun_series_meta_" + sKey) || "{}");
+        if (meta && meta.about) {
+          targets.forEach(function (el) {
+            if (!el.children.length && (el.textContent || "").trim() === "شرح عن السلسلة") {
+              el.textContent = meta.about;
+            }
+          });
+        }
+      } catch (e) {}
+    };
+  }
+
+  if (window.indexedDB) {
+    var openReq = indexedDB.open("YusatirunPlatformV2DB", 3);
+    openReq.onsuccess = function (ev) { hydrateAllSlots(ev.target.result); };
+  }
+
+  // ضبط زر الرجوع ليرجع تدريجياً حتى الصفحة الرئيسية المحمية ../index.html
+  function bindSteppedBack() {
+    var backEl = document.querySelector(".yus-back-bottom-left, [aria-label='رجوع'], a[href*='second_hub.html'], a[href*='owner_dashboard.html']");
+    if (!backEl) return;
+    backEl.setAttribute("href", "../index.html");
+    backEl.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      try {
+        var stackKey = "yusatirun_nav_stack_v1";
+        var stack = JSON.parse(sessionStorage.getItem(stackKey) || "[]");
+        var here = window.location.pathname + window.location.search;
+        if (stack[stack.length - 1] === here) stack.pop();
+        var prev = stack.pop();
+        sessionStorage.setItem(stackKey, JSON.stringify(stack));
+        if (prev && prev !== here) {
+          window.location.href = prev;
+          return;
+        }
+      } catch (e) {}
+      window.location.href = "../index.html";
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindSteppedBack);
+  } else {
+    bindSteppedBack();
+  }
+})();
+</script>
+
+
+<style id="yusSeries1080FullBleedStyle">
+  .book-upload-btn { display: none !important; }
+  .hero-main-box,
+  .side-card.tinted,
+  .book-cover-frame {
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .book-cover-frame {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    min-height: 170px;
+  }
+  .hero-main-box video,
+  .hero-main-box img,
+  .side-card video,
+  .side-card img,
+  .book-cover-frame video,
+  .book-cover-frame img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+    display: block !important;
+  }
+</style>
+<script id="yusSeriesCleanAnd1080Script">
+(function () {
+  if (window.__yusSeriesCleanAnd1080Done) return;
+  window.__yusSeriesCleanAnd1080Done = true;
+
+  function cleanView() {
+    document.querySelectorAll(".book-upload-btn").forEach(function (el) {
+      el.remove();
+    });
+    document.querySelectorAll("a, button").forEach(function (el) {
+      if ((el.textContent || "").trim() === "غلاف") {
+        el.remove();
+      }
+    });
+    document.querySelectorAll("video").forEach(function (v) {
+      v.muted = true;
+      v.defaultMuted = true;
+      v.autoplay = true;
+      v.loop = true;
+      v.playsInline = true;
+      var p = v.play();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", cleanView);
+  } else {
+    cleanView();
+  }
+  setTimeout(cleanView, 250);
+  setTimeout(cleanView, 750);
+})();
+</script>
+
+
+<style id="yusSeriesLayoutBoundsFix">
+  .blueprint-wrap {
+    display: block !important;
+    overflow: visible !important;
+  }
+  .hero-main-box {
+    height: 250px !important;
+    max-height: 250px !important;
+    min-height: 250px !important;
+  }
+  .side-card.tinted {
+    height: 125px !important;
+    max-height: 125px !important;
+    min-height: 125px !important;
+  }
+  .book-cover-frame {
+    height: 170px !important;
+    max-height: 170px !important;
+    min-height: 170px !important;
+    aspect-ratio: auto !important;
+  }
+  .hero-main-box video,
+  .hero-main-box img,
+  .side-card video,
+  .side-card img,
+  .book-cover-frame video,
+  .book-cover-frame img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+</style>
+
+</body>
+</html>

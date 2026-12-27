@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الدخول والأدوار — منصة يسطرون التعليمية</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 52px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .entry-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 30px;
+      padding: 22px 20px 32px;
+      text-align: center;
+    }
+    #entryLogoSlot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 70px;
+      margin: 6px auto 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+    #entryLogoSlot img,
+    #entryLogoSlot video {
+      max-height: 130px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .default-logo-box {
+      border: 2.5px solid #0f172a;
+      border-radius: 18px;
+      padding: 10px 26px;
+      font-size: 20px;
+      font-weight: 900;
+      background: #ffffff;
+    }
+    .compact-videos-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0 22px;
+    }
+    .mini-media-card {
+      width: 145px;
+      border: 2.5px solid #0f172a;
+      border-radius: 14px;
+      padding: 6px;
+      background: #ffffff;
+    }
+    .mini-media-card.orange { border-color: #f97316; }
+    .mini-media-card.green  { border-color: #16a34a; }
+    .mini-media-card.sky    { border-color: #0ea5e9; }
+    .mini-media-card.red    { border-color: #dc2626; }
+    .mini-media-card.yellow { border-color: #eab308; }
+    .mini-media-card.navy   { border-color: #1e3a8a; }
+    .mini-media-card.gold   { border-color: #d4af37; }
+    .mini-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .mini-media-card video,
+    .mini-media-card img {
+      width: 100%;
+      height: 86px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .roles-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .role-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 16px;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-teacher   { background: #15803d; }
+    .btn-principal { background: #0f3d5e; }
+    .btn-student   { background: #1d4ed8; }
+    .btn-parent    { background: #7e22ce; }
+    .btn-visitor   { background: #be123c; }
+
+    .actions-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      border: 2px solid #0f172a;
+      border-radius: 999px;
+      padding: 8px 24px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-pill.primary {
+      background: #0f3d5e;
+      color: #ffffff;
+      border-color: #0f3d5e;
+    }
+  </style>
+</head>
+<body>
+  <div class="entry-shell">
+    <div id="entryLogoSlot" title="اضغط 3 مرات للوحة المالك">
+      <div class="default-logo-box">الشعار</div>
+    </div>
+
+    <div class="compact-videos-row" id="compactVideosRow"></div>
+
+    <div class="roles-title">اختر صفة الدخول</div>
+    <div class="roles-grid">
+      <button type="button" class="role-btn btn-teacher" data-role="teacher">أستاذ</button>
+      <button type="button" class="role-btn btn-principal" data-role="principal">مدير مدرسة</button>
+      <button type="button" class="role-btn btn-student" data-role="student">طالب</button>
+      <button type="button" class="role-btn btn-parent" data-role="parent">ولي أمر</button>
+      <button type="button" class="role-btn btn-visitor" data-role="visitor">زائر</button>
+    </div>
+
+    <div class="actions-row">
+      <a href="../index.html" class="nav-pill">رجوع</a>
+      <a href="series_books.html?series=tamhidi" class="nav-pill primary">الصفحة التالية</a>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const DB_NAME = "YusatirunPlatformV2DB";
+      const STORE_NAME = "home_ui_slots";
+      const SERIES_ORDER = [
+        { key: "tamhidi", name: "التمهيدي", tone: "orange" },
+        { key: "naskh",   name: "النسخ",    tone: "green" },
+        { key: "imla",    name: "الإملاء",   tone: "sky" },
+        { key: "qiraa",   name: "القراءة",  tone: "red" },
+        { key: "tabir",   name: "التعبير",  tone: "yellow" },
+        { key: "qawaid",  name: "القواعد",  tone: "navy" },
+        { key: "balagha", name: "البلاغة",  tone: "gold" }
+      ];
+
+      function enforceLoops() {
+        document.querySelectorAll("video").forEach(function(v) {
+          v.controls = false;
+          v.muted = true;
+          v.loop = true;
+          v.autoplay = true;
+          v.playsInline = true;
+          if (v.paused) {
+            var p = v.play();
+            if (p && typeof p.catch === "function") { p.catch(function() {}); }
+          }
+          v.addEventListener("pause", function() {
+            if (!v.ended) {
+              var p2 = v.play();
+              if (p2 && typeof p2.catch === "function") { p2.catch(function() {}); }
+            }
+          });
+        });
+      }
+
+      function appendMediaElement(container, item) {
+        if (!item || !item.blob) return;
+        const url = URL.createObjectURL(item.blob);
+        const mime = (item.fileType || item.blob.type || "").toLowerCase();
+        const name = (item.fileName || "").toLowerCase();
+        const isVid = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".mov") || name.endsWith(".webm");
+        if (isVid) {
+          const vid = document.createElement("video");
+          vid.src = url;
+          vid.muted = true;
+          vid.autoplay = true;
+          vid.loop = true;
+          vid.playsInline = true;
+          container.appendChild(vid);
+        } else {
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = item.fileName || "";
+          container.appendChild(img);
+        }
+      }
+
+      function loadEntryData() {
+        if (!window.indexedDB) return;
+        try {
+          const req = indexedDB.open(DB_NAME, 2);
+          req.onupgradeneeded = function(ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: "key" });
+            }
+          };
+          req.onsuccess = function(ev) {
+            const db = ev.target.result;
+            const tx = db.transaction(STORE_NAME, "readonly");
+            const allReq = tx.objectStore(STORE_NAME).getAll();
+            allReq.onsuccess = function() {
+              const map = {};
+              (allReq.result || []).forEach(function(r) {
+                if (r && r.key) map[r.key] = r;
+              });
+
+              const logoSlot = document.getElementById("entryLogoSlot");
+              if (map.logo && map.logo.blob && logoSlot) {
+                logoSlot.innerHTML = "";
+                appendMediaElement(logoSlot, map.logo);
+              }
+
+              const row = document.getElementById("compactVideosRow");
+              if (row) {
+                row.innerHTML = "";
+                SERIES_ORDER.forEach(function(s) {
+                  const rec = map["series_" + s.key];
+                  if (rec && rec.blob) {
+                    const card = document.createElement("div");
+                    card.className = "mini-media-card " + s.tone;
+                    const t = document.createElement("div");
+                    t.className = "mini-title";
+                    t.textContent = s.name;
+                    card.appendChild(t);
+                    appendMediaElement(card, rec);
+                    row.appendChild(card);
+                  }
+                });
+              }
+
+              enforceLoops();
+              setTimeout(enforceLoops, 350);
+            };
+          };
+        } catch (e) {}
+      }
+
+      document.addEventListener("DOMContentLoaded", function() {
+        loadEntryData();
+        enforceLoops();
+
+        let clicks = 0;
+        let timer = null;
+        const logoEl = document.getElementById("entryLogoSlot");
+        if (logoEl) {
+          logoEl.addEventListener("click", function(ev) {
+            ev.stopPropagation();
+            clicks += 1;
+            clearTimeout(timer);
+            if (clicks >= 3) {
+              clicks = 0;
+              window.location.href = "owner.html";
+              return;
+            }
+            timer = setTimeout(function() { clicks = 0; }, 900);
+          });
+        }
+
+        document.querySelectorAll(".role-btn[data-role]").forEach(function(btn) {
+          btn.addEventListener("click", function() {
+            const role = btn.getAttribute("data-role") || "visitor";
+            window.location.href = "login.html?role=" + encodeURIComponent(role);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

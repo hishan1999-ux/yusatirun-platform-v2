@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المالك والتحكم بالمنصة</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .owner-frame {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 28px;
+      padding: 26px 22px 32px;
+    }
+    .owner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .owner-title {
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .back-btn {
+      border: 2px solid #0f172a;
+      border-radius: 999px;
+      padding: 8px 22px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .section-box {
+      border: 2.5px solid #0f172a;
+      border-radius: 22px;
+      padding: 24px 18px;
+      background: #ffffff;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .section-box:hover {
+      background: #f1f5f9;
+      transform: translateY(-2px);
+    }
+    .section-name {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .section-hint {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+  
+    /* زر الرجوع الموحد والثابت: أسود + سهم أبيض + كلمة رجوع فوقه في الزاوية السفلية اليسرى */
+    .yus-back-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+    .yus-back-bottom-left:hover {
+      background: #18181b;
+      transform: translateY(-1px);
+    }
+    .yus-back-arrow {
+      font-size: 16px;
+      line-height: 1;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="owner-frame">
+    <div class="owner-top">
+      <div class="owner-title">لوحة المالك والتحكم بالمنصة</div>
+      <a href="../index.html" class="back-btn">رجوع</a>
+    </div>
+
+    <div class="sections-grid">
+      <div class="section-box" data-target="home_ui">
+        <div class="section-name">التحكم بالواجهة الرئيسية</div>
+        <div class="section-hint">إدارة محتوى الواجهة والرسالة الإعلانية</div>
+      </div>
+
+      <div class="section-box" data-target="schools">
+        <div class="section-name">التحكم بالمدارس</div>
+        <div class="section-hint">الانتقال إلى صفحة المدارس وإدارتها</div>
+      </div>
+
+      <div class="section-box" data-target="series">
+        <div class="section-name">التحكم بالسلاسل</div>
+        <div class="section-hint">الانتقال إلى صفحة السلاسل السبع</div>
+      </div>
+
+      <div class="section-box" data-target="users">
+        <div class="section-name">التحكم بالزوار وأولياء الأمور والطلاب</div>
+        <div class="section-hint">متابعة وإدارة سجلاتهم</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const targetRoutes = {
+        home_ui: "owner_home_ui.html",
+        schools: "owner_schools.html",
+        series: "owner_series.html",
+        users: "owner_users.html"
+      };
+      document.querySelectorAll(".section-box[data-target]").forEach(box => {
+        box.addEventListener("click", function() {
+          const key = box.getAttribute("data-target");
+          const page = targetRoutes[key];
+          if (page) {
+            window.location.href = page;
+          }
+        });
+      });
+    })();
+  </script>
+
+  <a class="yus-back-bottom-left" href="javascript:void(0)" onclick="if (document.referrer && document.referrer !== window.location.href) { history.back(); } else { window.location.href = '../index.html'; }" aria-label="رجوع"><span>رجوع</span><span class="yus-back-arrow">←</span></a>
+
+<script id="yusUniversalExitBackLock">
+(function () {
+  if (window.__yusUniversalExitBackLocked) return;
+  window.__yusUniversalExitBackLocked = true;
+
+  var STACK_KEY = "yusatirun_platform_exit_trail_v2";
+  var here = window.location.pathname + window.location.search;
+
+  try {
+    var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+    if (!Array.isArray(trail)) trail = [];
+    if (trail[trail.length - 1] !== here) {
+      trail.push(here);
+      sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+    }
+  } catch (e) {}
+
+  function goStepBackOrExit(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+    }
+    try {
+      var trail = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+      if (Array.isArray(trail)) {
+        while (trail.length > 0 && trail[trail.length - 1] === here) {
+          trail.pop();
+        }
+        var prev = trail.pop();
+        sessionStorage.setItem(STACK_KEY, JSON.stringify(trail));
+        if (prev && prev !== here && prev.indexOf("/index.html") === -1 && !prev.endsWith("/")) {
+          window.location.href = prev;
+          return;
+        }
+      }
+    } catch (e) {}
+    window.location.href = "../index.html";
+  }
+
+  function attachBackListeners() {
+    var candidates = document.querySelectorAll(".yus-back-bottom-left, [aria-label='رجوع'], a, button");
+    candidates.forEach(function (el) {
+      var txt = (el.textContent || "").trim();
+      var aria = (el.getAttribute("aria-label") || "").trim();
+      var isBack = el.classList.contains("yus-back-bottom-left") || aria === "رجوع" || txt === "رجوع" || txt.indexOf("← رجوع") !== -1 || txt.indexOf("رجوع") === 0;
+      if (!isBack) return;
+      if (el.tagName === "A") el.setAttribute("href", "../index.html");
+      el.addEventListener("click", goStepBackOrExit, true);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBackListeners);
+  } else {
+    attachBackListeners();
+  }
+  setTimeout(attachBackListeners, 300);
+})();
+</script>
+
+</body>
+</html>

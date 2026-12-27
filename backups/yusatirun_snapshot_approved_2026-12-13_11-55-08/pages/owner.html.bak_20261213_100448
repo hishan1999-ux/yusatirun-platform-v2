@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المالك والتحكم بالمنصة</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .owner-frame {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 28px;
+      padding: 26px 22px 32px;
+    }
+    .owner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .owner-title {
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .back-btn {
+      border: 2px solid #0f172a;
+      border-radius: 999px;
+      padding: 8px 22px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .section-box {
+      border: 2.5px solid #0f172a;
+      border-radius: 22px;
+      padding: 24px 18px;
+      background: #ffffff;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .section-box:hover {
+      background: #f1f5f9;
+      transform: translateY(-2px);
+    }
+    .section-name {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .section-hint {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <div class="owner-frame">
+    <div class="owner-top">
+      <div class="owner-title">لوحة المالك والتحكم بالمنصة</div>
+      <a href="../index.html" class="back-btn">رجوع</a>
+    </div>
+
+    <div class="sections-grid">
+      <div class="section-box" data-target="home_ui">
+        <div class="section-name">التحكم بالواجهة الرئيسية</div>
+        <div class="section-hint">إدارة محتوى الواجهة والرسالة الإعلانية</div>
+      </div>
+
+      <div class="section-box" data-target="schools">
+        <div class="section-name">التحكم بالمدارس</div>
+        <div class="section-hint">الانتقال إلى صفحة المدارس وإدارتها</div>
+      </div>
+
+      <div class="section-box" data-target="series">
+        <div class="section-name">التحكم بالسلاسل</div>
+        <div class="section-hint">الانتقال إلى صفحة السلاسل السبع</div>
+      </div>
+
+      <div class="section-box" data-target="users">
+        <div class="section-name">التحكم بالزوار وأولياء الأمور والطلاب</div>
+        <div class="section-hint">متابعة وإدارة سجلاتهم</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const targetRoutes = {
+        home_ui: "owner_home_ui.html",
+        schools: "owner_schools.html",
+        series: "owner_series.html",
+        users: "owner_users.html"
+      };
+      document.querySelectorAll(".section-box[data-target]").forEach(box => {
+        box.addEventListener("click", function() {
+          const key = box.getAttribute("data-target");
+          const page = targetRoutes[key];
+          if (page) {
+            window.location.href = page;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

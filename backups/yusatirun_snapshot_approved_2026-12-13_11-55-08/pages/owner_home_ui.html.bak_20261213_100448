@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التحكم بالواجهة الرئيسية — لوحة المالك</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 54px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .panel {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 30px;
+      padding: 24px 20px 32px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .panel-title { font-size: 21px; font-weight: 900; }
+    .rule-note {
+      font-size: 13px;
+      font-weight: 900;
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .back-btn {
+      border: 2px solid #0f172a;
+      border-radius: 999px;
+      padding: 8px 20px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .logo-center-wrap { display: flex; justify-content: center; margin-bottom: 18px; }
+    .slot-card {
+      border: 2.5px solid #0f172a;
+      border-radius: 22px;
+      padding: 14px;
+      background: #ffffff;
+      text-align: center;
+    }
+    .slot-card.frameless { border-style: dashed; background: #fafafa; }
+    .slot-label { font-size: 15px; font-weight: 900; margin-bottom: 6px; }
+    .slot-sub { font-size: 11.5px; font-weight: 800; color: #475569; margin-bottom: 10px; }
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr 200px;
+      gap: 14px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+    .center-stack { display: flex; flex-direction: column; gap: 12px; }
+    .text-input {
+      width: 100%;
+      border: 1.5px solid #0f172a;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      margin-top: 8px;
+      background: #ffffff;
+    }
+    .file-input { width: 100%; font-size: 12px; font-weight: 700; margin-top: 6px; }
+    .preview-mini {
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #15803d;
+      min-height: 18px;
+      word-break: break-all;
+    }
+    .thumb-box { margin-top: 8px; display: flex; justify-content: center; }
+    .thumb-box img, .thumb-box video { max-width: 100%; max-height: 90px; border-radius: 10px; }
+    .clear-btn {
+      margin-top: 6px;
+      border: 1.5px solid #dc2626;
+      color: #dc2626;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .series-7-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .bottom-promo-wrap { max-width: 780px; margin: 0 auto 22px; }
+    .actions-footer { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .save-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 32px;
+      background: #0f3d5e;
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .preview-link-btn {
+      border: 2px solid #0f172a;
+      border-radius: 999px;
+      padding: 11px 24px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14.5px;
+      font-weight: 900;
+      text-decoration: none;
+    }
+    .status-msg {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f3d5e;
+      min-height: 22px;
+    }
+    @media (max-width: 920px) {
+      .series-7-grid { grid-template-columns: repeat(2, 1fr); }
+      .mid-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="top-bar">
+      <div class="panel-title">التحكم بالواجهة الرئيسية</div>
+      <div class="rule-note">إن لم يرفع شيئ لا يظهر</div>
+      <a href="owner.html" class="back-btn">رجوع إلى لوحة المالك</a>
+    </div>
+
+    <div class="logo-center-wrap">
+      <div class="slot-card" style="width: 260px;" data-key="logo">
+        <div class="slot-label">رفع شعار</div>
+        <div class="slot-sub">صورة أو فيديو الشعار</div>
+        <input type="file" class="file-input" accept="image/*,video/*" />
+        <div class="thumb-box" id="th-logo"></div>
+        <div class="preview-mini" id="st-logo">لم يُرفع شيء</div>
+        <button type="button" class="clear-btn" data-clear="logo">إزالة</button>
+      </div>
+    </div>
+
+    <div class="mid-grid">
+      <div class="slot-card frameless" data-key="sattoura">
+        <div class="slot-label">رفع فيديو ستورة</div>
+        <div class="slot-sub">دون إطار في الواجهة</div>
+        <input type="file" class="file-input" accept="video/*,image/*" />
+        <div class="thumb-box" id="th-sattoura"></div>
+        <div class="preview-mini" id="st-sattoura">لم يُرفع شيء</div>
+        <button type="button" class="clear-btn" data-clear="sattoura">إزالة</button>
+      </div>
+
+      <div class="center-stack">
+        <div class="slot-card" data-key="group_ad">
+          <div class="slot-label">رفع فيديو أو صورة إعلان المجموعة</div>
+          <input type="text" class="text-input" id="txt-group_ad" placeholder="عنوان المجموعة أو نص إعلاني (اختياري)" />
+          <input type="file" class="file-input" accept="video/*,image/*" />
+          <div class="thumb-box" id="th-group_ad"></div>
+          <div class="preview-mini" id="st-group_ad">لم يُرفع شيء</div>
+          <button type="button" class="clear-btn" data-clear="group_ad">إزالة</button>
+        </div>
+
+        <div class="slot-card" data-key="message">
+          <div class="slot-label">رفع نص أو صورة الرسالة</div>
+          <input type="text" class="text-input" id="txt-message" placeholder="اكتب نص الرسالة (اختياري)" />
+          <input type="file" class="file-input" accept="image/*,video/*" />
+          <div class="thumb-box" id="th-message"></div>
+          <div class="preview-mini" id="st-message">لم يُرفع شيء</div>
+          <button type="button" class="clear-btn" data-clear="message">إزالة</button>
+        </div>
+      </div>
+
+      <div class="slot-card frameless" data-key="sattour">
+        <div class="slot-label">رفع فيديو سطور</div>
+        <div class="slot-sub">دون إطار في الواجهة</div>
+        <input type="file" class="file-input" accept="video/*,image/*" />
+        <div class="thumb-box" id="th-sattour"></div>
+        <div class="preview-mini" id="st-sattour">لم يُرفع شيء</div>
+        <button type="button" class="clear-btn" data-clear="sattour">إزالة</button>
+      </div>
+    </div>
+
+    <div class="series-7-grid" id="seriesSlotsGrid"></div>
+
+    <div class="bottom-promo-wrap">
+      <div class="slot-card" data-key="promo_offer">
+        <div class="slot-label">رفع نص أو صورة الإعلان الترويجي والعروض والأي شيء يرفع</div>
+        <input type="text" class="text-input" id="txt-promo_offer" placeholder="اكتب نص الإعلان أو العرض (اختياري)" />
+        <input type="file" class="file-input" accept="image/*,video/*" />
+        <div class="thumb-box" id="th-promo_offer"></div>
+        <div class="preview-mini" id="st-promo_offer">لم يُرفع شيء</div>
+        <button type="button" class="clear-btn" data-clear="promo_offer">إزالة</button>
+      </div>
+    </div>
+
+    <div class="actions-footer">
+      <button type="button" id="saveAllBtn" class="save-btn">حفظ وتطبيق على الواجهة الرئيسية</button>
+      <a href="../index.html" class="preview-link-btn">معاينة الواجهة الرئيسية</a>
+    </div>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+
+  <script>
+    (function() {
+      const DB_NAME = "YusatirunPlatformV2DB";
+      const STORE_NAME = "home_ui_slots";
+      const TEXT_BACKUP_KEY = "yusatirun_v2_home_ui_texts";
+      const SERIES_ITEMS = [
+        { key: "tamhidi", label: "رفع فيديو التمهيدي" },
+        { key: "naskh",   label: "رفع فيديو النسخ" },
+        { key: "imla",    label: "رفع فيديو الإملاء" },
+        { key: "qiraa",   label: "رفع فيديو القراءة" },
+        { key: "tabir",   label: "رفع فيديو التعبير" },
+        { key: "qawaid",  label: "رفع فيديو القواعد" },
+        { key: "balagha", label: "رفع فيديو البلاغة" }
+      ];
+
+      const grid = document.getElementById("seriesSlotsGrid");
+      SERIES_ITEMS.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "slot-card";
+        card.setAttribute("data-key", item.key);
+        card.innerHTML = `
+          <div class="slot-label">${item.label}</div>
+          <input type="file" class="file-input" accept="video/*,image/*" />
+          <div class="thumb-box" id="th-${item.key}"></div>
+          <div class="preview-mini" id="st-${item.key}">لم يُرفع شيء</div>
+          <button type="button" class="clear-btn" data-clear="${item.key}">إزالة</button>
+        `;
+        grid.appendChild(card);
+      });
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) { reject(new Error("IndexedDB غير متاح")); return; }
+          const req = indexedDB.open(DB_NAME, 3);
+          req.onupgradeneeded = function(ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: "key" });
+            }
+          };
+          req.onsuccess = function(ev) { resolve(ev.target.result); };
+          req.onerror = function(ev) { reject(ev.target.error || new Error("فشل فتح قاعدة البيانات")); };
+        });
+      }
+
+      async function getAllSlots() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.getAll();
+          req.onsuccess = function() {
+            const map = {};
+            (req.result || []).forEach(row => { map[row.key] = row; });
+            resolve(map);
+          };
+          req.onerror = function() { reject(req.error); };
+        });
+      }
+
+      async function putSlot(record) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.put(record);
+          tx.oncomplete = function() { resolve(); };
+          req.onerror = function() { reject(req.error); };
+          tx.onerror = function() { reject(tx.error); };
+        });
+      }
+
+      async function deleteSlot(key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.delete(key);
+          tx.oncomplete = function() { resolve(); };
+          req.onerror = function() { reject(req.error); };
+          tx.onerror = function() { reject(tx.error); };
+        });
+      }
+
+      function saveTextBackup(mapObj) {
+        try {
+          const tMap = {};
+          Object.keys(mapObj || {}).forEach(k => {
+            const r = mapObj[k] || {};
+            if (r.text && r.text.trim()) {
+              tMap[k] = r.text.trim();
+            }
+          });
+          localStorage.setItem(TEXT_BACKUP_KEY, JSON.stringify(tMap));
+        } catch (e) {}
+      }
+
+      function loadTextBackup() {
+        try {
+          return JSON.parse(localStorage.getItem(TEXT_BACKUP_KEY) || "{}") || {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      let state = {};
+
+      function renderUI() {
+        let activeCount = 0;
+        document.querySelectorAll(".slot-card[data-key]").forEach(card => {
+          const key = card.getAttribute("data-key");
+          const item = state[key] || {};
+          const stEl = document.getElementById("st-" + key);
+          const thEl = document.getElementById("th-" + key);
+          const hasFile = Boolean(item.blob);
+          const hasText = Boolean(item.text && item.text.trim());
+          if (hasFile || hasText) activeCount += 1;
+
+          const parts = [];
+          if (item.fileName) parts.push("ملف: " + item.fileName);
+          if (hasText) parts.push("نص: " + item.text.trim());
+
+          if (stEl) {
+            stEl.textContent = parts.length ? parts.join(" | ") : "لم يُرفع شيء";
+            stEl.style.color = parts.length ? "#15803d" : "#64748b";
+          }
+
+          if (thEl) {
+            thEl.innerHTML = "";
+            if (item.blob) {
+              const url = URL.createObjectURL(item.blob);
+              const isVid = (item.fileType || item.blob.type || "").startsWith("video/");
+              if (isVid) {
+                const v = document.createElement("video");
+                v.src = url;
+                v.controls = true;
+                thEl.appendChild(v);
+              } else {
+                const im = document.createElement("img");
+                im.src = url;
+                thEl.appendChild(im);
+              }
+            }
+          }
+
+          const txtInp = document.getElementById("txt-" + key);
+          if (txtInp && typeof item.text === "string" && document.activeElement !== txtInp) {
+            txtInp.value = item.text;
+          }
+        });
+        saveTextBackup(state);
+        return activeCount;
+      }
+
+      document.querySelectorAll(".slot-card[data-key] .file-input").forEach(inp => {
+        inp.addEventListener("change", async function() {
+          const card = inp.closest(".slot-card[data-key]");
+          const key = card.getAttribute("data-key");
+          const file = inp.files && inp.files[0];
+          if (!file) return;
+
+          try {
+            // نسخ البيانات إلى ArrayBuffer وضمان ثباتها كـ Blob مستقل
+            const buf = await file.arrayBuffer();
+            const safeBlob = new Blob([buf], { type: file.type || "application/octet-stream" });
+            const current = state[key] || { key: key, text: "" };
+            const updated = {
+              key: key,
+              fileName: file.name,
+              fileType: file.type || safeBlob.type || "",
+              blob: safeBlob,
+              text: current.text || ""
+            };
+            await putSlot(updated);
+            state[key] = updated;
+            const cnt = renderUI();
+            document.getElementById("statusMsg").textContent = "تم حفظ (" + file.name + ") — العناصر المحفوظة: " + cnt;
+          } catch (err) {
+            document.getElementById("statusMsg").textContent = "تنبيه عند حفظ الملف: " + (err && err.message ? err.message : "خطأ غير متوقع");
+          }
+        });
+      });
+
+      ["group_ad", "message", "promo_offer"].forEach(k => {
+        const el = document.getElementById("txt-" + k);
+        if (el) {
+          el.addEventListener("input", async function() {
+            const current = state[k] || { key: k, blob: null, fileName: "", fileType: "" };
+            current.text = el.value;
+            try {
+              await putSlot(current);
+            } catch (e) {}
+            state[k] = current;
+            renderUI();
+          });
+        }
+      });
+
+      document.querySelectorAll(".clear-btn[data-clear]").forEach(btn => {
+        btn.addEventListener("click", async function(ev) {
+          ev.stopPropagation();
+          const key = btn.getAttribute("data-clear");
+          try { await deleteSlot(key); } catch (e) {}
+          delete state[key];
+          const card = document.querySelector('.slot-card[data-key="' + key + '"]');
+          if (card) {
+            const fInp = card.querySelector(".file-input");
+            if (fInp) fInp.value = "";
+          }
+          const tInp = document.getElementById("txt-" + key);
+          if (tInp) tInp.value = "";
+          const cnt = renderUI();
+          document.getElementById("statusMsg").textContent = "تمت الإزالة — العناصر المحفوظة: " + cnt;
+        });
+      });
+
+      document.getElementById("saveAllBtn").addEventListener("click", async function() {
+        try {
+          for (const k of ["group_ad", "message", "promo_offer"]) {
+            const tInp = document.getElementById("txt-" + k);
+            if (tInp) {
+              const current = state[k] || { key: k, blob: null, fileName: "", fileType: "" };
+              current.text = tInp.value;
+              await putSlot(current);
+              state[k] = current;
+            }
+          }
+          const cnt = renderUI();
+          document.getElementById("statusMsg").textContent = "تم تأكيد حفظ جميع العناصر (" + cnt + " عنصر). يمكنك الآن معاينة الواجهة الرئيسية.";
+        } catch (err) {
+          document.getElementById("statusMsg").textContent = "تعذر الحفظ: " + (err && err.message ? err.message : "");
+        }
+      });
+
+      (async function initLoad() {
+        const txtBackup = loadTextBackup();
+        Object.keys(txtBackup).forEach(k => {
+          state[k] = { key: k, text: txtBackup[k], blob: null, fileName: "", fileType: "" };
+        });
+        try {
+          const loaded = await getAllSlots();
+          Object.keys(loaded).forEach(k => {
+            state[k] = Object.assign({}, state[k] || {}, loaded[k]);
+          });
+        } catch (err) {
+          document.getElementById("statusMsg").textContent = "ملاحظة قاعدة البيانات: " + (err && err.message ? err.message : "");
+        }
+        const cnt = renderUI();
+        if (cnt > 0) {
+          document.getElementById("statusMsg").textContent = "العناصر المحفوظة حالياً: " + cnt;
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
