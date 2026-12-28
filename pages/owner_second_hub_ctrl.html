@@ -69,6 +69,7 @@
     @media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
   </style>
   <script src="../js/yusatirun_owner_guard.js"></script>
+  <script src="../js/yusatirun_media_store.js"></script>
   <link rel="stylesheet" href="../assets/css/yusatirun_video_clean.css" />
 </head>
 <body>
@@ -136,6 +137,7 @@
 
   <script>
     (function () {
+      const store = window.YusatirunMediaStore;
       const slotDefs = [
         { id: "slot_0", defaultLabel: "التمهيدي", defaultHref: "series_books.html?series=tamhidi" },
         { id: "slot_1", defaultLabel: "النسخ", defaultHref: "series_books.html?series=naskh" },
@@ -147,6 +149,8 @@
         { id: "slot_7", defaultLabel: "البلاغة", defaultHref: "series_books.html?series=balagha" },
         { id: "slot_8", defaultLabel: "فيديو / إعلان", defaultHref: "" }
       ];
+      const SRC = "owner_second_hub_ctrl";
+      const msgEl = () => document.getElementById("saveSecondHubCtrlMsg");
 
       const gridEl = document.getElementById("hubSlotsEditor");
       slotDefs.forEach((s) => {
@@ -166,91 +170,98 @@
         gridEl.appendChild(div);
       });
 
-      function openDB(cb) {
-        if (!window.indexedDB) return;
-        const req = indexedDB.open("YusatirunPlatformV2DB", 4);
-        req.onupgradeneeded = (ev) => {
-          const db = ev.target.result;
-          if (!db.objectStoreNames.contains("home_ui_slots")) {
-            db.createObjectStore("home_ui_slots", { keyPath: "key" });
-          }
-        };
-        req.onsuccess = (ev) => cb(ev.target.result);
-      }
-
-      function putSlot(key, payload, done) {
-        openDB((db) => {
-          const tx = db.transaction("home_ui_slots", "readwrite");
-          tx.objectStore("home_ui_slots").put(Object.assign({ key, updatedAt: Date.now() }, payload));
-          tx.oncomplete = () => done && done();
-        });
-      }
-
-      // تحميل الإعدادات المحفوظة
+      // تحميل الإعدادات المحفوظة (نفس المفتاح yusatirun_second_hub_config)
       try {
-        const rawCfg = localStorage.getItem("yusatirun_second_hub_config");
-        if (rawCfg) {
-          const cfg = JSON.parse(rawCfg);
-          if (cfg.centerTitle) document.getElementById("hubCenterTitleInput").value = cfg.centerTitle;
-          if (cfg.principalColor) document.getElementById("principalBtnColor").value = cfg.principalColor;
-          if (cfg.teacherColor) document.getElementById("teacherBtnColor").value = cfg.teacherColor;
-          if (cfg.subRoleColor) document.getElementById("subRoleBtnColor").value = cfg.subRoleColor;
-          if (cfg.slots) {
-            slotDefs.forEach((s) => {
-              const info = cfg.slots[s.id];
-              if (!info) return;
-              const lblIn = document.querySelector(`[data-slot-label="${s.id}"]`);
-              const hrIn = document.querySelector(`[data-slot-href="${s.id}"]`);
-              if (lblIn && typeof info.label === "string") lblIn.value = info.label;
-              if (hrIn && typeof info.href === "string") hrIn.value = info.href;
-            });
-          }
+        const cfg = store ? store.getConfig() : JSON.parse(localStorage.getItem("yusatirun_second_hub_config") || "{}");
+        if (cfg.centerTitle) document.getElementById("hubCenterTitleInput").value = cfg.centerTitle;
+        if (cfg.principalColor) document.getElementById("principalBtnColor").value = cfg.principalColor;
+        if (cfg.teacherColor) document.getElementById("teacherBtnColor").value = cfg.teacherColor;
+        if (cfg.subRoleColor) document.getElementById("subRoleBtnColor").value = cfg.subRoleColor;
+        if (cfg.slots) {
+          slotDefs.forEach((s) => {
+            const info = cfg.slots[s.id];
+            if (!info) return;
+            const lblIn = document.querySelector(`[data-slot-label="${s.id}"]`);
+            const hrIn = document.querySelector(`[data-slot-href="${s.id}"]`);
+            if (lblIn && typeof info.label === "string") lblIn.value = info.label;
+            if (hrIn && typeof info.href === "string") hrIn.value = info.href;
+          });
         }
       } catch (e) {}
 
-      openDB((db) => {
-        const tx = db.transaction("home_ui_slots", "readonly");
-        const st = tx.objectStore("home_ui_slots");
-        st.get("second_hub_publisher_logo").onsuccess = (e) => {
-          if (e.target.result && e.target.result.blob) {
-            document.getElementById("hubPubLogoStatus").textContent = "محفوظ: " + (e.target.result.fileName || "شعار الناشر");
+      function refreshStatuses() {
+        if (!store) return;
+        store.getEffective().then((eff) => {
+          const slots = (eff && eff.slots) || {};
+          const pub = document.getElementById("hubPubLogoStatus");
+          const brand = document.getElementById("hubBrandLogoStatus");
+          if (pub) {
+            pub.textContent = slots.publisher_logo && slots.publisher_logo.blob
+              ? "محفوظ: " + (slots.publisher_logo.fileName || "شعار الناشر")
+              : (slots.publisher_logo && (slots.publisher_logo.dataUrl || slots.publisher_logo.url) ? "محفوظ: شعار الناشر" : "");
           }
-        };
-        st.get("second_hub_brand_logo").onsuccess = (e) => {
-          if (e.target.result && e.target.result.blob) {
-            document.getElementById("hubBrandLogoStatus").textContent = "محفوظ: " + (e.target.result.fileName || "شعار يسطرون");
+          if (brand) {
+            brand.textContent = slots.group_logo && slots.group_logo.blob
+              ? "محفوظ: " + (slots.group_logo.fileName || "شعار يسطرون")
+              : (slots.group_logo && (slots.group_logo.dataUrl || slots.group_logo.url) ? "محفوظ: شعار يسطرون" : "");
           }
-        };
-        slotDefs.forEach((s) => {
-          st.get("second_hub_" + s.id).onsuccess = (e) => {
+          slotDefs.forEach((s) => {
             const stEl = document.querySelector(`[data-slot-status="${s.id}"]`);
-            if (stEl && e.target.result && e.target.result.blob) {
-              stEl.textContent = "ملف محفوظ: " + (e.target.result.fileName || "وسيط");
+            if (!stEl) return;
+            const def = store.resolveDef(s.id);
+            const rec = slots[def.id];
+            if (rec && (store.hasMedia(rec))) {
+              stEl.textContent = "ملف محفوظ: " + (rec.fileName || "وسيط") + (rec.text ? " | " + rec.text : "");
+            } else if (rec && rec.text) {
+              stEl.textContent = "نص محفوظ: " + rec.text;
+            } else {
+              stEl.textContent = "";
             }
-          };
+          });
+        }).catch(() => {});
+      }
+
+      function saveFile(name, file, onDone, onErr) {
+        if (!store) {
+          if (onErr) onErr(new Error("طبقة التخزين غير محمّلة."));
+          return;
+        }
+        store.putFile(name, file, { source: SRC }).then((rec) => {
+          refreshStatuses();
+          if (onDone) onDone(rec);
+        }).catch((err) => {
+          if (onErr) onErr(err);
         });
-      });
+      }
 
       document.getElementById("hubPubLogoFile").addEventListener("change", (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
-        putSlot("second_hub_publisher_logo", { blob: f, fileName: f.name, fileType: f.type }, () => {
+        saveFile("publisher_logo", f, () => {
           document.getElementById("hubPubLogoStatus").textContent = "تم حفظ: " + f.name;
+        }, (err) => {
+          document.getElementById("hubPubLogoStatus").textContent = "تعذر الحفظ: " + (err && err.message ? err.message : "");
         });
       });
 
       document.getElementById("hubBrandLogoFile").addEventListener("change", (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
-        putSlot("second_hub_brand_logo", { blob: f, fileName: f.name, fileType: f.type }, () => {
+        saveFile("group_logo", f, () => {
           document.getElementById("hubBrandLogoStatus").textContent = "تم حفظ: " + f.name;
+        }, (err) => {
+          document.getElementById("hubBrandLogoStatus").textContent = "تعذر الحفظ: " + (err && err.message ? err.message : "");
         });
       });
 
       document.getElementById("hubCenterImgFile").addEventListener("change", (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
-        putSlot("second_hub_center_img", { blob: f, fileName: f.name, fileType: f.type });
+        saveFile("group_ad", f, () => {
+          if (msgEl()) msgEl().textContent = "تم حفظ صورة/وسائط الشريط الأوسط: " + f.name;
+        }, (err) => {
+          if (msgEl()) msgEl().textContent = "تعذر حفظ وسائط الوسط: " + (err && err.message ? err.message : "");
+        });
       });
 
       slotDefs.forEach((s) => {
@@ -261,14 +272,21 @@
         fin.addEventListener("change", (e) => {
           const f = e.target.files && e.target.files[0];
           if (!f) return;
-          putSlot("second_hub_" + s.id, { blob: f, fileName: f.name, fileType: f.type }, () => {
+          saveFile(s.id, f, () => {
             if (stEl) stEl.textContent = "تم حفظ: " + f.name;
+          }, (err) => {
+            if (stEl) stEl.textContent = "تعذر الحفظ: " + (err && err.message ? err.message : "");
           });
         });
 
         clrBtn.addEventListener("click", () => {
-          putSlot("second_hub_" + s.id, { blob: null, fileName: "", fileType: "" }, () => {
+          if (!store) return;
+          store.remove(s.id, { source: SRC }).then(() => {
             if (stEl) stEl.textContent = "تم إلغاء الملف المرفوع.";
+            refreshStatuses();
+            if (fin) fin.value = "";
+          }).catch((err) => {
+            if (stEl) stEl.textContent = "تعذر الإلغاء: " + (err && err.message ? err.message : "");
           });
         });
       });
@@ -276,9 +294,12 @@
       document.getElementById("saveSecondHubCtrlBtn").addEventListener("click", () => {
         const slotsObj = {};
         slotDefs.forEach((s) => {
-          const lbl = document.querySelector(`[data-slot-label="${s.id}"]`)?.value ?? s.defaultLabel;
-          const hr = document.querySelector(`[data-slot-href="${s.id}"]`)?.value ?? s.defaultHref;
-          slotsObj[s.id] = { label: lbl, href: hr };
+          const lblEl = document.querySelector(`[data-slot-label="${s.id}"]`);
+          const hrEl = document.querySelector(`[data-slot-href="${s.id}"]`);
+          slotsObj[s.id] = {
+            label: lblEl ? lblEl.value : s.defaultLabel,
+            href: hrEl ? hrEl.value : s.defaultHref
+          };
         });
 
         const cfg = {
@@ -289,14 +310,22 @@
           slots: slotsObj
         };
 
-        try {
-          localStorage.setItem("yusatirun_second_hub_config", JSON.stringify(cfg));
-        } catch (e) {}
+        if (store) {
+          store.saveConfig(cfg, { source: SRC });
+        } else {
+          try { localStorage.setItem("yusatirun_second_hub_config", JSON.stringify(cfg)); } catch (e) {}
+        }
 
-        document.getElementById("saveSecondHubCtrlMsg").textContent = "تم حفظ إعدادات الصفحة الثانية بنجاح.";
+        if (msgEl()) msgEl().textContent = "تم حفظ إعدادات الصفحة الثانية بنجاح.";
       });
+
+      if (store) {
+        try { store.subscribe(function () { refreshStatuses(); }); } catch (e) {}
+      }
+      refreshStatuses();
     })();
   </script>
+
 
 <script id="yusUniversalExitBackLock">
 (function () {

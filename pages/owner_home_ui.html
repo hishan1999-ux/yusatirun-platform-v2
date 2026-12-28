@@ -182,6 +182,7 @@
 
   </style>
   <script src="../js/yusatirun_owner_guard.js"></script>
+  <script src="../js/yusatirun_media_store.js"></script>
   <link rel="stylesheet" href="../assets/css/yusatirun_video_clean.css" />
 </head>
 <body>
@@ -272,9 +273,7 @@
 
   <script>
     (function() {
-      const DB_NAME = "YusatirunPlatformV2DB";
-      const STORE_NAME = "home_ui_slots";
-      const TEXT_BACKUP_KEY = "yusatirun_v2_home_ui_texts";
+      const store = window.YusatirunMediaStore;
       const SERIES_ITEMS = [
         { key: "tamhidi", label: "فيديو / صورة التمهيدي" },
         { key: "naskh",   label: "فيديو / صورة النسخ" },
@@ -300,82 +299,20 @@
         grid.appendChild(card);
       });
 
-      function openDB() {
-        return new Promise((resolve, reject) => {
-          if (!window.indexedDB) { reject(new Error("IndexedDB غير متاح")); return; }
-          const req = indexedDB.open(DB_NAME, 4);
-          req.onupgradeneeded = function(ev) {
-            const db = ev.target.result;
-            if (!db.objectStoreNames.contains(STORE_NAME)) {
-              db.createObjectStore(STORE_NAME, { keyPath: "key" });
-            }
-          };
-          req.onsuccess = function(ev) { resolve(ev.target.result); };
-          req.onerror = function(ev) { reject(ev.target.error || new Error("فشل فتح قاعدة البيانات")); };
-        });
+      let state = {};
+      const thumbUrls = {};
+
+      function setStatus(msg) {
+        const el = document.getElementById("statusMsg");
+        if (el) el.textContent = msg;
       }
 
-      async function getAllSlots() {
-        const db = await openDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, "readonly");
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.getAll();
-          req.onsuccess = function() {
-            const map = {};
-            (req.result || []).forEach(row => { map[row.key] = row; });
-            resolve(map);
-          };
-          req.onerror = function() { reject(req.error); };
-        });
-      }
-
-      async function putSlot(record) {
-        const db = await openDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, "readwrite");
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.put(record);
-          tx.oncomplete = function() { resolve(); };
-          req.onerror = function() { reject(req.error); };
-          tx.onerror = function() { reject(tx.error); };
-        });
-      }
-
-      async function deleteSlot(key) {
-        const db = await openDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, "readwrite");
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.delete(key);
-          tx.oncomplete = function() { resolve(); };
-          req.onerror = function() { reject(req.error); };
-          tx.onerror = function() { reject(tx.error); };
-        });
-      }
-
-      function saveTextBackup(mapObj) {
-        try {
-          const tMap = {};
-          Object.keys(mapObj || {}).forEach(k => {
-            const r = mapObj[k] || {};
-            if (r.text && r.text.trim()) {
-              tMap[k] = r.text.trim();
-            }
-          });
-          localStorage.setItem(TEXT_BACKUP_KEY, JSON.stringify(tMap));
-        } catch (e) {}
-      }
-
-      function loadTextBackup() {
-        try {
-          return JSON.parse(localStorage.getItem(TEXT_BACKUP_KEY) || "{}") || {};
-        } catch (e) {
-          return {};
+      function releaseThumb(key) {
+        if (thumbUrls[key]) {
+          try { URL.revokeObjectURL(thumbUrls[key]); } catch (e) {}
+          delete thumbUrls[key];
         }
       }
-
-      let state = {};
 
       function renderUI() {
         let activeCount = 0;
@@ -385,12 +322,12 @@
           const stEl = document.getElementById("st-" + key);
           const thEl = document.getElementById("th-" + key);
           const hasFile = Boolean(item.blob);
-          const hasText = Boolean(item.text && item.text.trim());
+          const hasText = Boolean(item.text && String(item.text).trim());
           if (hasFile || hasText) activeCount += 1;
 
           const parts = [];
           if (item.fileName) parts.push("ملف: " + item.fileName);
-          if (hasText) parts.push("نص: " + item.text.trim());
+          if (hasText) parts.push("نص: " + String(item.text).trim());
 
           if (stEl) {
             stEl.textContent = parts.length ? parts.join(" | ") : "لم يُرفع شيء";
@@ -399,8 +336,10 @@
 
           if (thEl) {
             thEl.innerHTML = "";
+            releaseThumb(key);
             if (item.blob) {
               const url = URL.createObjectURL(item.blob);
+              thumbUrls[key] = url;
               const isVid = (item.fileType || item.blob.type || "").startsWith("video/");
               if (isVid) {
                 const v = document.createElement("video");
@@ -422,108 +361,107 @@
             txtInp.value = item.text;
           }
         });
-        saveTextBackup(state);
         return activeCount;
       }
 
-      document.querySelectorAll(".slot-card[data-key] .file-input").forEach(inp => {
-        inp.addEventListener("change", async function() {
-          const card = inp.closest(".slot-card[data-key]");
-          const key = card.getAttribute("data-key");
-          const file = inp.files && inp.files[0];
-          if (!file) return;
+      function refreshFromStore() {
+        if (!store) return Promise.resolve();
+        return store.getEffective().then(eff => {
+          const slots = (eff && eff.slots) || {};
+          const next = {};
+          Object.keys(slots).forEach(k => { next[k] = slots[k]; });
+          state = next;
+          return renderUI();
+        }).catch(err => {
+          setStatus("ملاحظة قاعدة البيانات: " + (err && err.message ? err.message : ""));
+          return renderUI();
+        });
+      }
 
-          try {
-            // نسخ البيانات إلى ArrayBuffer وضمان ثباتها كـ Blob مستقل
-            const buf = await file.arrayBuffer();
-            const safeBlob = new Blob([buf], { type: file.type || "application/octet-stream" });
-            const current = state[key] || { key: key, text: "" };
-            const updated = {
-              key: key,
-              fileName: file.name,
-              fileType: file.type || safeBlob.type || "",
-              blob: safeBlob,
-              text: current.text || ""
-            };
-            await putSlot(updated);
-            state[key] = updated;
-            const cnt = renderUI();
-            document.getElementById("statusMsg").textContent = "تم حفظ (" + file.name + ") — العناصر المحفوظة: " + cnt;
-          } catch (err) {
-            document.getElementById("statusMsg").textContent = "تنبيه عند حفظ الملف: " + (err && err.message ? err.message : "خطأ غير متوقع");
-          }
+      // تفويض الأحداث على مستوى المستند حتى تعمل البطاقات المضافة لاحقاً (السلاسل + الفيديوهات الإضافية)
+      document.addEventListener("change", function(ev) {
+        const inp = ev.target && ev.target.closest ? ev.target.closest('.slot-card[data-key] input[type="file"]') : null;
+        if (!inp) return;
+        const card = inp.closest(".slot-card[data-key]");
+        const key = card.getAttribute("data-key");
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        if (!store) { setStatus("طبقة التخزين غير محمّلة."); return; }
+        setStatus("جارٍ حفظ (" + file.name + ")...");
+        store.putFile(key, file, { source: "owner_home_ui" }).then(rec => {
+          state[key] = rec;
+          const cnt = renderUI();
+          setStatus("تم حفظ (" + file.name + ") — العناصر المحفوظة: " + cnt);
+        }).catch(err => {
+          setStatus("تنبيه عند حفظ الملف: " + (err && err.message ? err.message : "خطأ غير متوقع"));
         });
       });
 
-      ["tagline", "promo_offer"].forEach(k => {
-        const el = document.getElementById("txt-" + k);
-        if (el) {
-          el.addEventListener("input", async function() {
-            const current = state[k] || { key: k, blob: null, fileName: "", fileType: "" };
-            current.text = el.value;
-            try {
-              await putSlot(current);
-            } catch (e) {}
-            state[k] = current;
-            renderUI();
-          });
-        }
+      document.addEventListener("input", function(ev) {
+        const t = ev.target;
+        if (!t || !t.id || !/^txt-(tagline|promo_offer)$/.test(t.id)) return;
+        const key = t.id.slice(4);
+        if (!store) return;
+        store.putText(key, t.value, { source: "owner_home_ui" }).then(rec => {
+          state[key] = rec || Object.assign({}, state[key] || {}, { key: key, text: t.value });
+          renderUI();
+        }).catch(() => {});
       });
 
-      document.querySelectorAll(".clear-btn[data-clear]").forEach(btn => {
-        btn.addEventListener("click", async function(ev) {
-          ev.stopPropagation();
-          const key = btn.getAttribute("data-clear");
-          try { await deleteSlot(key); } catch (e) {}
+      document.addEventListener("click", function(ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest(".clear-btn[data-clear]") : null;
+        if (!btn) return;
+        ev.stopPropagation();
+        const key = btn.getAttribute("data-clear");
+        if (!key) return;
+        const done = () => {
           delete state[key];
-          const card = document.querySelector('.slot-card[data-key="' + key + '"]');
-          if (card) {
-            const fInp = card.querySelector(".file-input");
+          const cards = document.querySelectorAll('.slot-card[data-key="' + key + '"]');
+          cards.forEach(card => {
+            const fInp = card.querySelector('input[type="file"]');
             if (fInp) fInp.value = "";
-          }
+          });
           const tInp = document.getElementById("txt-" + key);
           if (tInp) tInp.value = "";
           const cnt = renderUI();
-          document.getElementById("statusMsg").textContent = "تمت الإزالة — العناصر المحفوظة: " + cnt;
-        });
+          setStatus("تمت الإزالة — العناصر المحفوظة: " + cnt);
+        };
+        if (store) store.remove(key, { source: "owner_home_ui" }).then(done).catch(done);
+        else done();
       });
 
-      document.getElementById("saveAllBtn").addEventListener("click", async function() {
-        try {
-          for (const k of ["group_ad", "message", "promo_offer"]) {
-            const tInp = document.getElementById("txt-" + k);
-            if (tInp) {
-              const current = state[k] || { key: k, blob: null, fileName: "", fileType: "" };
-              current.text = tInp.value;
-              await putSlot(current);
-              state[k] = current;
-            }
-          }
+      document.getElementById("saveAllBtn").addEventListener("click", function() {
+        const flush = [];
+        ["tagline", "promo_offer"].forEach(k => {
+          const tInp = document.getElementById("txt-" + k);
+          if (tInp && store) flush.push(store.putText(k, tInp.value, { source: "owner_home_ui" }).catch(() => null));
+        });
+        Promise.all(flush).then(() => refreshFromStore()).then(() => {
           const cnt = renderUI();
-          document.getElementById("statusMsg").textContent = "تم تأكيد حفظ جميع العناصر (" + cnt + " عنصر). يمكنك الآن معاينة الواجهة الرئيسية.";
-        } catch (err) {
-          document.getElementById("statusMsg").textContent = "تعذر الحفظ: " + (err && err.message ? err.message : "");
-        }
+          setStatus("تم تأكيد حفظ جميع العناصر (" + cnt + " عنصر). يمكنك الآن معاينة الواجهة الرئيسية.");
+        }).catch(err => {
+          setStatus("تعذر الحفظ: " + (err && err.message ? err.message : ""));
+        });
       });
 
-      (async function initLoad() {
-        const txtBackup = loadTextBackup();
-        Object.keys(txtBackup).forEach(k => {
-          state[k] = { key: k, text: txtBackup[k], blob: null, fileName: "", fileType: "" };
-        });
+      if (store) {
         try {
-          const loaded = await getAllSlots();
-          Object.keys(loaded).forEach(k => {
-            state[k] = Object.assign({}, state[k] || {}, loaded[k]);
-          });
-        } catch (err) {
-          document.getElementById("statusMsg").textContent = "ملاحظة قاعدة البيانات: " + (err && err.message ? err.message : "");
-        }
-        const cnt = renderUI();
-        if (cnt > 0) {
-          document.getElementById("statusMsg").textContent = "العناصر المحفوظة حالياً: " + cnt;
-        }
-      })();
+          store.subscribe(function() { refreshFromStore(); });
+        } catch (e) {}
+      }
+
+      function initialLoad() {
+        refreshFromStore().then(() => {
+          const cnt = renderUI();
+          if (cnt > 0) setStatus("العناصر المحفوظة حالياً: " + cnt);
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initialLoad);
+      } else {
+        initialLoad();
+      }
     })();
   </script>
 
@@ -617,14 +555,8 @@
 
 
 <div id="yus-extra-home-slots" style="margin:16px 0;padding:14px;border:1px dashed #cbd5e1;border-radius:12px;background:#fff;direction:rtl;">
-  <h3 style="margin:0 0 10px;font-size:16px;">إضافات الواجهة الرئيسية (الناشر والفيديوهات الإضافية)</h3>
+  <h3 style="margin:0 0 10px;font-size:16px;">إضافات الواجهة الرئيسية (الفيديوهات الإضافية)</h3>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
-    <div class="slot-card" data-key="publisher_logo" style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;">
-      <strong>شعار الناشر</strong>
-      <div class="thumb-box" id="th-publisher_logo"></div>
-      <input type="file" accept="image/*,video/*" class="yus-slot-file" data-key="publisher_logo" />
-      <button type="button" class="clear-btn" data-clear="publisher_logo">مسح</button>
-    </div>
     <div class="slot-card" data-key="extra_video_1" style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;">
       <strong>فيديو إضافي 1</strong>
       <div class="thumb-box" id="th-extra_video_1"></div>
@@ -645,128 +577,6 @@
     </div>
   </div>
 </div>
-
-
-<script>
-/* YUS_EXTRA_SLOTS_DB_BIND_V1 */
-(function () {
-  const DB_NAME = "YusatirunPlatformV2DB";
-  const STORE_NAME = "home_ui_slots";
-  const KEYS = ["publisher_logo", "extra_video_1", "extra_video_2", "extra_video_3"];
-
-  function openDb() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 4);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME, { keyPath: "key" });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  async function putSlot(key, file) {
-    const db = await openDb();
-    const record = {
-      key,
-      fileType: file.type || "application/octet-stream",
-      blob: file,
-      updatedAt: Date.now()
-    };
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(record);
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-  }
-
-  async function delSlot(key) {
-    const db = await openDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).delete(key);
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-  }
-
-  async function renderThumbs() {
-    const db = await openDb();
-    const tx = db.transaction(STORE_NAME, "readonly");
-    const store = tx.objectStore(STORE_NAME);
-    for (const key of KEYS) {
-      const box = document.getElementById("th-" + key);
-      if (!box) continue;
-      const rec = await new Promise((res) => {
-        const g = store.get(key);
-        g.onsuccess = () => res(g.result || null);
-        g.onerror = () => res(null);
-      });
-      box.innerHTML = "";
-      if (rec && rec.blob) {
-        const url = URL.createObjectURL(rec.blob);
-        if ((rec.fileType || "").startsWith("video/")) {
-          const v = document.createElement("video");
-          v.src = url;
-          v.controls = false;
-          v.removeAttribute("controls");
-          v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
-          v.style.cssText = "max-width:100%;max-height:110px;display:block;";
-          box.appendChild(v);
-        } else {
-          const img = document.createElement("img");
-          img.src = url;
-          img.style.cssText = "max-width:100%;max-height:110px;display:block;";
-          box.appendChild(img);
-        }
-      } else {
-        box.textContent = "لم يُرفع شيء";
-      }
-    }
-    db.close();
-  }
-
-  document.addEventListener("change", async (e) => {
-    const inp = e.target.closest?.(".yus-slot-file");
-    if (!inp || !inp.files || !inp.files[0]) return;
-    const key = inp.dataset.key;
-    try {
-      await putSlot(key, inp.files[0]);
-      await renderThumbs();
-      if (typeof window.renderUI === "function") window.renderUI();
-    } catch (err) {
-      alert("تعذر حفظ الملف في قاعدة البيانات: " + (err && err.message ? err.message : err));
-    }
-  });
-
-  document.addEventListener("click", async (e) => {
-    const btn = e.target.closest?.(".clear-btn[data-clear]");
-    if (!btn) return;
-    const key = btn.dataset.clear;
-    if (!KEYS.includes(key)) return;
-    try {
-      await delSlot(key);
-      await renderThumbs();
-      if (typeof window.renderUI === "function") window.renderUI();
-    } catch (err) {
-      alert("تعذر مسح العنصر: " + (err && err.message ? err.message : err));
-    }
-  });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => renderThumbs().catch(() => {}));
-  } else {
-    renderThumbs().catch(() => {});
-  }
-})();
-</script>
-
 
 
 <script id="yus-owner-back-lock">
